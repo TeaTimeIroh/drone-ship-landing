@@ -26,7 +26,9 @@ from sensor_msgs.msg import JointState
 
 from ship_landing.flight_base import GUIDED, run
 from ship_landing.land_on_pad import CAMERA_DOWN, CAMERA_FORWARD, CAMERA_LEFT
+from ship_landing.deck_motion import pad_offset
 from ship_landing.lean_control import HoldParams, PadHold, StickMap
+from ship_landing.lean_landing import ThrottleMap
 from ship_landing.levelling import AttitudeBuffer, heading, pad_in_world
 from ship_landing.relative_tracking import RelativeTrack, acceleration_from_lean
 from ship_landing.stick_base import ALT_HOLD, StickNode
@@ -47,6 +49,11 @@ class HoldOverPad(StickNode):
     def __init__(self, name='hold_over_pad'):
         super().__init__(name)
         self.hold_time = float(self.declare_parameter('hold_time', 40.0).value)
+        # 0 holds at the height the drone arrives at. Above 0 it first comes down to this height
+        # over the pad, by the tracker, and then leaves the throttle stick centred.
+        self.hold_height = float(self.declare_parameter('hold_height', 0.0).value)
+        self.at_height = self.hold_height <= 0.0
+        self.throttle = ThrottleMap()
         self.output = Path(str(self.declare_parameter('output', 'results/hold').value))
         self.csv_name = str(self.declare_parameter('csv_name', 'hold.csv').value)
         self.pad_origin = (float(self.declare_parameter('pad_x', 4.0).value),
@@ -67,6 +74,7 @@ class HoldOverPad(StickNode):
         self.accel = (0.0, 0.0)
         self.command = None
         self.pad_joints = (0.0, 0.0)
+        self.deck = (0.0, 0.0, 0.0)      # true heave, roll, pitch of the boat's deck; zero where there is none
         self.phase = 'acquire'           # acquire, to_alt_hold, hold, to_guided, retreat
         self.phase_started = None
         self.sticks_ok_since = None
@@ -81,7 +89,7 @@ class HoldOverPad(StickNode):
         self.log.writerow(['time', 'phase', 'east', 'north', 'velocity_east', 'velocity_north',
                            'pad_accel_east', 'pad_accel_north', 'age', 'true_east', 'true_north', 'true_height',
                            'roll_stick', 'pitch_stick', 'lean_forward', 'lean_left', 'height', 'throttle_stick',
-                           'landing'])
+                           'landing', 'climb', 'deck_heave', 'deck_roll', 'deck_pitch', 'drone_z'])
         self.create_subscription(PoseStamped, 'landing_pad/pose', self.on_pad, 10)
         self.create_subscription(JointState, 'moving_pad/joint_states', self.on_pad_joints, 10)
         self.create_subscription(Odometry, '/odometry', self.on_truth, qos_profile_sensor_data)
@@ -109,6 +117,14 @@ class HoldOverPad(StickNode):
         positions = dict(zip(msg.name, msg.position))
         if 'slide_east' in positions and 'slide_north' in positions:
             self.pad_joints = (positions['slide_east'], positions['slide_north'])
+        if 'heave' in positions and 'roll' in positions and 'pitch' in positions:
+            self.deck = (positions['heave'], positions['roll'], positions['pitch'])
+
+    def true_pad(self):
+        """The pad centre's true (east, north, up) in the Gazebo world. For the records only."""
+        ahead, port, up = pad_offset(*self.deck)
+        return (self.pad_origin[0] + self.pad_joints[0] + ahead, self.pad_origin[1] + self.pad_joints[1] + port,
+                self.pad_z + up)
 
     def on_truth(self, msg):
         t = seconds_of(msg.header.stamp)
@@ -118,14 +134,15 @@ class HoldOverPad(StickNode):
             return
         self.last_row = t
         p = msg.pose.pose.position
-        pad = (self.pad_origin[0] + self.pad_joints[0], self.pad_origin[1] + self.pad_joints[1])
+        pad = self.true_pad()
         track, c = self.track, self.command
         self.log.writerow([f'{t:.3f}', self.phase] + [f'{v:.4f}' for v in (
             track.position[0], track.position[1], track.velocity[0], track.velocity[1],
             track.pad_accel[0], track.pad_accel[1], min(track.age(t), 99.0),
-            pad[0] - p.x, pad[1] - p.y, p.z - self.pad_z, self.sticks[0], self.sticks[1],
+            pad[0] - p.x, pad[1] - p.y, p.z - pad[2], self.sticks[0], self.sticks[1],
             c.lean_forward if c else 0.0, c.lean_left if c else 0.0,
-            track.height if track.height is not None else 0.0, self.sticks[2])] + [self.landing_label()])
+            track.height if track.height is not None else 0.0, self.sticks[2])] + [self.landing_label()] + [
+                f'{v:.4f}' for v in (track.climb, self.deck[0], self.deck[1], self.deck[2], p.z)])
         self.rows += 1
 
     # ---- control -----------------------------------------------------------------------
@@ -150,7 +167,20 @@ class HoldOverPad(StickNode):
             self.command = None
             return (0.0, 0.0, 0.0)           # pad not seen: level the drone and wait
         self.command = self.hold.command(self.track, heading(self.attitude))
-        return (self.command.roll_stick, self.command.pitch_stick, 0.0)
+        return (self.command.roll_stick, self.command.pitch_stick, self.throttle_for_height())
+
+    def throttle_for_height(self):
+        """Throttle stick: centred, or on the way down to `hold_height` the same planned descent the landing uses."""
+        if self.at_height or self.track.height is None:
+            return 0.0
+        above = self.track.height - self.hold_height
+        if above <= 0.05:
+            self.at_height = True
+            self.start_alt = self.alt        # the height watch starts again from here
+            self.get_logger().info(f'At {self.track.height:.2f} m above the pad; holding this height')
+            return 0.0
+        planned = min(0.5, math.sqrt(2.0 * 0.08 * above))
+        return self.throttle.stick(max(-1.0, min(0.6, -planned + 0.5 * (-planned - self.track.climb))))
 
     def next_phase(self, phase, seconds):
         self.get_logger().info(f'hold: {self.phase} -> {phase}')
@@ -235,13 +265,13 @@ class HoldOverPad(StickNode):
         """Called ten times a second during the hold: report, end it, or abort it."""
         track = self.track
         gap = math.hypot(*track.position)
-        if self.alt is not None and abs(self.alt - self.start_alt) > 1.0:
+        if self.at_height and self.alt is not None and abs(self.alt - self.start_alt) > 1.0:
             self.abort(f'Height changed by {self.alt - self.start_alt:+.1f} m during the hold', seconds)
         elif track.age(seconds) > 2.5:
             self.abort('The pad was not seen for 2.5 s', seconds)
         elif gap > 8.0:
             self.abort(f'The pad is {gap:.1f} m away', seconds)
-        elif elapsed >= self.hold_time:
+        elif elapsed >= self.hold_time + (0.0 if self.hold_height <= 0.0 else 25.0):
             self.next_phase('to_guided', seconds)
         elif int(elapsed / 2.0) != int((elapsed - 0.1) / 2.0):
             c = self.command

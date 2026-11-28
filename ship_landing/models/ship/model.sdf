@@ -12,6 +12,22 @@
          /model/ship/joint/slide_north/cmd_vel     speed to port, m/s
          /world/ship/model/ship/joint_state        true joint positions
 
+       Three more joints move the boat as a sea would, driven by the deck_mover node:
+
+         /model/ship/joint/heave/cmd_vel           up, m/s
+         /model/ship/joint/roll/cmd_vel            rad/s about the long axis, positive = starboard side down
+         /model/ship/joint/pitch/cmd_vel           rad/s about the cross axis, positive = bow down
+
+       Roll and pitch turn the boat about a point on the waterline amidships, 3.4 m ahead
+       of the pad and 0.52 m below it, so pitching lifts and drops the pad and rolling
+       moves it sideways. The chain is world, carriage, platform, heave_link, roll_link, hull.
+       Gravity is switched off for the links: the joints alone decide where the boat is.
+
+       The boat's shapes and the sea do not collide with each other (collide_bitmask 0x01
+       against 0x02): the boat sits in the water, and a hull that could touch the sea's
+       surface would be stopped by it every time it heaved downwards. The drone collides
+       with both.
+
        Heights. The model's origin is at the centre of the pad's top surface, so that a
        world which places the model at 0 0 0 has the pad's surface at z = 0 and a drone
        spawned at the world origin stands on the pad. In the model's frame:
@@ -28,6 +44,43 @@
   <model name="ship">
 
     <link name="carriage">
+      <gravity>false</gravity>
+      <inertial>
+        <mass>1.0</mass>
+        <inertia>
+          <ixx>0.1</ixx><iyy>0.1</iyy><izz>0.1</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+    </link>
+
+    <link name="platform">
+      <gravity>false</gravity>
+      <inertial>
+        <mass>1.0</mass>
+        <inertia>
+          <ixx>0.1</ixx><iyy>0.1</iyy><izz>0.1</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+    </link>
+
+    <!-- These two sit at the point the boat rolls and pitches about. -->
+    <link name="heave_link">
+      <pose>3.4 0 -0.52 0 0 0</pose>
+      <gravity>false</gravity>
+      <inertial>
+        <mass>1.0</mass>
+        <inertia>
+          <ixx>0.1</ixx><iyy>0.1</iyy><izz>0.1</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+    </link>
+
+    <link name="roll_link">
+      <pose>3.4 0 -0.52 0 0 0</pose>
+      <gravity>false</gravity>
       <inertial>
         <mass>1.0</mass>
         <inertia>
@@ -38,10 +91,14 @@
     </link>
 
     <link name="hull">
+      <gravity>false</gravity>
       <inertial>
-        <mass>200.0</mass>
+        <!-- Light on purpose, with its centre at the pivot: the joints carry it, and
+             the less there is to carry the more exactly they follow their commands. -->
+        <pose>3.4 0 -0.52 0 0 0</pose>
+        <mass>50.0</mass>
         <inertia>
-          <ixx>500</ixx><iyy>3000</iyy><izz>3000</izz>
+          <ixx>100</ixx><iyy>600</iyy><izz>600</izz>
           <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
         </inertia>
       </inertial>
@@ -74,34 +131,41 @@
       <collision name="deck">
         <pose>0.1 0 -0.20 0 0 0</pose>
         <geometry><box><size>6.8 4.56 0.20</size></box></geometry>
+        <surface><contact><collide_bitmask>0x01</collide_bitmask></contact></surface>
       </collision>
       <!-- Walls round the deck, 0.65 m above its floor. -->
       <collision name="wall_port">
         <pose>0.1 2.37 0.225 0 0 0</pose>
         <geometry><box><size>6.8 0.18 0.65</size></box></geometry>
+        <surface><contact><collide_bitmask>0x01</collide_bitmask></contact></surface>
       </collision>
       <collision name="wall_starboard">
         <pose>0.1 -2.37 0.225 0 0 0</pose>
         <geometry><box><size>6.8 0.18 0.65</size></box></geometry>
+        <surface><contact><collide_bitmask>0x01</collide_bitmask></contact></surface>
       </collision>
       <collision name="wall_stern">
         <pose>-3.39 0 0.225 0 0 0</pose>
         <geometry><box><size>0.18 4.92 0.65</size></box></geometry>
+        <surface><contact><collide_bitmask>0x01</collide_bitmask></contact></surface>
       </collision>
       <!-- Cabin and foredeck, as one block, and the masts above it. -->
       <collision name="cabin">
-        <pose>6.9 0 0.95 0 0 0</pose>
-        <geometry><box><size>6.6 4.0 2.9</size></box></geometry>
+        <pose>6.9 0 1.15 0 0 0</pose>
+        <geometry><box><size>6.6 4.0 2.5</size></box></geometry>
+        <surface><contact><collide_bitmask>0x01</collide_bitmask></contact></surface>
       </collision>
       <collision name="masts">
         <pose>5.1 0 3.95 0 0 0</pose>
         <geometry><box><size>3.2 1.2 3.2</size></box></geometry>
+        <surface><contact><collide_bitmask>0x01</collide_bitmask></contact></surface>
       </collision>
 
       <!-- The landing pad, fixed to the deck: 1.25 m square, 0.10 m thick. -->
       <collision name="pad">
         <pose>0 0 -0.05 0 0 0</pose>
         <geometry><box><size>1.25 1.25 0.10</size></box></geometry>
+        <surface><contact><collide_bitmask>0x01</collide_bitmask></contact></surface>
       </collision>
       <visual name="pad_base">
         <pose>0 0 -0.05 0 0 0</pose>
@@ -154,7 +218,7 @@
 
     <joint name="slide_north" type="prismatic">
       <parent>carriage</parent>
-      <child>hull</child>
+      <child>platform</child>
       <axis>
         <xyz expressed_in="__model__">0 1 0</xyz>
         <limit>
@@ -165,9 +229,62 @@
       </axis>
     </joint>
 
+    <joint name="heave" type="prismatic">
+      <parent>platform</parent>
+      <child>heave_link</child>
+      <axis>
+        <xyz expressed_in="__model__">0 0 1</xyz>
+        <limit>
+          <lower>-2.0</lower>
+          <upper>2.0</upper>
+          <effort>100000</effort>
+        </limit>
+      </axis>
+    </joint>
+
+    <joint name="roll" type="revolute">
+      <parent>heave_link</parent>
+      <child>roll_link</child>
+      <axis>
+        <xyz expressed_in="__model__">1 0 0</xyz>
+        <limit>
+          <lower>-0.5</lower>
+          <upper>0.5</upper>
+          <effort>100000</effort>
+        </limit>
+      </axis>
+    </joint>
+
+    <!-- The hull's own frame is at the pad; the joint is at the pivot, 3.4 m ahead and 0.52 m below. -->
+    <joint name="pitch" type="revolute">
+      <pose>3.4 0 -0.52 0 0 0</pose>
+      <parent>roll_link</parent>
+      <child>hull</child>
+      <axis>
+        <xyz expressed_in="__model__">0 1 0</xyz>
+        <limit>
+          <lower>-0.3</lower>
+          <upper>0.3</upper>
+          <effort>100000</effort>
+        </limit>
+      </axis>
+    </joint>
+
     <plugin filename="gz-sim-joint-controller-system"
       name="gz::sim::systems::JointController">
       <joint_name>slide_east</joint_name>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system"
+      name="gz::sim::systems::JointController">
+      <joint_name>heave</joint_name>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system"
+      name="gz::sim::systems::JointController">
+      <joint_name>roll</joint_name>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system"
+      name="gz::sim::systems::JointController">
+      <joint_name>pitch</joint_name>
     </plugin>
     <plugin filename="gz-sim-joint-controller-system"
       name="gz::sim::systems::JointController">

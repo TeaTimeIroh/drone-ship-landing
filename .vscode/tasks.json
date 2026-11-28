@@ -72,15 +72,21 @@
             "problemMatcher": []
         },
         {
-            "label": "Sim: start the boat (at rest, optical flow)",
+            "label": "Sim: start the boat (at rest, optical flow; asks for the sea)",
             "type": "shell",
-            "command": "if pgrep -f '[g]z sim' >/dev/null; then echo 'A simulator is already running. Run the task \"Sim: stop everything\" first.'; exit 1; fi; source '${workspaceFolder}/env.sh' && cd \"$ARDU_WS\" && ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow view:=true",
+            "command": "if pgrep -f '[g]z sim' >/dev/null; then echo 'A simulator is already running. Run the task \"Sim: stop everything\" first.'; exit 1; fi; source '${workspaceFolder}/env.sh' && cd \"$ARDU_WS\" && ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow view:=true sea:=${input:sea}",
             "isBackground": true
         },
         {
             "label": "Fly: hold over the boat's pad (boat at rest)",
             "type": "shell",
             "command": "source '${workspaceFolder}/env.sh' && cd '${workspaceFolder}' && ros2 run ship_landing hold_over_pad --ros-args -p use_sim_time:=true -p pad_x:=0.0 -p pad_y:=0.0 -p pad_z:=0.0 -p hold_time:=20.0 -p output:=results/hold_ship && python3 ship_landing/tools/analyze_hold.py results/hold_ship",
+            "problemMatcher": []
+        },
+        {
+            "label": "Check: tracker over the moving deck (boat at rest, start the boat with a sea first)",
+            "type": "shell",
+            "command": "source '${workspaceFolder}/env.sh' && cd '${workspaceFolder}' && ros2 run ship_landing hold_over_pad --ros-args -p use_sim_time:=true -p pad_x:=0.0 -p pad_y:=0.0 -p pad_z:=0.0 -p hold_height:=2.0 -p hold_time:=90.0 -p output:=results/deck_check_${input:sea} && python3 ship_landing/tools/analyze_hold.py results/deck_check_${input:sea}",
             "problemMatcher": []
         },
         {
@@ -203,6 +209,13 @@
         }
     ],
     "inputs": [
+        {
+            "id": "sea",
+            "type": "pickString",
+            "description": "How the boat's deck moves",
+            "options": ["calm", "slight", "moderate", "rough"],
+            "default": "moderate"
+        },
         {
             "id": "shipSpeed",
             "type": "pickString",

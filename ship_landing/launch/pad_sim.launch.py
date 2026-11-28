@@ -5,6 +5,7 @@
     ros2 launch ship_landing pad_sim.launch.py world:=moving_pad     pad moving back and forth
     ros2 launch ship_landing pad_sim.launch.py world:=moving_pad pattern:=circle pad_speed:=1.0
     ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow  boat with the pad on its deck, at rest
+    ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow sea:=moderate   the same in a sea
 
 Runs landing_pad.launch.py (Gazebo, ArduPilot SITL, the ROS 2 bridge) and the marker
 detector, with simulation time already switched on for the detector. In the moving_pad
@@ -31,6 +32,7 @@ PAD_STATE = '/world/moving_pad/model/moving_pad/joint_state'
 SHIP_EAST = '/model/ship/joint/slide_east/cmd_vel'
 SHIP_NORTH = '/model/ship/joint/slide_north/cmd_vel'
 SHIP_STATE = '/world/ship/model/ship/joint_state'
+SHIP_DECK = {axis: f'/model/ship/joint/{axis}/cmd_vel' for axis in ('heave', 'roll', 'pitch')}
 
 
 def generate_launch_description():
@@ -98,12 +100,12 @@ def generate_launch_description():
             SHIP_EAST + '@std_msgs/msg/Float64]gz.msgs.Double',
             SHIP_NORTH + '@std_msgs/msg/Float64]gz.msgs.Double',
             SHIP_STATE + '@sensor_msgs/msg/JointState[gz.msgs.Model',
-        ],
+        ] + [topic + '@std_msgs/msg/Float64]gz.msgs.Double' for topic in SHIP_DECK.values()],
         remappings=[
             (SHIP_EAST, '/moving_pad/cmd_vel_east'),
             (SHIP_NORTH, '/moving_pad/cmd_vel_north'),
             (SHIP_STATE, '/moving_pad/joint_states'),
-        ],
+        ] + [(topic, f'/ship/cmd_vel_{axis}') for axis, topic in SHIP_DECK.items()],
         output='screen',
         condition=is_ship,
     )
@@ -111,6 +113,13 @@ def generate_launch_description():
         package='ship_landing',
         executable='pad_mover',
         parameters=[{'use_sim_time': True, 'pattern': 'straight', 'speed': 0.0}],
+        output='screen',
+        condition=is_ship,
+    )
+    deck_mover = Node(
+        package='ship_landing',
+        executable='deck_mover',
+        parameters=[{'use_sim_time': True, 'sea': LaunchConfiguration('sea')}],
         output='screen',
         condition=is_ship,
     )
@@ -133,6 +142,9 @@ def generate_launch_description():
         camera_view,
         pad_bridge,
         pad_mover,
+        DeclareLaunchArgument('sea', default_value='calm',
+                              description='ship world: how the deck moves, calm, slight, moderate or rough.'),
         ship_bridge,
         ship_mover,
+        deck_mover,
     ])

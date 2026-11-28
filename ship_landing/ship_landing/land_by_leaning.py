@@ -219,9 +219,9 @@ class LandByLeaning(HoldOverPad):
         if drone is None:
             self.get_logger().warn('Could not read the true position from Gazebo')
         else:
-            east = drone.x - (self.pad_origin[0] + self.pad_joints[0])
-            north = drone.y - (self.pad_origin[1] + self.pad_joints[1])
-            on_pad = abs(east) < PAD_HALF and abs(north) < PAD_HALF and drone.z - self.pad_z > 0.1
+            pad = self.true_pad()
+            east, north = drone.x - pad[0], drone.y - pad[1]
+            on_pad = abs(east) < PAD_HALF and abs(north) < PAD_HALF and drone.z - pad[2] > 0.1
             self.result = {'east': east, 'north': north, 'on_pad': on_pad, 'drone_z': drone.z,
                            'drone_x': drone.x, 'drone_y': drone.y}
             self.get_logger().info(

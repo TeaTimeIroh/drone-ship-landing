@@ -1,0 +1,78 @@
+"""The prescribed motion of the boat's deck."""
+import math
+
+import pytest
+
+from ship_landing.deck_motion import SEAS, DeckMotion, Wave, deck_tilt, pad_offset, sea_amplitudes
+
+
+def run(motion, seconds, dt=0.05):
+    values = []
+    for _ in range(int(seconds / dt)):
+        motion.step(dt)
+        values.append(motion.reference)
+    return values
+
+
+def test_calm_sea_does_not_move_the_deck():
+    assert all(v == (0.0, 0.0, 0.0) for v in run(DeckMotion(), 30.0))
+
+
+def test_a_sea_comes_in_gradually_and_stays_within_its_amplitudes():
+    motion = DeckMotion(sea='moderate')
+    values = run(motion, 200.0)
+    heave, roll, pitch = sea_amplitudes('moderate')
+    assert max(abs(v[0]) for v in values[:10]) < 0.02                 # no jump at the start
+    assert 0.8 * heave < max(abs(v[0]) for v in values) <= heave + 1e-9
+    assert 0.8 * roll < max(abs(v[1]) for v in values) <= roll + 1e-9
+    assert 0.8 * pitch < max(abs(v[2]) for v in values) <= pitch + 1e-9
+
+
+def test_the_commanded_speeds_carry_the_joints_along_the_reference():
+    motion = DeckMotion(sea='rough')
+    joints, dt = [0.0, 0.0, 0.0], 0.05
+    for _ in range(int(60.0 / dt)):
+        speeds = motion.step(dt, tuple(joints))
+        joints = [j + s * dt for j, s in zip(joints, speeds)]
+    assert all(abs(j - r) < 0.01 for j, r in zip(joints, motion.reference))
+
+
+def test_changing_the_sea_dies_away_before_the_new_one_comes_in():
+    motion = DeckMotion(sea='rough')
+    run(motion, 30.0)
+    motion.set_sea('calm')
+    values = run(motion, 20.0)
+    assert values[-1] == (0.0, 0.0, 0.0)
+    steps = [abs(b[0] - a[0]) for a, b in zip(values, values[1:])]
+    assert max(steps) < 0.05                                          # 1 m/s at most: no jump
+
+
+def test_unknown_sea_is_refused():
+    with pytest.raises(ValueError):
+        DeckMotion(sea='tsunami')
+    assert set(SEAS) >= {'calm', 'moderate', 'rough'}
+
+
+def test_wave_rate_is_the_slope_of_its_value():
+    wave = Wave(amplitude=0.3)
+    for t in (0.0, 1.3, 4.0):
+        assert abs((wave.value(t + 1e-4) - wave.value(t - 1e-4)) / 2e-4 - wave.rate(t)) < 1e-5
+
+
+def test_pad_offset():
+    assert pad_offset(0.0, 0.0, 0.0) == pytest.approx((0.0, 0.0, 0.0))
+    assert pad_offset(0.25, 0.0, 0.0) == pytest.approx((0.0, 0.0, 0.25))
+    # Bow down: the stern, and the pad on it, come up. 3.4 m behind the axis, 2 degrees: about 12 cm.
+    ahead, port, up = pad_offset(0.0, 0.0, math.radians(2.0))
+    assert up == pytest.approx(3.4 * math.sin(math.radians(2.0)) - 0.52 * (1 - math.cos(math.radians(2.0))), abs=1e-6)
+    assert port == pytest.approx(0.0) and abs(ahead) < 0.03
+    # Starboard side down: a point above the roll axis moves to starboard (negative port).
+    ahead, port, up = pad_offset(0.0, math.radians(5.0), 0.0)
+    assert port == pytest.approx(-0.52 * math.sin(math.radians(5.0)), abs=1e-6)
+    assert ahead == pytest.approx(0.0) and abs(up) < 0.003
+
+
+def test_deck_tilt():
+    assert deck_tilt(0.0, 0.0) == 0.0
+    assert deck_tilt(math.radians(5.0), 0.0) == pytest.approx(math.radians(5.0))
+    assert deck_tilt(math.radians(5.0), math.radians(2.0)) > math.radians(5.0)
