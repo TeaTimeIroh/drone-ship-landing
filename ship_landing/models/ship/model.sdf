@@ -52,6 +52,52 @@
           <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
         </inertia>
       </inertial>
+      <!-- The sea as it is seen: four flat blue sheets at the waterline that leave a gap
+           6.3 m long and 4.2 m wide over the aft deck. This link moves ahead with the
+           boat but does not heave, roll or pitch, so the gap stays over the deck and the
+           water stays level. Without the gap, a deck that heaves below the waterline
+           would be drawn under water and the marker with it, although no water is in
+           the boat. The sea is one flat colour, so its sliding along cannot be seen. -->
+      <visual name="sea_astern">
+        <pose>-10003.1 0 -0.52 0 0 0</pose>
+        <cast_shadows>false</cast_shadows>
+        <geometry><plane><normal>0 0 1</normal><size>20000 4000</size></plane></geometry>
+        <material>
+          <ambient>0.05 0.20 0.35 1</ambient>
+          <diffuse>0.05 0.20 0.35 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+      <visual name="sea_ahead">
+        <pose>10003.2 0 -0.52 0 0 0</pose>
+        <cast_shadows>false</cast_shadows>
+        <geometry><plane><normal>0 0 1</normal><size>20000 4000</size></plane></geometry>
+        <material>
+          <ambient>0.05 0.20 0.35 1</ambient>
+          <diffuse>0.05 0.20 0.35 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+      <visual name="sea_port">
+        <pose>0.05 1002.1 -0.52 0 0 0</pose>
+        <cast_shadows>false</cast_shadows>
+        <geometry><plane><normal>0 0 1</normal><size>6.3 2000</size></plane></geometry>
+        <material>
+          <ambient>0.05 0.20 0.35 1</ambient>
+          <diffuse>0.05 0.20 0.35 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+      <visual name="sea_starboard">
+        <pose>0.05 -1002.1 -0.52 0 0 0</pose>
+        <cast_shadows>false</cast_shadows>
+        <geometry><plane><normal>0 0 1</normal><size>6.3 2000</size></plane></geometry>
+        <material>
+          <ambient>0.05 0.20 0.35 1</ambient>
+          <diffuse>0.05 0.20 0.35 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
     </link>
 
     <link name="platform">

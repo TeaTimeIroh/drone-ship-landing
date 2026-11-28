@@ -69,7 +69,8 @@
       <surface_model>EARTH_WGS84</surface_model>
     </spherical_coordinates>
 
-    <!-- The sea: a flat blue plane, 0.52 m below the pad's surface. -->
+    <!-- The sea's solid part only. What is seen of the sea belongs to the boat model, which
+         carries it along so that no water is drawn inside the boat; see there. -->
     <model name="sea">
       <static>true</static>
       <pose>0 0 -0.52 0 0 0</pose>
@@ -84,15 +85,6 @@
           <geometry><plane><normal>0 0 1</normal><size>40000 2000</size></plane></geometry>
           <surface><contact><collide_bitmask>0x02</collide_bitmask></contact></surface>
         </collision>
-        <visual name="visual">
-          <cast_shadows>false</cast_shadows>
-          <geometry><plane><normal>0 0 1</normal><size>40000 2000</size></plane></geometry>
-          <material>
-            <ambient>0.05 0.20 0.35 1</ambient>
-            <diffuse>0.05 0.20 0.35 1</diffuse>
-            <specular>0.1 0.1 0.1 1</specular>
-          </material>
-        </visual>
       </link>
     </model>
 

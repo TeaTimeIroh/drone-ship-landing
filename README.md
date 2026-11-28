@@ -261,6 +261,47 @@ The `ship` world has a 13.7 m workboat with the pad in the middle of its aft dec
 
 The run is in `docs/boat/straight_2ms/`.
 
+### The deck in a sea
+
+The boat can now heave, roll and pitch. The motion is prescribed (`deck_motion.py`): each of the three is the sum of two sine waves of nearby periods between 5 and 8 s, so it swells and fades. Roll and pitch turn the boat about a point on the waterline amidships, 3.4 m ahead of the pad, so pitching also lifts and drops the pad.
+
+| Sea | Heave | Roll | Pitch | The pad itself moves |
+|---|---|---|---|---|
+| calm | 0 | 0 | 0 | not at all |
+| slight | ±0.15 m | ±2.5° | ±1° | |
+| moderate | ±0.30 m | ±5° | ±2° | ±0.39 m up and down at up to 0.41 m/s, ±5 cm sideways |
+| rough | ±0.60 m | ±10° | ±4° | ±0.78 m up and down at up to 0.83 m/s, ±11 cm sideways |
+
+No landing yet. One check flight per sea: take off from the boat at rest in that sea, come down to 2 m above the pad, hold over it by leaning for 90 s with the throttle stick centred, and record the tracker against the truth.
+
+| | Calm | Moderate | Rough (see below) |
+|---|---|---|---|
+| Distance from the pad centre, median | 1.6 cm | 2.5 cm | 5.7 cm |
+| Worst | 6.7 cm | 9.5 cm | 41.4 cm |
+| Pad in view | 99% | 99% | 91% |
+| Tracked height above the pad, typical error | | 3.4 cm | 19 cm |
+| Tracked rate of change of that height, typical error | | 0.09 m/s | 0.30 m/s |
+| The tracked rate runs late by | | 0.48 s | 0.66 s |
+
+- **Staying over the pad is not the problem.** In the moderate sea the hold is as good as on a still deck, with the pad swinging 5 cm sideways under the drone.
+- **The drone holds its own height while the deck moves under it.** With the throttle stick centred its height stayed constant to the centimetre, and the gap to the pad ran from 1.19 to 1.97 m. The deck comes to the drone, not the drone to the deck.
+- **The tracker knows the gap well and its rate of change late.** Half a second is a twelfth of the deck's period, too late to choose the moment of touchdown by.
+- **The rough flight is not valid as flown.** The sea is drawn as a flat sheet at the waterline, and in the rough sea the pad dips below that level at the bottom of every swing. The sheet then hid the marker: with the pad below the waterline it was unseen 85% of the time. No water is in the boat, so this was the drawing's fault, and the drawn sea now leaves a gap over the aft deck. The rough flight has to be flown again.
+- **Between about 1.0 and 1.7 m above the pad the marker is read less reliably**: unseen for 0.3 s or more during 7 to 22% of the time, against none at 1.8 m and above. That is the range where the large marker begins to leave the picture and the small one is still small. A landing passes through it in two or three seconds; a drone waiting above a heaving deck sits in it.
+
+**Predicting the deck.** A landing has to know where the pad will be when the drone gets there. `deck_prediction.py` keeps the last 30 s of the pad's height (the drone's own height minus the tracked gap), fits a dozen sine waves with periods between 3.5 and 12 s to it, and reads the fit off a little ahead of now. Replayed on the recording of the moderate flight (`tools/evaluate_deck_prediction.py`), fed exactly what a landing would have:
+
+| Looking ahead | Pad height, typical error | Assuming instead that the pad stays where it was last seen | Pad rate of climb, typical error |
+|---|---|---|---|
+| now | 2.5 cm | 4.4 cm | 0.03 m/s |
+| 1.0 s | 4.1 cm | 19.6 cm | 0.04 m/s |
+| 2.0 s | 5.9 cm | 30.7 cm | 0.07 m/s |
+| 3.0 s | 9.0 cm | 34.1 cm | 0.12 m/s |
+
+This is better than it deserves to look. The sea here is itself a sum of six sine waves inside the band the predictor assumes, which is the kindest case there is; a real sea has no fixed set of periods, and a single odd wave announces itself to nobody. The settings are also touchy: a 40 s window with eight waves, which sounds like a small change, doubled the error. The table shows that the method works on this sea, not how far it can be trusted.
+
+The check flights are in `docs/checks/deck_check_calm/`, `deck_check_moderate/` and `deck_check_rough/`.
+
 ### Tilt correction
 
 A separate flight checks the tilt correction. The drone hovers 1.5 m west and 1 m south of the static pad at 5 m and swings hard east-west and then north-south, tilting up to 20 degrees. Each detection is converted to a pad position with and without the correction and compared with the pad's true offset, taken from the autopilot's position estimate. The correction is also tried with roll, pitch or both reversed, so that a misread attitude convention would show up as one of those winning.
@@ -425,6 +466,8 @@ sudo timedatectl set-ntp false
 **A summary can be right about where the drone landed and silent about how.** Thirty landings by leaning came back with a median error of 1.3 cm and one final descent each. One log line, `WAIT -> CONTACT`, did not fit: the drone was on the pad before it had decided to land. The per-flight recordings showed that most landings had gone that way. The counters had been written for the path the code was meant to take. Recording the true height next to the tracked one, and the throttle stick next to both, is what made the fault visible in minutes once someone looked.
 
 **The autopilot's simulator and the world's simulator each have their own ground.** Gazebo knows the boat, the sea and the pad. SITL knows none of them: its rangefinder and optical flow sensor measure against a ground of its own, which by default is the real terrain around its start location. On a runway the two agree well enough to go unnoticed. On a boat that sails 300 m they do not, and the first sign was a take-off that got lower every time. Anything the autopilot does with those two sensors near the deck is, in this setup, not tested against the deck.
+
+**A sea that is only a picture can still get in the way, twice.** The sea was a solid flat sheet. First the boat's collision boxes landed on it: the deck heaved up but never down, stopping 2 cm below its rest position with its roll locked at zero, and it took a recording of the true joint angles to see that what looked like an odd motion was a boat sitting on the water. Then, with that fixed, the sheet hid the marker whenever the deck dipped below the waterline. Neither had anything to do with the landing, and both would have been blamed on it.
 
 **Starting a second simulator stops the clock for every node.** With one Gazebo already running, a second one logs `Found additional publishers on /clock, using namespaced clock topic only` and publishes its clock under another name. No simulation time reaches ROS, so nodes using `use_sim_time` wait forever, while camera images keep arriving and make everything look alive. Stop the old simulator first; `pgrep -a -f "gz sim"` shows whether one is still running.
 
@@ -660,7 +703,8 @@ These tests check the logic. They say little about real accuracy, because the dr
 
 ## Known limitations and roadmap
 
-- **The sea is flat and the boat's motion is imposed.** It hangs on joints and is driven at a commanded speed; no water pushes it. Waves, when they come, will be prescribed motion too.
+- **The sea is flat and the boat's motion is imposed.** It hangs on joints and is driven at commanded speeds; no water pushes it. Its heave, roll and pitch are sums of sine waves, which a predictor built on sine waves finds easy.
+- **Nothing has landed on the moving deck yet.**
 - **The simulated rangefinder and flow sensor do not see the boat or the water.** They measure against SITL's own flat ground. The autopilot's height hold near the deck is therefore not tested by the deck.
 - **Take-off is from a boat at rest**, see "Numbers".
 - **Runs slower than real time.** On WSL2 with an RTX 3060 the simulation runs at roughly 0.5 to 0.8 times real time. ArduPilot and Gazebo advance in lockstep, so flight behaviour is unaffected, but it makes every test slower.
@@ -709,7 +753,7 @@ These tests check the logic. They say little about real accuracy, because the dr
 | 5c | Moving-pad landing without GPS, measured against step 4e | Done |
 | 5d | Landing steered by lean angle with the camera as the only horizontal reference: stick check, tracker, hold, landing measured against 5c | Done |
 | 6a | A boat that carries the pad: take off from it, follow it at 2 m/s on a flat sea and land on it, measured | Done |
-| 6b | Deck motion: heave, roll and pitch, recorded against the tracker before landing on it | Planned |
+| 6b | Deck motion: heave, roll and pitch, recorded against the tracker, and a predictor for the deck's height | Done; the rough sea to be flown again |
 | 6c | The drone's vertical response, and landing on a heaving and tilting deck with touchdown timing | Planned |
 | 7 | Realism pass: sensor noise, latency, wind, batch runs with landing-error statistics | Planned |
 
@@ -798,6 +842,9 @@ drone-ship-landing/
         ├── land_by_leaning.py        landing by leaning, ROS node
         ├── lean_trials.py            repeated landings by leaning with ground-truth logging
         ├── pad_mover.py              drives the moving pad, ROS node
+        ├── deck_motion.py            heave, roll and pitch of the boat's deck, no ROS
+        ├── deck_mover.py             drives them, ROS node
+        ├── deck_prediction.py        the pad's height a second or two ahead, no ROS
         ├── pad_motion.py             path of the moving pad, no ROS
         └── ap_names.py               finds the autopilot's topic prefix
 ```
