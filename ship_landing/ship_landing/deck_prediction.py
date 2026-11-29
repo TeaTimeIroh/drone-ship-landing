@@ -26,13 +26,14 @@ import numpy as np
 
 class DeckPredictor:
     def __init__(self, window=30.0, waves=12, shortest_period=3.5, longest_period=12.0, ridge=3e-3,
-                 min_span=25.0, min_samples=60, refit_every=0.2):
+                 min_span=25.0, min_samples=60, refit_every=0.2, max_gap=3.0):
         self.window = window                 # s of history that is kept and fitted
         self.frequencies = np.linspace(1.0 / longest_period, 1.0 / shortest_period, waves)    # Hz
         self.ridge = ridge
         self.min_span = min_span             # s of history before any answer is given
         self.min_samples = min_samples
         self.refit_every = refit_every       # s between fits; in between the last one is reused
+        self.max_gap = max_gap               # s without a sighting after which the history starts again
         self.samples = deque()               # (time, pad height, weight)
         self.coefficients = None
         self.origin = None                   # the time the fitted waves are counted from
@@ -42,6 +43,11 @@ class DeckPredictor:
     def add(self, t, height, weight=1.0):
         """One more sighting of the pad's height. `weight` says how much it counts: the camera's
         range is worse from high up, so a caller can pass, say, 1 / gap^2."""
+        if self.samples and t - self.samples[-1][0] > self.max_gap:
+            # The history has to be one unbroken watch. A few sightings from the climb after take-off
+            # and a few from the descent half a minute later span 25 s between them and say nothing
+            # about the time in between; two recorded landings were let down on a fit like that.
+            self.clear()
         self.samples.append((t, height, weight))
         while self.samples and t - self.samples[0][0] > self.window:
             self.samples.popleft()

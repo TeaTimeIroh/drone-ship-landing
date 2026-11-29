@@ -60,3 +60,14 @@ def test_old_history_is_dropped_and_clear_starts_again():
     assert predictor.span <= 30.0 + 1e-9
     predictor.clear()
     assert not predictor.ready and predictor.span == 0.0
+
+
+def test_a_long_gap_in_the_sightings_starts_the_history_again():
+    """Sightings from the climb after take-off must not count towards the watch before landing."""
+    predictor = DeckPredictor()
+    truth = pad_heights('moderate', 40.0)
+    for t, z in truth:
+        if t < 3.0 or t >= 23.0:                              # seen for 3 s, unseen for 20 s, seen for 17 s
+            predictor.add(t, z)
+    assert predictor.span < 18.0
+    assert not predictor.fit(40.0)                            # 37 s from first to last, yet not 25 s of watching
