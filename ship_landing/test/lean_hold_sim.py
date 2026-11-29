@@ -10,7 +10,9 @@ import random
 from dataclasses import dataclass
 
 from ship_landing.lean_control import HoldParams, PadHold, StickMap
-from ship_landing.lean_landing import LandingParams, LeanLander
+from ship_landing.deck_motion import DeckMotion, deck_tilt, pad_offset
+from ship_landing.deck_prediction import DeckPredictor
+from ship_landing.lean_landing import LandingParams, LeanLander, deck_sample_weight
 from ship_landing.relative_tracking import G, RelativeParams, RelativeTrack
 
 DT = 0.01
@@ -147,6 +149,13 @@ class Landing:
     seconds: float = 120.0
     params: LandingParams = None
     tracking: RelativeParams = None
+    # A deck in a sea (deck_motion.py): None for a deck that only moves horizontally.
+    sea: str = None
+    sea_start: float = 0.0           # s, how far into the sea's motion the run begins
+    hold_first: float = 0.0          # s to hold over the pad before the landing starts, as the boat flights do
+    height_noise_per_metre: float = 0.02
+    weak_band_loss: float = 0.35     # share of frames lost with the camera 0.9 to 1.6 m above the pad
+    own_height_bias: float = 0.3     # m, the autopilot's height is in a reference of its own
 
 
 @dataclass
@@ -159,6 +168,11 @@ class Outcome:
     attempts: int
     sink: float            # m/s downwards at touchdown
     along: float = 0.0     # m, drone ahead of the pad centre along the pad's travel
+    touch_speed: float = 0.0   # m/s, how fast the drone and the deck closed at touchdown
+    deck_rate: float = 0.0     # m/s, the deck's own rate of climb then
+    deck_tilt: float = 0.0     # deg
+    planned: tuple = None      # (seconds to the meeting, deck rate) as predicted at the commit
+    commit_time: float = None
     across: float = 0.0    # m, drone to the left of it
 
 
@@ -172,6 +186,13 @@ def land(sim):
     lean = [0.0, 0.0]
     sticks, applied, stick_queue, frames = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), [], []
     throttle_queue, throttle_now = [], 0.0
+    deck = DeckMotion(sea=sim.sea) if sim.sea else None
+    predictor = DeckPredictor() if sim.sea else None
+    if deck:
+        deck.scale = 1.0
+        deck.time = sim.sea_start
+    own, pad_up, pad_rate, commit_time = sim.height, 0.0, 0.0, None      # `own`: the drone above the level deck
+    hold = PadHold(HoldParams())
 
     def lean_for(stick):
         if abs(stick) <= sim.true_dead_zone:
@@ -187,6 +208,11 @@ def land(sim):
     for step in range(int(sim.seconds / DT)):
         t = step * DT
         pad_position, pad_velocity = sim.pad(t)
+        if deck:
+            deck.step(DT)
+            ahead, port, up = pad_offset(*deck.reference)
+            pad_position = (pad_position[0] + ahead, pad_position[1] + port)
+            pad_rate, pad_up = (up - pad_up) / DT, up
         stick_queue.append((t + sim.stick_delay, sticks))
         while stick_queue and stick_queue[0][0] <= t:
             _, applied = stick_queue.pop(0)
@@ -205,7 +231,8 @@ def land(sim):
         if sim.climb_accel:
             vertical = max(-(sim.sink_accel or sim.climb_accel), min(sim.climb_accel, vertical))
         climb += vertical * DT
-        height += climb * DT
+        own += climb * DT
+        height = own - pad_up                # the gap: the drone's centre above the pad
         gap = math.hypot(pad_position[0] - position[0], pad_position[1] - position[1])
         if height <= REST:
             on_pad = abs(pad_position[0] - position[0]) < 0.625 and abs(pad_position[1] - position[1]) < 0.625
@@ -214,20 +241,37 @@ def land(sim):
             outcome = Outcome(on_pad, gap, t, lander.state, lander.reason, lander.final_attempts, -climb)
             outcome.along = (east * pad_velocity[0] + north * pad_velocity[1]) / speed
             outcome.across = (north * pad_velocity[0] - east * pad_velocity[1]) / speed
+            outcome.touch_speed, outcome.deck_rate = pad_rate - climb, pad_rate
+            outcome.deck_tilt = math.degrees(deck_tilt(deck.reference[1], deck.reference[2])) if deck else 0.0
+            outcome.planned, outcome.commit_time = lander.planned_meeting, commit_time
             return outcome
         track.predict(t, thrust)
         camera_height = height - CAMERA_BELOW
-        if step % 10 == 0 and rng.random() > sim.frame_loss and camera_height >= MIN_CAMERA:
+        loss = sim.frame_loss + (sim.weak_band_loss if deck and 0.9 < camera_height < 1.6 else 0.0)
+        if step % 10 == 0 and rng.random() > loss and camera_height >= MIN_CAMERA:
             east, north = pad_position[0] - position[0], pad_position[1] - position[1]
             if abs(east) < 1.4 * camera_height - 0.11 and abs(north) < 1.0 * camera_height - 0.11:
                 noise = sim.noise_per_metre * camera_height
                 frames.append((t + sim.camera_delay, t, east + rng.gauss(0, noise), north + rng.gauss(0, noise),
-                               height * 1.02))
+                               height * 1.02 + (rng.gauss(0, sim.height_noise_per_metre * height) if deck else 0.0),
+                               own + sim.own_height_bias))
         while frames and frames[0][0] <= t:
-            _, stamp, east, north, seen_height = frames.pop(0)
+            _, stamp, east, north, seen_height, own_then = frames.pop(0)
             track.update(stamp, east, north, seen_height)
+            if predictor:
+                # The range as the camera gave it, against the drone's own height at that same
+                # moment: the tracker's smoothed height runs behind on the way down.
+                weight = deck_sample_weight(seen_height)
+                if weight is not None:
+                    predictor.add(stamp, own_then - seen_height, weight)
         if step % 5 == 0:
-            command = lander.update(t, track, yaw)
+            if t < sim.hold_first:
+                command = hold.command(track, yaw) if track.ready else None
+                sticks = (command.roll_stick, command.pitch_stick, 0.0) if command else (0.0, 0.0, 0.0)
+                continue
+            command = lander.update(t, track, yaw, own + sim.own_height_bias if deck else None, climb, predictor)
+            if lander.state == 'COMMIT' and commit_time is None:
+                commit_time = t
             sticks = (command.roll, command.pitch, command.throttle)
             if lander.state == 'FAILED':
                 return Outcome(False, float('nan'), t, 'FAILED', lander.reason, lander.final_attempts, 0.0)

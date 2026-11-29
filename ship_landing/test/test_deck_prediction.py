@@ -18,9 +18,9 @@ def pad_heights(sea, seconds, dt=0.05):
 
 def test_no_answer_before_there_is_enough_history():
     predictor = DeckPredictor()
-    for t, z in pad_heights('moderate', 8.0):
+    for t, z in pad_heights('moderate', 20.0):
         predictor.add(t, z)
-    assert not predictor.fit(8.0) and predictor.height(9.0) is None and predictor.rate(9.0) is None
+    assert not predictor.fit(20.0) and predictor.height(9.0) is None and predictor.rate(9.0) is None
 
 
 def test_predicts_a_moderate_sea_two_seconds_ahead_through_noise_and_gaps():

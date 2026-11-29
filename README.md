@@ -274,29 +274,31 @@ The boat can now heave, roll and pitch. The motion is prescribed (`deck_motion.p
 
 No landing yet. One check flight per sea: take off from the boat at rest in that sea, come down to 2 m above the pad, hold over it by leaning for 90 s with the throttle stick centred, and record the tracker against the truth.
 
-| | Calm | Moderate | Rough (see below) |
+| | Calm | Moderate | Rough |
 |---|---|---|---|
-| Distance from the pad centre, median | 1.6 cm | 2.5 cm | 5.7 cm |
-| Worst | 6.7 cm | 9.5 cm | 41.4 cm |
-| Pad in view | 99% | 99% | 91% |
-| Tracked height above the pad, typical error | | 3.4 cm | 19 cm |
-| Tracked rate of change of that height, typical error | | 0.09 m/s | 0.30 m/s |
-| The tracked rate runs late by | | 0.48 s | 0.66 s |
+| Distance from the pad centre, median | 1.6 cm | 2.5 cm | 4.2 cm |
+| Worst | 6.7 cm | 9.5 cm | 17.8 cm |
+| Pad in view | 99% | 99% | 99% |
+| Tracked height above the pad, typical error | | 3.4 cm | 6.7 cm |
+| Tracked rate of change of that height, typical error | | 0.09 m/s | 0.18 m/s |
+| The tracked rate runs late by | | 0.48 s | 0.48 s |
 
-- **Staying over the pad is not the problem.** In the moderate sea the hold is as good as on a still deck, with the pad swinging 5 cm sideways under the drone.
+- **Staying over the pad is not the problem.** In the moderate sea the hold is as good as on a still deck, with the pad swinging 5 cm sideways under the drone; in the rough sea, with 12 cm of swing, the median is 4.2 cm.
 - **The drone holds its own height while the deck moves under it.** With the throttle stick centred its height stayed constant to the centimetre, and the gap to the pad ran from 1.19 to 1.97 m. The deck comes to the drone, not the drone to the deck.
 - **The tracker knows the gap well and its rate of change late.** Half a second is a twelfth of the deck's period, too late to choose the moment of touchdown by.
-- **The rough flight is not valid as flown.** The sea is drawn as a flat sheet at the waterline, and in the rough sea the pad dips below that level at the bottom of every swing. The sheet then hid the marker: with the pad below the waterline it was unseen 85% of the time. No water is in the boat, so this was the drawing's fault, and the drawn sea now leaves a gap over the aft deck. The rough flight has to be flown again.
+- **The rough flight had to be flown twice.** The sea is drawn as a flat sheet at the waterline, and in the rough sea the pad dips below that level at the bottom of every swing. The first time, the sheet hid the marker: with the pad below the waterline it was unseen 85% of the time, the tracked height was 19 cm out and the drone wandered up to 41 cm from the pad. No water is in the boat, so this was the drawing's fault. The drawn sea now leaves a gap over the aft deck, and the numbers above are from the second flight.
 - **Between about 1.0 and 1.7 m above the pad the marker is read less reliably**: unseen for 0.3 s or more during 7 to 22% of the time, against none at 1.8 m and above. That is the range where the large marker begins to leave the picture and the small one is still small. A landing passes through it in two or three seconds; a drone waiting above a heaving deck sits in it.
 
 **Predicting the deck.** A landing has to know where the pad will be when the drone gets there. `deck_prediction.py` keeps the last 30 s of the pad's height (the drone's own height minus the tracked gap), fits a dozen sine waves with periods between 3.5 and 12 s to it, and reads the fit off a little ahead of now. Replayed on the recording of the moderate flight (`tools/evaluate_deck_prediction.py`), fed exactly what a landing would have:
 
 | Looking ahead | Pad height, typical error | Assuming instead that the pad stays where it was last seen | Pad rate of climb, typical error |
 |---|---|---|---|
-| now | 2.5 cm | 4.4 cm | 0.03 m/s |
-| 1.0 s | 4.1 cm | 19.6 cm | 0.04 m/s |
-| 2.0 s | 5.9 cm | 30.7 cm | 0.07 m/s |
-| 3.0 s | 9.0 cm | 34.1 cm | 0.12 m/s |
+| now | 2.2 cm | 4.4 cm | 0.02 m/s |
+| 1.0 s | 3.8 cm | 18.5 cm | 0.04 m/s |
+| 2.0 s | 5.4 cm | 28.8 cm | 0.07 m/s |
+| 3.0 s | 8.6 cm | 32.3 cm | 0.11 m/s |
+
+On the rough flight, with twice the motion, the errors are about twice as large: 11 cm and 0.13 m/s at 2 s.
 
 This is better than it deserves to look. The sea here is itself a sum of six sine waves inside the band the predictor assumes, which is the kindest case there is; a real sea has no fixed set of periods, and a single odd wave announces itself to nobody. The settings are also touchy: a 40 s window with eight waves, which sounds like a small change, doubled the error. The table shows that the method works on this sea, not how far it can be trusted.
 
@@ -753,7 +755,7 @@ These tests check the logic. They say little about real accuracy, because the dr
 | 5c | Moving-pad landing without GPS, measured against step 4e | Done |
 | 5d | Landing steered by lean angle with the camera as the only horizontal reference: stick check, tracker, hold, landing measured against 5c | Done |
 | 6a | A boat that carries the pad: take off from it, follow it at 2 m/s on a flat sea and land on it, measured | Done |
-| 6b | Deck motion: heave, roll and pitch, recorded against the tracker, and a predictor for the deck's height | Done; the rough sea to be flown again |
+| 6b | Deck motion: heave, roll and pitch, recorded against the tracker, and a predictor for the deck's height | Done |
 | 6c | The drone's vertical response, and landing on a heaving and tilting deck with touchdown timing | Planned |
 | 7 | Realism pass: sensor noise, latency, wind, batch runs with landing-error statistics | Planned |
 

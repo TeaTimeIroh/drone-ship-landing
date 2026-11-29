@@ -13,11 +13,35 @@ lean_control.PadHold keeps the drone over the pad. This adds the way down:
 The drone is steered the whole way by PadHold, including during COMMIT, because the
 small marker stays in view almost to the pad. Height is the tracker's: the drone's
 centre above the pad's surface.
+
+On a deck that goes up and down the same stages are flown differently, when `update`
+is also given the drone's own height and a DeckPredictor (deck_prediction.py):
+
+    DESCEND    to a height of its own, above the top of the deck's swing, and not lower
+               than 2 m above the pad until the deck's motion is known
+    WAIT       hold that height, not the gap: the deck comes and goes underneath
+    COMMIT     started when the deck is predicted to be near the top of its swing, or
+               falling gently, at the moment the drone will meet it
+
+A drone that cannot change its rate of descent quickly cannot follow a deck; it can
+choose when to go.
 """
 import math
 from dataclasses import dataclass, field
 
 from ship_landing.lean_control import HoldParams, PadHold, StickMap
+
+
+def deck_sample_weight(gap):
+    """How much a sighting of the pad from `gap` metres above it should count for the DeckPredictor.
+
+    None from more than 3 m up: the camera's range is a couple of per cent long, so as the
+    drone comes down the pad seems to creep upwards, and a predictor shown that mistakes
+    it for part of the deck's motion. Below 3 m the creep is under 5 cm.
+    """
+    if gap is None or gap > 3.0:
+        return None
+    return 1.0 / max(gap, 1.0)
 
 
 @dataclass
@@ -61,6 +85,23 @@ class LandingParams:
     lost_after: float = 0.8          # s without a detection
     climb_rate: float = 0.4          # m/s while looking for the pad again
     give_up_after: float = 6.0       # s
+    # On a moving deck (see the top of this file):
+    deck_clear: float = 0.60         # m between the drone's centre and the top of the deck's swing while waiting
+    swing_margin: float = 1.15       # the swing seen so far is taken to be this much larger
+    unknown_deck_gap: float = 2.2    # m above the pad to stay until the deck's motion is known, which takes
+    #                                  25 s of watching it from below 3 m
+    deck_rate_min: float = -0.30     # m/s, the deck may be falling this fast when the drone meets it
+    deck_rate_max: float = 0.10      # m/s, or rising this fast
+    deck_low: float = 0.3            # and it must then be this share of its swing below its mean, or lower
+    look_ahead: float = 3.5          # s, no meeting further off than this is planned for
+    commit_delay: float = 0.30       # s before the drone answers the commit, and
+    commit_lag: float = 0.30         # s over which its descent then builds up: fitted to 60 recorded commits
+    rest_height: float = 0.20        # m, the drone's centre above the pad when it stands on it
+    deck_patience: float = 30.0      # s of waiting for a good moment after which the two rate limits widen
+    deck_widen: float = 0.01         # m/s wider per second beyond that, up to 0.25 m/s
+    deck_lost_after: float = 1.5     # s without a detection over a moving deck (close above it the marker is
+    #                                  read less reliably, and climbing away at every gap gets nowhere)
+    time_touchdown: bool = True      # False: commit as soon as centred, whatever the deck is doing
     hold: HoldParams = field(default_factory=HoldParams)
 
 
@@ -86,6 +127,8 @@ class LeanLander:
         self.touch_since = None
         self.touched_early = False
         self.reason = ''
+        self.meeting = None              # (seconds to the meeting, deck rate then), the last one worked out
+        self.planned_meeting = None      # the same, as it stood when the commit was made
 
     def _enter(self, state, now, reason=''):
         self.state, self.state_since, self.reason = state, now, reason
@@ -118,8 +161,47 @@ class LeanLander:
             return Sticks(0.0, 0.0, self.throttle.stick(-p.commit_descent))
         return Sticks(0.0, 0.0, -1.0)
 
-    def update(self, now, track, yaw):
-        """Stick positions for this moment. `track` is a RelativeTrack moved on to `now`."""
+    def meeting_with_deck(self, now, gap_height, own_climb, deck):
+        """When a descent started now would reach the deck, and how fast the deck will then be moving.
+
+        Returns (seconds from now, deck rate of climb then), or None if they do not meet
+        within `look_ahead`. After `commit_delay` the drone's rate of climb goes from what
+        it is now to `commit_descent` downwards with the time constant `commit_lag`.
+
+        `gap_height` is the tracked height above the pad now. The predictor is asked only
+        how far the deck will have moved from where it is now, not where it is: its idea
+        of the deck's level is a fit through half a minute of ranges taken from further up.
+        """
+        p = self.params
+        deck_now = deck.height(now)
+        change = -p.commit_descent - own_climb
+        tau = 0.1
+        while tau <= p.look_ahead:
+            x = max(0.0, tau - p.commit_delay)
+            moved = own_climb * tau + change * (x - p.commit_lag * (1.0 - math.exp(-x / p.commit_lag)))
+            if gap_height + moved - p.rest_height <= deck.height(now + tau) - deck_now:
+                return tau, deck.rate(now + tau)
+            tau += 0.05
+        return None
+
+    def _good_moment(self, now, gap_height, own_climb, deck):
+        p = self.params
+        self.meeting = self.meeting_with_deck(now, gap_height, own_climb, deck)
+        if not p.time_touchdown:
+            return True
+        if self.meeting is None:
+            return False
+        widen = max(0.0, min(0.25, p.deck_widen * (now - self.state_since - p.deck_patience)))
+        swing = deck.swing()
+        low_enough = swing < 0.05 or deck.height(now + self.meeting[0]) <= deck.mean() - p.deck_low * swing
+        return low_enough and p.deck_rate_min - widen <= self.meeting[1] <= p.deck_rate_max + widen
+
+    def update(self, now, track, yaw, own_height=None, own_climb=0.0, deck=None):
+        """Stick positions for this moment. `track` is a RelativeTrack moved on to `now`.
+
+        `own_height`, `own_climb` and `deck` are for a moving deck: the drone's own height
+        and rate of climb in whatever reference the DeckPredictor `deck` was fed in.
+        """
         p = self.params
         if self.state_since is None:
             self.state_since = now
@@ -137,7 +219,8 @@ class LeanLander:
                 return Sticks()
             else:
                 return Sticks(0.0, 0.0, self.throttle.stick(p.climb_rate))
-        if age > p.lost_after or not track.ready or track.height is None:
+        moving_deck = deck is not None and own_height is not None
+        if age > (p.deck_lost_after if moving_deck else p.lost_after) or not track.ready or track.height is None:
             if self.state == 'COMMIT' and track.height is not None and track.height < p.near_pad:
                 # Too close for the camera on the way down: this is the pad arriving, not the pad lost.
                 self._enter('CONTACT', now, 'reached the pad (marker too close to see)')
@@ -163,6 +246,32 @@ class LeanLander:
         if self.state == 'APPROACH':
             if self._held(gap < p.arrive_gap and speed < p.arrive_speed, now, 1.0):
                 self._enter('DESCEND', now)
+        elif moving_deck and self.state in ('DESCEND', 'WAIT'):
+            known = deck.fit(now)
+            if known:
+                # Wait above the top of the swing: the deck's mean height, its swing and a clearance.
+                above = own_height - (deck.mean() + p.swing_margin * deck.swing() + p.deck_clear)
+            else:
+                above = height - p.unknown_deck_gap
+            inside = gap < p.cone_base + p.cone_slope * height
+            if self.state == 'DESCEND':
+                if above <= 0.05:
+                    if known:
+                        self._enter('WAIT', now)
+                    else:
+                        climb = -p.rate_gain * own_climb            # hold here until the deck is known
+                else:
+                    planned = min(p.descent_fast, math.sqrt(2.0 * p.brake * above)) if inside else 0.0
+                    climb = max(-2.0 * p.descent_fast, min(0.6, -planned + p.rate_gain * (-planned - own_climb)))
+            if self.state == 'WAIT':
+                centred = gap < p.commit_gap + self._slack(now) and speed < p.commit_speed + self._slack(now)
+                if not known or above > 0.35:
+                    self._enter('DESCEND', now)
+                elif self._held(centred, now, p.commit_hold) and self._good_moment(now, height, own_climb, deck):
+                    self.planned_meeting = self.meeting
+                    self._enter('COMMIT', now)
+                else:
+                    climb = max(-0.3, min(0.6, -p.hold_gain * above - p.rate_gain * own_climb))
         elif self.state == 'DESCEND':
             if height <= p.wait_height + 0.05:
                 self._enter('WAIT', now)
@@ -173,7 +282,7 @@ class LeanLander:
                 planned = min(p.descent_fast, math.sqrt(2.0 * p.brake * (height - p.wait_height))) if inside else 0.0
                 climb = -planned + p.rate_gain * (-planned - track.climb)
                 climb = max(-2.0 * p.descent_fast, min(0.6, climb))
-        if self.state == 'WAIT':
+        if self.state == 'WAIT' and not moving_deck:
             if height > p.wait_height + 0.25:
                 self._enter('DESCEND', now)
             elif self._held(gap < p.commit_gap + self._slack(now) and speed < p.commit_speed + self._slack(now),

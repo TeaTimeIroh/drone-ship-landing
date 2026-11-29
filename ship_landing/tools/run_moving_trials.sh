@@ -11,6 +11,8 @@
 #   LANDER=lean NAV=flow bash ship_landing/tools/run_moving_trials.sh   land by leaning, camera only (step 5d)
 #   WORLD=ship SHIP_SPEED=2.0 bash ship_landing/tools/run_moving_trials.sh   land on the boat (step 6); always
 #                                                                by leaning and on optical flow
+#   WORLD=ship SEA=moderate bash ship_landing/tools/run_moving_trials.sh 3 5   the same in a sea, with the
+#                                                                touchdown timed; TIMED=false to compare
 #
 # Results go to results/moving_<date_time>/: one CSV per batch, the simulator logs,
 # summary.md and touchdowns.png. Stop with Ctrl+C; finished trials are kept.
@@ -25,6 +27,9 @@ NAV="${NAV:-gps}"
 LANDER="${LANDER:-velocity}"      # velocity: GUIDED velocity commands; lean: ALT_HOLD sticks, camera only
 WORLD="${WORLD:-moving_pad}"      # moving_pad, or ship: the boat with the pad on its deck
 SHIP_SPEED="${SHIP_SPEED:-2.0}"
+SEA="${SEA:-calm}"                # ship world: calm, slight, moderate or rough
+TIMED="${TIMED:-true}"            # in a sea: choose the moment of touchdown (true) or commit as soon as centred
+DECK_AWARE=false; [ "$SEA" != "calm" ] && DECK_AWARE=true
 if [ "$WORLD" = "ship" ]; then
     LANDER=lean; NAV=flow; PATTERN=straight; PAD_SPEED="$SHIP_SPEED"
 fi
@@ -41,20 +46,21 @@ trap 'echo; echo "Interrupted, stopping the simulator"; stop_simulator; exit 130
 
 echo "Results folder: $OUT"
 echo "Pad: $PATTERN at $PAD_SPEED m/s, navigation: $NAV, landing by: $LANDER"
-echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER" > "$OUT/run_info.txt"
+echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER sea=$SEA timed=$TIMED" > "$OUT/run_info.txt"
 stop_simulator      # make sure nothing is left over from an earlier session
 
 for batch in $(seq 1 "$BATCHES"); do
     echo
     echo "=== Batch $batch of $BATCHES: starting the simulator ==="
     (cd "$ARDU_WS" && exec ros2 launch ship_landing pad_sim.launch.py world:="$WORLD" \
-        pattern:="$PATTERN" pad_speed:="$PAD_SPEED" gui:="$GUI" nav:="$NAV") > "$OUT/sim_$batch.log" 2>&1 &
+        pattern:="$PATTERN" pad_speed:="$PAD_SPEED" gui:="$GUI" nav:="$NAV" sea:="$SEA") > "$OUT/sim_$batch.log" 2>&1 &
 
     # The trials node waits for the autopilot itself, so it can start straight away.
     if [ "$WORLD" = "ship" ]; then
         ros2 run ship_landing lean_trials --ros-args -p use_sim_time:=true \
             -p trials:="$TRIALS" -p seed:="$batch" -p batch:="batch$batch" \
             -p pattern:=straight -p ship_speed:="$SHIP_SPEED" -p pad_x:=0.0 -p pad_y:=0.0 -p pad_z:=0.0 \
+            -p sea:="$SEA" -p deck_aware:="$DECK_AWARE" -p time_touchdown:="$TIMED" \
             -p results:="$OUT/batch_$batch.csv" -p output:="$OUT" -p csv_name:="flight_$batch.csv"
     elif [ "$LANDER" = "lean" ]; then
         ros2 run ship_landing lean_trials --ros-args -p use_sim_time:=true \

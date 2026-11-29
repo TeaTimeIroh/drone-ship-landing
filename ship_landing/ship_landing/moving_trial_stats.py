@@ -20,9 +20,10 @@ COLUMNS = ['batch', 'seed', 'trial', 'pattern', 'pad_speed', 'outcome', 'reason'
            'error_east', 'error_north', 'error', 'drone_z',
            'pad_v_east', 'pad_v_north', 'pad_velocity_change', 'along', 'across',
            'estimated_east', 'estimated_north',
-           'track_time', 'final_attempts', 'stop_delay', 'land_mode', 'detections']
+           'track_time', 'final_attempts', 'stop_delay', 'land_mode', 'detections',
+           'sea', 'touch_speed', 'deck_rate', 'deck_tilt']
 
-TEXT = ('batch', 'pattern', 'outcome', 'reason')
+TEXT = ('batch', 'pattern', 'outcome', 'reason', 'sea')
 EARLY_CONTACT = 'reached the pad before committing'    # noted on a landing that touched down unplanned
 CHANGING = 0.08     # m/s: the pad's velocity changed by more than this between commitment and touchdown
 MOVING = 0.05       # m/s: below this the pad has no direction of travel worth naming
@@ -94,6 +95,10 @@ def summarise(rows):
         'failed': sum(1 for r in rows if r['outcome'] == 'failed'),
         'reasons': sorted({r['reason'] for r in rows if r['reason'] and r['outcome'] != 'landed'}),
         'early': sum(1 for r in landed if r['reason'] == EARLY_CONTACT),
+        'seas': sorted({r['sea'] for r in rows if r.get('sea')}),
+        'touch_speed': sorted(r['touch_speed'] for r in landed if r.get('touch_speed') is not None),
+        'deck_rate': [r['deck_rate'] for r in landed if r.get('deck_rate') is not None],
+        'deck_tilt': sorted(r['deck_tilt'] for r in landed if r.get('deck_tilt') is not None),
         'patterns': sorted({f"{r['pattern']} at {r['pad_speed']:g} m/s" for r in rows if r['pad_speed'] is not None}),
         'error': error_stats([r['error'] for r in landed]),
         'over_15cm': sum(1 for r in landed if r['error'] > 0.15),
@@ -155,6 +160,15 @@ def to_markdown(summary):
                      f"{s['land_mode']} times")
     if s['early']:
         lines.append(f"- Landings that reached the pad before the final descent was started: {s['early']}")
+    if s['touch_speed']:
+        speeds, tilts = s['touch_speed'], s['deck_tilt']
+        sea = f" in the {', '.join(s['seas'])} sea" if s['seas'] else ''
+        lines.append(
+            f"- Touchdown on the moving deck{sea}: the drone and the deck closed at {speeds[len(speeds) // 2]:.2f} m/s "
+            f"(median), {speeds[min(len(speeds) - 1, int(0.95 * len(speeds)))]:.2f} m/s (95th percentile), "
+            f"{speeds[-1]:.2f} m/s at worst; the deck itself was then moving between {min(s['deck_rate']):+.2f} and "
+            f"{max(s['deck_rate']):+.2f} m/s (up is positive) and was tilted {tilts[len(tilts) // 2]:.1f} deg (median), "
+            f"{tilts[-1]:.1f} deg at most")
     lines += ['', '| Batch | Attempts | Landed | Median | Mean | 95th pct | Worst |', '|---|---|---|---|---|---|---|']
     for name, attempts, stats in s['batches']:
         if stats is None:

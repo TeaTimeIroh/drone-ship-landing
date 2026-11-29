@@ -74,6 +74,7 @@ class HoldOverPad(StickNode):
         self.accel = (0.0, 0.0)
         self.command = None
         self.pad_joints = (0.0, 0.0)
+        self.sighting = None
         self.deck = (0.0, 0.0, 0.0)      # true heave, roll, pitch of the boat's deck; zero where there is none
         self.phase = 'acquire'           # acquire, to_alt_hold, hold, to_guided, retreat
         self.phase_started = None
@@ -112,6 +113,7 @@ class HoldOverPad(StickNode):
         p = msg.pose.position
         east, north, up = pad_in_world(p.x, p.y, p.z, (0.0, 0.0, 0.0), q, *self.camera)
         self.track.update(stamp, east, north, -up)
+        self.sighting = (stamp, -up)          # when, and how far above the pad, as the camera gave it
 
     def on_pad_joints(self, msg):
         positions = dict(zip(msg.name, msg.position))

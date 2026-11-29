@@ -101,3 +101,49 @@ def test_still_lands_when_the_stick_maps_are_off():
     results = landings(circle, true_slope=26.0, true_dead_zone=0.06, throttle_full_rate=2.0)
     assert all(r.landed for r in results)
     assert max(r.error for r in results) < 0.20
+
+
+# ---- a deck that goes up and down --------------------------------------------------------
+
+def ship_course(t):
+    return ((2.0 * t, 0.0), (2.0, 0.0))
+
+
+def sea_landings(sea, n=16, **params):
+    import random
+    out = []
+    for seed in range(n):
+        rng = random.Random(900 + seed)
+        out.append(land(Landing(pad=ship_course, seed=seed, start=(0.0, 0.0), height=5.5, sea=sea,
+                                sea_start=rng.uniform(0.0, 300.0), hold_first=12.0, seconds=240.0,
+                                sink_accel=5.0, climb_accel=0.17, climb_lag=0.3, climb_delay=0.22,
+                                params=LandingParams(**params))))
+    return out
+
+
+def test_meeting_with_a_still_deck_takes_as_long_as_the_recorded_commits():
+    from ship_landing.deck_prediction import DeckPredictor
+    deck = DeckPredictor(min_span=5.0)
+    for i in range(300):
+        deck.add(0.1 * i, 1.0)
+    assert deck.fit(30.0)
+    tau, rate = LeanLander().meeting_with_deck(30.0, 0.57, -0.07, deck)
+    assert 1.0 < tau < 1.5 and abs(rate) < 0.02          # the recorded ones: 0.37 m in 1.23 s
+
+
+def test_on_a_calm_sea_the_deck_aware_landing_is_as_good_as_the_plain_one():
+    results = sea_landings('calm', n=8)
+    assert all(r.landed for r in results)
+    assert max(r.error for r in results) < 0.05
+    assert all(0.4 < r.touch_speed < 0.6 for r in results)
+
+
+def test_timing_the_touchdown_softens_it_in_a_moderate_sea():
+    timed = sea_landings('moderate')
+    untimed = sea_landings('moderate', time_touchdown=False)
+    assert all(r.landed for r in timed) and all(r.landed for r in untimed)
+    assert max(r.error for r in timed) < 0.10
+    worst = lambda results: sorted(r.touch_speed for r in results)[-2]     # noqa: E731
+    assert worst(timed) < 0.70                      # a still deck is met at 0.5 m/s
+    assert worst(timed) < worst(untimed) - 0.10
+    assert max(r.deck_rate for r in timed) < 0.25   # never a deck coming up fast

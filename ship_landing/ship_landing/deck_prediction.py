@@ -26,21 +26,23 @@ import numpy as np
 
 class DeckPredictor:
     def __init__(self, window=30.0, waves=12, shortest_period=3.5, longest_period=12.0, ridge=3e-3,
-                 min_span=12.0, min_samples=60, refit_every=0.2):
+                 min_span=25.0, min_samples=60, refit_every=0.2):
         self.window = window                 # s of history that is kept and fitted
         self.frequencies = np.linspace(1.0 / longest_period, 1.0 / shortest_period, waves)    # Hz
         self.ridge = ridge
         self.min_span = min_span             # s of history before any answer is given
         self.min_samples = min_samples
         self.refit_every = refit_every       # s between fits; in between the last one is reused
-        self.samples = deque()               # (time, pad height)
+        self.samples = deque()               # (time, pad height, weight)
         self.coefficients = None
         self.origin = None                   # the time the fitted waves are counted from
         self.fitted_at = None
         self.residual = None                 # m, typical distance of the samples from the fit
 
-    def add(self, t, height):
-        self.samples.append((t, height))
+    def add(self, t, height, weight=1.0):
+        """One more sighting of the pad's height. `weight` says how much it counts: the camera's
+        range is worse from high up, so a caller can pass, say, 1 / gap^2."""
+        self.samples.append((t, height, weight))
         while self.samples and t - self.samples[0][0] > self.window:
             self.samples.popleft()
 
@@ -74,8 +76,11 @@ class DeckPredictor:
         basis = self._basis(times)
         penalty = self.ridge * len(heights) * np.eye(basis.shape[1])
         penalty[0, 0] = 0.0                  # the constant is not held back
-        self.coefficients = np.linalg.solve(basis.T @ basis + penalty, basis.T @ heights)
-        self.residual = float(np.sqrt(np.mean((basis @ self.coefficients - heights) ** 2)))
+        weights = np.array([s[2] for s in self.samples])
+        weights = weights / weights.mean()
+        weighted = basis * weights[:, None]
+        self.coefficients = np.linalg.solve(basis.T @ weighted + penalty, weighted.T @ heights)
+        self.residual = float(np.sqrt(np.mean(weights * (basis @ self.coefficients - heights) ** 2)))
         self.fitted_at = now
         return True
 
@@ -100,8 +105,13 @@ class DeckPredictor:
         return None if self.coefficients is None else float(self.coefficients[0])
 
     def swing(self):
-        """Half the range of the pad's height in the history: how big the motion is."""
-        if not self.samples:
+        """How far the pad goes either side of its mean, by the fit over the history.
+
+        Read off the fit and not off the samples, which from high up are noisy enough to
+        make a still deck look as if it moved.
+        """
+        if self.coefficients is None:
             return 0.0
-        heights = [s[1] for s in self.samples]
-        return 0.5 * (max(heights) - min(heights))
+        times = np.linspace(self.samples[0][0], self.samples[-1][0], 120)
+        fitted = self._basis(times) @ self.coefficients
+        return float(max(fitted.max() - self.coefficients[0], self.coefficients[0] - fitted.min()))

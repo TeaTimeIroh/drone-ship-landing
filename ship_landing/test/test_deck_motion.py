@@ -76,3 +76,20 @@ def test_deck_tilt():
     assert deck_tilt(0.0, 0.0) == 0.0
     assert deck_tilt(math.radians(5.0), 0.0) == pytest.approx(math.radians(5.0))
     assert deck_tilt(math.radians(5.0), math.radians(2.0)) > math.radians(5.0)
+
+
+def test_to_deck_frame_undoes_the_turning_of_pad_offset():
+    from ship_landing.deck_motion import PIVOT, to_deck_frame
+    roll, pitch = math.radians(7.0), math.radians(-3.0)
+    # A point 0.2 m off the deck above the pad, carried along by the boat ...
+    ahead, port, up = pad_offset(0.0, roll, pitch)
+    lifted = [a - b for a, b in zip(pad_offset(0.0, roll, pitch), (0.0, 0.0, 0.0))]
+    # ... is found again 0.2 m off the deck when the world offset of a drone standing there is turned back.
+    # Build that world offset: the deck's normal, turned as the boat is, times 0.2.
+    normal = (0.0, 0.0, 0.2)
+    x, y, z = normal
+    x, z = x * math.cos(pitch) + z * math.sin(pitch), -x * math.sin(pitch) + z * math.cos(pitch)
+    y, z = y * math.cos(roll) - z * math.sin(roll), y * math.sin(roll) + z * math.cos(roll)
+    back = to_deck_frame((x, y, z), roll, pitch)
+    assert back == pytest.approx((0.0, 0.0, 0.2), abs=1e-9)
+    assert PIVOT[0] == 3.4 and lifted == [ahead, port, up]

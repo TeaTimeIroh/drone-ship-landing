@@ -24,7 +24,6 @@ from pathlib import Path
 
 from ship_landing.flight_base import run
 from ship_landing.land_by_leaning import LandByLeaning
-from ship_landing.lean_landing import LandingParams, LeanLander
 from ship_landing.moving_trial_stats import COLUMNS, EARLY_CONTACT, travel_frame
 from ship_landing.relative_tracking import RelativeTrack
 
@@ -44,6 +43,7 @@ class LeanTrials(LandByLeaning):
         self.batch = str(self.declare_parameter('batch', '').value) or f'seed{self.seed}'
         self.results = Path(self.declare_parameter('results', 'lean_trials.csv').value)
         self.pattern = str(self.declare_parameter('pattern', 'line').value)
+        self.sea = str(self.declare_parameter('sea', '').value)      # a label for the results only
         self.pad_speed = float(self.declare_parameter('pad_speed', 0.5).value)
         if self.ship_speed > 0.0:
             self.pad_speed = self.ship_speed
@@ -74,11 +74,13 @@ class LeanTrials(LandByLeaning):
         self.wait = self.rng.uniform(0.0, self.max_wait)
         self.row = dict.fromkeys(COLUMNS, '')
         self.row.update(batch=self.batch, seed=self.seed, trial=self.trial, pattern=self.pattern,
-                        pad_speed=self.pad_speed, start_east=round(self.start[0], 3),
+                        pad_speed=self.pad_speed, sea=self.sea, start_east=round(self.start[0], 3),
                         start_north=round(self.start[1], 3), wait=round(self.wait, 2), land_mode=0)
         # Everything a landing keeps between calls starts afresh.
         self.track = RelativeTrack()
-        self.lander = LeanLander(LandingParams(hold=self.hold.params))
+        self.lander = self.new_lander()
+        self.predictor.clear()               # the autopilot's height starts from zero again at every arming
+        self.own_heights.clear()
         self.lander_state = self.lander.state
         self.command = None
         self.contact = self.pad_velocity_at_commit = self.result = None
@@ -166,6 +168,9 @@ class LeanTrials(LandByLeaning):
                    land_mode=int(self.used_land_mode))
         if self.stop_delay is not None:
             row['stop_delay'] = round(self.stop_delay, 2)
+        for key in ('touch_speed', 'deck_rate', 'deck_tilt'):
+            if self.deck_aware and contact.get(key) is not None:
+                row[key] = round(contact[key], 3)
         if self.landing_started is not None and 'time' in contact:
             row['track_time'] = round(contact['time'] - self.landing_started, 2)
         velocity = contact.get('pad_velocity')

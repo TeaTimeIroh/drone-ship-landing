@@ -127,6 +127,17 @@ def pad_offset(heave, roll, pitch):
     return x + PIVOT[0], y + PIVOT[1], z + PIVOT[2] + heave
 
 
+def to_deck_frame(vector, roll, pitch):
+    """A world-frame (east, north, up) vector seen from the tilted deck: (ahead, to port, off the deck).
+
+    The boat's bow points east. Undoes the turning `pad_offset` applies.
+    """
+    x, y, z = vector
+    y, z = y * math.cos(roll) + z * math.sin(roll), -y * math.sin(roll) + z * math.cos(roll)
+    x, z = x * math.cos(pitch) - z * math.sin(pitch), x * math.sin(pitch) + z * math.cos(pitch)
+    return x, y, z
+
+
 def deck_tilt(roll, pitch):
     """Angle between the deck and the horizontal, radians."""
     return math.acos(max(-1.0, min(1.0, math.cos(roll) * math.cos(pitch))))
