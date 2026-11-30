@@ -27,7 +27,8 @@ NAV="${NAV:-gps}"
 LANDER="${LANDER:-velocity}"      # velocity: GUIDED velocity commands; lean: ALT_HOLD sticks, camera only
 WORLD="${WORLD:-moving_pad}"      # moving_pad, or ship: the boat with the pad on its deck
 SHIP_SPEED="${SHIP_SPEED:-2.0}"
-SEA="${SEA:-calm}"                # ship world: calm, slight, moderate or rough
+SEA="${SEA:-calm}"                # ship world: calm, slight, moderate or rough; add _irregular for a sea that does
+                                  # not repeat (moderate_irregular). Each batch then gets a different sea.
 TIMED="${TIMED:-true}"            # in a sea: choose the moment of touchdown (true) or commit as soon as centred
 DECK_AWARE=false; [ "$SEA" != "calm" ] && DECK_AWARE=true
 if [ "$WORLD" = "ship" ]; then
@@ -53,7 +54,7 @@ for batch in $(seq 1 "$BATCHES"); do
     echo
     echo "=== Batch $batch of $BATCHES: starting the simulator ==="
     (cd "$ARDU_WS" && exec ros2 launch ship_landing pad_sim.launch.py world:="$WORLD" \
-        pattern:="$PATTERN" pad_speed:="$PAD_SPEED" gui:="$GUI" nav:="$NAV" sea:="$SEA") > "$OUT/sim_$batch.log" 2>&1 &
+        pattern:="$PATTERN" pad_speed:="$PAD_SPEED" gui:="$GUI" nav:="$NAV" sea:="$SEA" sea_seed:="$batch") > "$OUT/sim_$batch.log" 2>&1 &
 
     # The trials node waits for the autopilot itself, so it can start straight away.
     if [ "$WORLD" = "ship" ]; then

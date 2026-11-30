@@ -152,6 +152,8 @@ class Landing:
     # A deck in a sea (deck_motion.py): None for a deck that only moves horizontally.
     sea: str = None
     sea_start: float = 0.0           # s, how far into the sea's motion the run begins
+    irregular: bool = False          # the sea's kind and, for an irregular one, its seed
+    sea_seed: int = 0
     hold_first: float = 0.0          # s to hold over the pad before the landing starts, as the boat flights do
     height_noise_per_metre: float = 0.02
     weak_band_loss: float = 0.35     # share of frames lost with the camera 0.9 to 1.6 m above the pad
@@ -186,7 +188,7 @@ def land(sim):
     lean = [0.0, 0.0]
     sticks, applied, stick_queue, frames = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), [], []
     throttle_queue, throttle_now = [], 0.0
-    deck = DeckMotion(sea=sim.sea) if sim.sea else None
+    deck = DeckMotion(sea=sim.sea, irregular=sim.irregular, seed=sim.sea_seed) if sim.sea else None
     predictor = DeckPredictor() if sim.sea else None
     if deck:
         deck.scale = 1.0

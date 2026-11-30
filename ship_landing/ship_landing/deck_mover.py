@@ -6,7 +6,10 @@ Started by pad_sim.launch.py in the ship world. By hand:
 
 Change the sea while it runs; the old motion dies away and the new one comes in:
 
-    ros2 param set /deck_mover sea rough        calm, slight, moderate or rough
+    ros2 param set /deck_mover sea rough        calm, slight, moderate or rough, or one of the last
+                                                three with _irregular on the end: moderate_irregular
+
+An irregular sea is a different one for every value of the parameter sea_seed.
 
 The node sends a speed to each of the boat's heave, roll and pitch joints and reads the
 true joint positions back from Gazebo, which it uses only to keep them on the reference.
@@ -20,7 +23,7 @@ from rclpy.node import Node
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Float64
 
-from ship_landing.deck_motion import SEAS, DeckMotion, pad_offset
+from ship_landing.deck_motion import SEA_NAMES, DeckMotion, describe_sea, pad_offset
 
 PERIOD = 0.02            # s between commands
 MAX_STEP = 0.1           # s, longest time step the motion is advanced by at once
@@ -32,10 +35,11 @@ class DeckMover(Node):
     def __init__(self):
         super().__init__('deck_mover')
         sea = str(self.declare_parameter('sea', 'calm').value)
-        if sea not in SEAS:
-            raise ValueError(f'sea must be one of {sorted(SEAS)}, not {sea!r}')
+        if sea not in SEA_NAMES:
+            raise ValueError(f'sea must be one of {list(SEA_NAMES)}, not {sea!r}')
         self.sea = sea
-        self.motion = DeckMotion(sea=sea)
+        seed = int(self.declare_parameter('sea_seed', 1).value)      # which irregular sea; unused by the regular ones
+        self.motion = DeckMotion(sea=sea, seed=seed)
         self.add_on_set_parameters_callback(self.on_parameters)
         self.pubs = [self.create_publisher(Float64, f'ship/cmd_vel_{axis}', 10) for axis in DeckMotion.AXES]
         self.create_subscription(JointState, 'moving_pad/joint_states', self.on_joint_state, 10)
@@ -45,21 +49,18 @@ class DeckMover(Node):
         self.last_report = None
         self.worst = 0.0             # largest gap between a joint and its reference since the last report
         self.create_timer(PERIOD, self.tick)
-        heave, roll, pitch = SEAS[sea]
         self.get_logger().info(
-            f'Sea: {sea} (heave up to {heave:.2f} m, roll {roll:.1f} deg, pitch {pitch:.1f} deg). '
-            'Waiting for simulation time.')
+            f'Sea: {describe_sea(sea)}' + (f', seed {seed}' if self.motion.irregular else '')
+            + '. Waiting for simulation time.')
 
     def on_parameters(self, changes):
         for change in changes:
             if change.name == 'sea':
-                if change.value not in SEAS:
-                    return SetParametersResult(successful=False, reason=f'sea must be one of {sorted(SEAS)}')
+                if change.value not in SEA_NAMES:
+                    return SetParametersResult(successful=False, reason=f'sea must be one of {list(SEA_NAMES)}')
                 self.sea = change.value
                 self.motion.set_sea(change.value)
-                heave, roll, pitch = SEAS[change.value]
-                self.get_logger().info(
-                    f'Sea set to {change.value}: heave up to {heave:.2f} m, roll {roll:.1f} deg, pitch {pitch:.1f} deg')
+                self.get_logger().info(f'Sea set to {describe_sea(change.value)}')
             elif change.name != 'use_sim_time':
                 return SetParametersResult(successful=False, reason='only sea can be changed while running')
         return SetParametersResult(successful=True)

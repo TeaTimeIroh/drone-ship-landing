@@ -162,7 +162,7 @@ def to_markdown(summary):
         lines.append(f"- Landings that reached the pad before the final descent was started: {s['early']}")
     if s['touch_speed']:
         speeds, tilts = s['touch_speed'], s['deck_tilt']
-        sea = f" in the {', '.join(s['seas'])} sea" if s['seas'] else ''
+        sea = f" in the {', '.join(s['seas']).replace('_', ' ')} sea" if s['seas'] else ''
         lines.append(
             f"- Touchdown on the moving deck{sea}: the drone and the deck closed at {speeds[len(speeds) // 2]:.2f} m/s "
             f"(median), {speeds[min(len(speeds) - 1, int(0.95 * len(speeds)))]:.2f} m/s (95th percentile), "

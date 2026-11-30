@@ -93,3 +93,40 @@ def test_to_deck_frame_undoes_the_turning_of_pad_offset():
     back = to_deck_frame((x, y, z), roll, pitch)
     assert back == pytest.approx((0.0, 0.0, 0.2), abs=1e-9)
     assert PIVOT[0] == 3.4 and lifted == [ahead, port, up]
+
+
+def test_an_irregular_sea_has_the_named_significant_amplitude_and_does_not_repeat():
+    motion = DeckMotion(sea='moderate_irregular', seed=4)
+    motion.scale = 1.0
+    heave = [v[0] for v in run(motion, 1800.0)]
+    named = sea_amplitudes('moderate_irregular')[0]
+    assert named == sea_amplitudes('moderate')[0]
+    deviation = math.sqrt(sum(h * h for h in heave) / len(heave))
+    assert 0.9 * named / 2.0 < deviation < 1.1 * named / 2.0           # significant amplitude = 2 standard deviations
+    assert 1.3 * named < max(abs(h) for h in heave) < 2.2 * named      # single swings well beyond it, none absurd
+    # No stretch of a minute comes back: compare the first minute with every later one.
+    first = heave[:1200]
+    for start in range(1200, len(heave) - 1200, 1200):
+        later = heave[start:start + 1200]
+        assert max(abs(a - b) for a, b in zip(first, later)) > 0.5 * named
+
+
+def test_irregular_seas_differ_by_seed_and_are_the_same_for_the_same_seed():
+    def heave(seed):
+        motion = DeckMotion(sea='moderate_irregular', seed=seed)
+        motion.scale = 1.0
+        return [v[0] for v in run(motion, 60.0)]
+    assert heave(1) == heave(1)
+    assert max(abs(a - b) for a, b in zip(heave(1), heave(2))) > 0.1
+
+
+def test_the_kind_of_sea_changes_only_after_the_old_one_has_died_away():
+    motion = DeckMotion(sea='moderate')
+    run(motion, 30.0)
+    motion.set_sea('moderate_irregular')
+    run(motion, 2.0)
+    assert not motion.irregular and 0.0 < motion.scale < 1.0
+    run(motion, 20.0)
+    assert motion.irregular and motion.scale == 1.0
+    with pytest.raises(ValueError):
+        DeckMotion(sea='calm_irregular')

@@ -304,6 +304,10 @@ This is better than it deserves to look. The sea here is itself a sum of six sin
 
 The check flights are in `docs/checks/deck_check_calm/`, `deck_check_moderate/` and `deck_check_rough/`.
 
+**An irregular sea.** The seas above repeat: two sine waves per axis. Each also exists in an irregular kind (`moderate_irregular` and so on): 24 sine waves per axis, their periods scattered around the same middle period, sizes falling away from it, phases drawn at random from a seed. It does not repeat within a flight, and quiet spells and groups of large swings come unannounced. The named size is then the significant amplitude (the mean of the highest third of the swings, twice the standard deviation), which gives the two kinds about the same energy. In the moderate irregular sea the pad reaches ±0.6 m in half an hour, against ±0.39 m regular, and its rate reaches 0.6 m/s, which is faster than the drone descends.
+
+In the model, with 3 cm of noise on the range, the predictor does about as well on it: 7.2 cm at 2 s ahead, against 7.1 cm on the regular sea. What it is sensitive to is how widely the periods scatter. With half again the scatter the error at 2 s is 10 cm, and with twice the scatter 19 cm, close to what assuming a pad that stays put gives (26 cm). How widely a real boat's motion scatters depends on the boat and the sea, and is not something this project measures. No flight has been made in the irregular sea yet.
+
 ### Landing on the moving deck
 
 The boat steams at 2 m/s in the moderate sea, the pad going ±0.39 m up and down. The drone takes off from the deck, follows the boat by leaning and lands on it. It cannot follow the deck: stopping a 0.5 m/s descent takes it about 3 s, half the deck's period. So it chooses when to go.
@@ -330,7 +334,7 @@ Two runs of 15 landings each, with the same starts and the same sea: one as abov
 - **The wait for a good moment is short**: 1.7 s in the median, 13 s at most. The 25 s of learning is the cost, and both runs paid it.
 - **The motors stopped by the ordinary route every time**, 1.3 to 2.4 s after contact, and the drone then stood on the rolling deck for 13 s without moving more than 3.5 cm. Both had been open questions.
 - **The softest landings were the least centred.** The four timed landings that closed at under 0.3 m/s ended 3.1 to 4.4 cm off; the other eleven had a median of 2.3 cm, one of them also at 4.4 cm. A drone that settles slowly onto a deck that is falling away and rolling spends longer half-landed, which may be why; four landings do not settle it.
-- **The drone met the deck earlier than it planned in several landings**, with the deck still at mid-swing and falling at up to 0.36 m/s, outside the 0.30 m/s it aims for. That side of the error makes a landing softer, which is partly why the run beats the model; an error of the same size the other way would not be harmless. The timing error has not been traced.
+- **The drone met the deck earlier than it planned in several landings**, with the deck still at mid-swing and falling at up to 0.36 m/s, outside the 0.30 m/s it aims for. That side of the error makes a landing softer, which is partly why the run beats the model; an error of the same size the other way would not be harmless. Replaying the 15 commits against the true deck traced it to the lander's picture of its own descent: it was fitted to descents of about a second over a still deck (0.3 s of delay, then 0.5 m/s), and over two seconds the drone is 6 cm lower than that, settling at 0.55 m/s. With a deck falling away at 0.3 m/s, 6 cm is 0.3 s. Refitted to these landings, the replayed error drops from 0.32 s to 0.07 s; that has not been flown.
 - **One landing in each run skipped the learning.** The predictor counted its history as long enough when it spanned 25 s, and a few sightings from the climb after take-off plus a few from the descent 20 s later did. Those two landings (timed batch 1 landing 3, untimed batch 3 landing 2) came down after 7 s of watching on a fit with a 20 s hole in it; both happened to land well. The history now starts again after 3 s without a sighting. The runs were not re-flown, so 14 of the 15 timed landings were timed as designed.
 - **15 landings per run is few**, and the sea is the kind one the predictor was built for (see above). The rough sea is not attempted: in the model the timing does not help there, because the deck falls faster than the drone descends.
 
@@ -740,7 +744,7 @@ These tests check the logic. They say little about real accuracy, because the dr
 
 - **The sea is flat and the boat's motion is imposed.** It hangs on joints and is driven at commanded speeds; no water pushes it. Its heave, roll and pitch are sums of sine waves, which a predictor built on sine waves finds easy.
 - **The landing on the moving deck is measured in one sea, at one boat speed, on 15 landings per run.** The rough sea is outside what it can do as built, and the tilt of the deck at touchdown (up to 4.9°) is recorded but not used in choosing the moment.
-- **The deck predictor has only met a sea made of sine waves.**
+- **The deck predictor has flown only over a sea of two sine waves per axis.** The irregular sea exists and has been tried in the model only.
 - **The simulated rangefinder and flow sensor do not see the boat or the water.** They measure against SITL's own flat ground. The autopilot's height hold near the deck is therefore not tested by the deck.
 - **Take-off is from a boat at rest**, see "Numbers".
 - **Runs slower than real time.** On WSL2 with an RTX 3060 the simulation runs at roughly 0.5 to 0.8 times real time. ArduPilot and Gazebo advance in lockstep, so flight behaviour is unaffected, but it makes every test slower.
@@ -791,7 +795,8 @@ These tests check the logic. They say little about real accuracy, because the dr
 | 6a | A boat that carries the pad: take off from it, follow it at 2 m/s on a flat sea and land on it, measured | Done |
 | 6b | Deck motion: heave, roll and pitch, recorded against the tracker, and a predictor for the deck's height | Done |
 | 6c | The drone's vertical response, and landing on a heaving and tilting deck with touchdown timing (moderate sea) | Done |
-| 6d | An irregular sea for a fairer test of the predictor, deck tilt in the choice of moment, more landings per sea | Planned |
+| 6d | An irregular sea for a fairer test of the predictor, and landing in it | Sea built, not flown |
+| 6e | Deck tilt in the choice of moment, more landings per sea | Planned |
 | 7 | Realism pass: sensor noise, latency, wind, batch runs with landing-error statistics | Planned |
 
 ## Repository layout

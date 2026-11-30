@@ -6,6 +6,7 @@
     ros2 launch ship_landing pad_sim.launch.py world:=moving_pad pattern:=circle pad_speed:=1.0
     ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow  boat with the pad on its deck, at rest
     ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow sea:=moderate   the same in a sea
+    ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow sea:=moderate_irregular sea_seed:=3
 
 Runs landing_pad.launch.py (Gazebo, ArduPilot SITL, the ROS 2 bridge) and the marker
 detector, with simulation time already switched on for the detector. In the moving_pad
@@ -119,7 +120,8 @@ def generate_launch_description():
     deck_mover = Node(
         package='ship_landing',
         executable='deck_mover',
-        parameters=[{'use_sim_time': True, 'sea': LaunchConfiguration('sea')}],
+        parameters=[{'use_sim_time': True, 'sea': LaunchConfiguration('sea'),
+                     'sea_seed': ParameterValue(LaunchConfiguration('sea_seed'), value_type=int)}],
         output='screen',
         condition=is_ship,
     )
@@ -143,7 +145,10 @@ def generate_launch_description():
         pad_bridge,
         pad_mover,
         DeclareLaunchArgument('sea', default_value='calm',
-                              description='ship world: how the deck moves, calm, slight, moderate or rough.'),
+                              description='ship world: how the deck moves, calm, slight, moderate or rough; '
+                                          'add _irregular for a sea that does not repeat, as in moderate_irregular.'),
+        DeclareLaunchArgument('sea_seed', default_value='1',
+                              description='ship world: which irregular sea, a whole number.'),
         ship_bridge,
         ship_mover,
         deck_mover,

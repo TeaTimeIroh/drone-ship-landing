@@ -94,8 +94,13 @@ class LandingParams:
     deck_rate_max: float = 0.10      # m/s, or rising this fast
     deck_low: float = 0.3            # and it must then be this share of its swing below its mean, or lower
     look_ahead: float = 3.5          # s, no meeting further off than this is planned for
-    commit_delay: float = 0.30       # s before the drone answers the commit, and
-    commit_lag: float = 0.30         # s over which its descent then builds up: fitted to 60 recorded commits
+    commit_delay: float = 0.18       # s before the drone answers the commit,
+    commit_lag: float = 0.44         # s over which its descent then builds up, and
+    commit_reached: float = 0.55     # m/s, the descent it settles at when asked for `commit_descent`. Fitted to the
+    #                                  15 timed landings of step 6c, whose descents ran 1.6 to 2.6 s. The first
+    #                                  values (0.30 s, 0.30 s, 0.50 m/s) came from descents of about a second
+    #                                  over a still deck and put the drone 6 cm too high after 2 s; over a deck
+    #                                  that is falling away at 0.3 m/s that is 0.3 s of timing.
     rest_height: float = 0.20        # m, the drone's centre above the pad when it stands on it
     deck_patience: float = 30.0      # s of waiting for a good moment after which the two rate limits widen
     deck_widen: float = 0.01         # m/s wider per second beyond that, up to 0.25 m/s
@@ -166,7 +171,7 @@ class LeanLander:
 
         Returns (seconds from now, deck rate of climb then), or None if they do not meet
         within `look_ahead`. After `commit_delay` the drone's rate of climb goes from what
-        it is now to `commit_descent` downwards with the time constant `commit_lag`.
+        it is now to `commit_reached` downwards with the time constant `commit_lag`.
 
         `gap_height` is the tracked height above the pad now. The predictor is asked only
         how far the deck will have moved from where it is now, not where it is: its idea
@@ -174,7 +179,7 @@ class LeanLander:
         """
         p = self.params
         deck_now = deck.height(now)
-        change = -p.commit_descent - own_climb
+        change = -p.commit_reached - own_climb
         tau = 0.1
         while tau <= p.look_ahead:
             x = max(0.0, tau - p.commit_delay)

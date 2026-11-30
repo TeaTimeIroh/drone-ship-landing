@@ -1,0 +1,6 @@
+batch,seed,trial,pattern,pad_speed,outcome,reason,start_east,start_north,wait,error_east,error_north,error,drone_z,pad_v_east,pad_v_north,pad_velocity_change,along,across,estimated_east,estimated_north,track_time,final_attempts,stop_delay,land_mode,detections,sea,touch_speed,deck_rate,deck_tilt
+batch3,3,1,straight,2.0,landed,,-2.015,-0.575,4.44,-0.0178,-0.0542,0.057,0.195,1.999,0.0,0.002,-0.0178,-0.0542,-0.018,-0.05,37.6,1,1.8,0,553,moderate_irregular,0.551,-0.011,5.419
+batch3,3,2,straight,2.0,landed,,-2.119,-2.138,0.79,-0.0053,0.0128,0.0138,0.195,2.0,0.0,0.0,-0.0053,0.0128,0.006,0.005,40.45,1,2.2,0,401,moderate_irregular,0.264,-0.299,0.601
+batch3,3,3,straight,2.0,landed,,0.801,-1.307,3.11,-0.0002,0.0073,0.0073,0.195,2.0,-0.0,0.001,-0.0002,0.0073,0.003,0.005,37.05,1,1.8,0,430,moderate_irregular,0.703,0.134,1.068
+batch3,3,4,straight,2.0,landed,,2.085,-0.057,5.64,0.004,0.0157,0.0162,0.195,2.0,0.0,0.002,0.004,0.0157,-0.008,0.007,39.95,1,2.2,0,449,moderate_irregular,0.341,-0.203,2.051
+batch3,3,5,straight,2.0,landed,,-3.552,0.532,7.67,-0.001,-0.043,0.043,0.195,1.999,-0.0,0.0,-0.001,-0.043,0.006,-0.036,40.5,1,2.2,0,499,moderate_irregular,0.271,-0.293,3.354

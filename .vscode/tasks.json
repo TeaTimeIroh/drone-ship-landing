@@ -235,8 +235,8 @@
         {
             "id": "sea",
             "type": "pickString",
-            "description": "How the boat's deck moves",
-            "options": ["calm", "slight", "moderate", "rough"],
+            "description": "How the boat's deck moves (_irregular: a sea that does not repeat)",
+            "options": ["calm", "slight", "moderate", "rough", "slight_irregular", "moderate_irregular", "rough_irregular"],
             "default": "moderate"
         },
         {
