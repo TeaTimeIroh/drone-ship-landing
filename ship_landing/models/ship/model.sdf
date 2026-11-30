@@ -98,6 +98,23 @@
           <specular>0.1 0.1 0.1 1</specular>
         </material>
       </visual>
+          <!-- The demo camera: off the port quarter, 3.8 m above the pad's level, looking forward
+           over the aft deck. It rides on this link, so it travels with the boat and stays
+           level while the hull heaves and rolls in front of it. Nothing in the landing uses
+           it. Gazebo renders a camera only while something is subscribed to it, and the
+           bridge that subscribes is started only with demo:=true. -->
+      <sensor name="chase_camera" type="camera">
+        <pose>-8.5 5.0 3.8 0 0.130 -0.484</pose>
+        <topic>ship/chase_camera</topic>
+        <update_rate>15</update_rate>
+        <always_on>1</always_on>
+        <visualize>false</visualize>
+        <camera>
+          <horizontal_fov>1.396</horizontal_fov>
+          <image><width>1024</width><height>576</height><format>R8G8B8</format></image>
+          <clip><near>0.2</near><far>5000</far></clip>
+        </camera>
+      </sensor>
     </link>
 
     <link name="platform">

@@ -2,11 +2,11 @@
 
 Simulated autonomous landing of a multirotor on a moving platform aboard a moving ship, without GNSS in the final design. Built to learn the ROS 2, ArduPilot and Gazebo stack end to end, with the simulation kept as close to a real system as a desktop setup allows.
 
-**Status: early.** The drone takes off, finds a landing marker with its downward camera, flies over it and lands on it, all commanded from ROS 2 nodes. Over 30 landings from random start points it touched down a median of 1.5 cm from the pad centre, measured against the simulator's ground truth. That is on a static pad with GPS still on. In a second world the pad moves back and forth at 0.5 m/s, and the drone follows it down and lands on it: 30 of 30 landings were on the pad, with a median error of 2.1 cm. Two of them were 17 and 23 cm off, when the pad began to turn round just as the drone committed. On a circle, 30 of 30 landed with a median error of 3.1 cm. With GPS switched off and a simulated optical flow sensor in its place, both landings are as accurate as with GPS: a median of 1.2 cm on the static pad, 2.3 cm on the pad moving along a line and 3.0 cm on the circle, 30 landings each. The simulated flow sensor is an ideal one, so this shows that the landing does not depend on GPS more than it shows what a real flow sensor would do. A second way of landing therefore steers by lean angle alone, with the camera as its only horizontal reference from a hover above the pad down to it: a median of 1.7 cm on the line (30 landings, worst 12.8 cm) and 4.1 cm on the circle (30 landings, worst 5.9 cm). A first run that looked better on the line turned out to have skipped its pause above the pad; these are the corrected ones. A boat now carries the pad on its aft deck: the drone takes off from it, follows it up to 2 m/s and lands on it, 30 of 30 landings with a median error of 1.2 cm and a worst of 2.7 cm. The sea is still flat; waves are next. See the roadmap.
+**Status.** The drone takes off, finds a landing marker with its downward camera, flies over it and lands on it, all commanded from ROS 2 nodes. Over 30 landings from random start points it touched down a median of 1.5 cm from the pad centre, measured against the simulator's ground truth. That is on a static pad with GPS still on. In a second world the pad moves back and forth at 0.5 m/s, and the drone follows it down and lands on it: 30 of 30 landings were on the pad, with a median error of 2.1 cm. Two of them were 17 and 23 cm off, when the pad began to turn round just as the drone committed. On a circle, 30 of 30 landed with a median error of 3.1 cm. With GPS switched off and a simulated optical flow sensor in its place, both landings are as accurate as with GPS: a median of 1.2 cm on the static pad, 2.3 cm on the pad moving along a line and 3.0 cm on the circle, 30 landings each. The simulated flow sensor is an ideal one, so this shows that the landing does not depend on GPS more than it shows what a real flow sensor would do. A second way of landing therefore steers by lean angle alone, with the camera as its only horizontal reference from a hover above the pad down to it: a median of 1.7 cm on the line (30 landings, worst 12.8 cm) and 4.1 cm on the circle (30 landings, worst 5.9 cm). A first run that looked better on the line turned out to have skipped its pause above the pad; these are the corrected ones. A boat now carries the pad on its aft deck: the drone takes off from it, follows it up to 2 m/s and lands on it, 30 of 30 landings with a median error of 1.2 cm and a worst of 2.7 cm. With the deck heaving up to 0.6 m and rolling up to 7° in a sea that does not repeat, the drone watches the deck for half a minute, predicts its motion and starts its final descent at a moment it expects to meet the deck going down or nearly still: 15 of 15 landings on the pad, closing with the deck at a median of 0.42 m/s, with one landing harder than 0.6 m/s where six were when the moment was not chosen. All of this is simulation, 15 landings per run on the moving deck, and the sea is a prescribed motion, not water. See the roadmap and the known limitations.
 
-![Drone landing on the marker pad](docs/demo.gif)
+![The drone takes off from the boat, follows it and lands on its heaving deck](docs/demo.gif)
 
-*Marker-guided landing in Gazebo, played at 2× recording speed. The simulator ran at 40 to 80% of real time, so this is close to real speed.*
+*One flight in Gazebo, whole and at 3 times the speed: take-off from the deck, the boat getting under way at 2 m/s, half a minute of watching the deck move, and the landing. Moderate irregular sea, GPS off, steering by the camera alone. The view is from a camera that travels with the boat; the buoys and foam are fixed in the world and are there so that the boat is seen to move. Nothing is drawn on the video. The first demo, a landing on the static pad, is [here](docs/static_pad/demo.gif).*
 
 ## How it works
 
@@ -734,6 +734,23 @@ ros2 run ship_landing land_by_leaning --ros-args -p use_sim_time:=true -p output
 
 For the static pad add `-p pad_x:=3.0 -p pad_y:=2.0`; these say where the pad starts and are used only for the truth columns of the recording. `hold_over_pad` takes the same arguments and holds over the pad for 40 s without landing.
 
+### Recording the demo video
+
+A recording of the simulator's window plays at the speed the simulator ran, about half of real time here and uneven. The demo is recorded from a camera inside the simulation instead: it rides off the boat's port quarter, level, while the hull heaves and rolls in front of it, and every frame is placed by its simulation time, so the video plays at true speed.
+
+Because the camera travels with the boat and the sea is one flat colour, nothing in its view would show that the boat is moving. `demo:=true` therefore loads `worlds/ship_demo.sdf`, the ship world with buoys and streaks of foam that are fixed in the world and go by at the boat's 2 m/s. They are only looked at, and the lane the boat runs in is clear of them. The measured runs use the plain world and no camera.
+
+```bash
+ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow sea:=moderate_irregular demo:=true
+ros2 run ship_landing demo_recorder --ros-args -p use_sim_time:=true -p output:=results/demo
+ros2 run ship_landing land_by_leaning --ros-args -p use_sim_time:=true -p pad_x:=0.0 -p pad_y:=0.0 -p pad_z:=0.0 \
+    -p ship_speed:=2.0 -p deck_aware:=true -p time_touchdown:=true -p output:=results/demo_flight
+# when the landing is measured, stop the simulator; the recorder then finishes the file by itself
+python3 ship_landing/tools/make_demo.py results/demo results/demo_flight
+```
+
+`make_demo.py` cuts the video to the flight, from the take-off to 6 s after the touchdown, and makes the GIF. Nothing is drawn on the video and nothing is left out in between. `demo.mp4` is at true speed; the GIF plays the whole of it at 3 times the speed, because a landing takes about 80 s. In VS Code these are the four tasks named "Demo 1" to "Demo 4". After changing `worlds/ship.sdf`, run `python3 ship_landing/tools/make_demo_world.py` to write the demo world again.
+
 ### From VS Code
 
 With the repository folder open in VS Code (WSL), the same commands are available as tasks: Terminal > Run Task, or Ctrl+Shift+P and "Tasks: Run Task". They are defined in `.vscode/tasks.json` and set up their own environment from `env.sh`. The start tasks refuse to run while a simulator is already up, because a second one leaves every node without a clock.
@@ -925,6 +942,8 @@ drone-ship-landing/
         ├── pad_mover.py              drives the moving pad, ROS node
         ├── deck_motion.py            heave, roll and pitch of the boat's deck, no ROS
         ├── deck_mover.py             drives them, ROS node
+        ├── demo_video.py             the demo video's frame timing and cut
+        ├── demo_recorder.py          records it from the camera on the boat, ROS node
         ├── deck_prediction.py        the pad's height a second or two ahead, no ROS
         ├── pad_motion.py             path of the moving pad, no ROS
         └── ap_names.py               finds the autopilot's topic prefix

@@ -62,7 +62,10 @@ def generate_launch_description():
     gz_server = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(gz_launch),
         launch_arguments={
-            'gz_args': [f'-v3 -s -r {pkg / "worlds"}/', LaunchConfiguration('world'), '.sdf'],
+            # world_file names another file of the same world: ship_demo is the ship world
+            # with things added to look at. Everything else goes by the world's own name.
+            'gz_args': [f'-v3 -s -r {pkg / "worlds"}/', PythonExpression([
+                "'", LaunchConfiguration('world_file'), "' or '", LaunchConfiguration('world'), "'"]), '.sdf'],
         }.items(),
     )
     gz_gui = IncludeLaunchDescription(
@@ -90,6 +93,8 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('world', default_value='landing_pad',
                               description='World to load: landing_pad, moving_pad or ship.'),
+        DeclareLaunchArgument('world_file', default_value='',
+                              description='File in worlds/ to load for that world, without .sdf, if not its own.'),
         DeclareLaunchArgument('gui', default_value='true', description='Open the Gazebo window.'),
         DeclareLaunchArgument('rviz', default_value='false', description='Open RViz.'),
         DeclareLaunchArgument('nav', default_value='gps',

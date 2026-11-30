@@ -51,6 +51,7 @@ setup(
             'landing_trials = ship_landing.landing_trials:main',
             'pad_mover = ship_landing.pad_mover:main',
             'deck_mover = ship_landing.deck_mover:main',
+            'demo_recorder = ship_landing.demo_recorder:main',
             'tilt_check = ship_landing.tilt_check:main',
             'nav_check = ship_landing.nav_check:main',
             'response_check = ship_landing.response_check:main',

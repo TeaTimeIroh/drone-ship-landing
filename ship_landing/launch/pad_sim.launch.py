@@ -7,6 +7,7 @@
     ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow  boat with the pad on its deck, at rest
     ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow sea:=moderate   the same in a sea
     ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow sea:=moderate_irregular sea_seed:=3
+    ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow sea:=moderate_irregular demo:=true
 
 Runs landing_pad.launch.py (Gazebo, ArduPilot SITL, the ROS 2 bridge) and the marker
 detector, with simulation time already switched on for the detector. In the moving_pad
@@ -45,6 +46,10 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(str(pkg / 'launch' / 'landing_pad.launch.py')),
         launch_arguments={
             'world': LaunchConfiguration('world'),
+            # demo:=true loads the ship world with buoys and foam on the sea (worlds/ship_demo.sdf).
+            'world_file': PythonExpression([
+                "'ship_demo' if '", LaunchConfiguration('world'), "' == 'ship' and '",
+                LaunchConfiguration('demo'), "' == 'true' else ''"]),
             'gui': LaunchConfiguration('gui'),
             'rviz': LaunchConfiguration('rviz'),
             'nav': LaunchConfiguration('nav'),
@@ -110,6 +115,17 @@ def generate_launch_description():
         output='screen',
         condition=is_ship,
     )
+    # The demo camera on the boat. Bridging it is what makes Gazebo render it, so this
+    # exists only with demo:=true and the measured runs do not pay for it.
+    demo_bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        name='demo_bridge',
+        arguments=['/ship/chase_camera@sensor_msgs/msg/Image[gz.msgs.Image'],
+        output='screen',
+        condition=IfCondition(PythonExpression([
+            "'", LaunchConfiguration('world'), "' == 'ship' and '", LaunchConfiguration('demo'), "' == 'true'"])),
+    )
     ship_mover = Node(
         package='ship_landing',
         executable='pad_mover',
@@ -139,6 +155,9 @@ def generate_launch_description():
                               description='moving_pad world: path of the pad, line or circle.'),
         DeclareLaunchArgument('pad_speed', default_value='0.5',
                               description='moving_pad world: speed of the pad in m/s.'),
+        DeclareLaunchArgument('demo', default_value='false',
+                              description='ship world: for recording the demo video. Turns on the camera that travels '
+                                          'with the boat and puts buoys and foam on the sea to move past.'),
         simulator,
         detector,
         camera_view,
@@ -150,6 +169,7 @@ def generate_launch_description():
         DeclareLaunchArgument('sea_seed', default_value='1',
                               description='ship world: which irregular sea, a whole number.'),
         ship_bridge,
+        demo_bridge,
         ship_mover,
         deck_mover,
     ])
