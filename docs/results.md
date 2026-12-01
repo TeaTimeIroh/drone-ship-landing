@@ -1,0 +1,414 @@
+# Results
+
+*Part of the project's working notes, written step by step as it was built. The short overview is the [README](../README.md). Other notes: [how it works](how-it-works.md), [results](results.md), [lessons learned](lessons.md), [building and running](running.md), [limitations and history](limitations.md), [repository layout](layout.md).*
+
+Where these notes say "Numbers" they mean [results](results.md); "Lessons learned" is [lessons](lessons.md), "Build and run" is [running](running.md) and "Known limitations" is [limitations](limitations.md). Step numbers such as 5d or 6c are listed in the history table in [limitations](limitations.md).
+
+Every measurement of the project, in the order it was made, so the later sections build on the earlier ones. The newest results, on the boat, are in the sections from "On the boat, flat sea" to "Landing in the irregular sea".
+
+Landing accuracy on the static pad. Each run is 3 batches of 10 landings with the simulator restarted between batches. Each landing started from a random point 1.5 to 4 m from the pad at 5 m height. The error is the distance from the pad centre to the drone's true touchdown position as reported by Gazebo, not the drone's own estimate.
+
+There are two runs. The first showed a constant offset, the second tested an explanation for it. Both used the same 30 start points.
+
+| | Run 1: camera assumed at the drone's centre | Run 2: camera position corrected |
+|---|---|---|
+| Landings attempted / completed | 30 / 30 | 30 / 30 |
+| Median error | 2.2 cm | 1.5 cm |
+| Mean error | 2.3 cm | 1.3 cm |
+| 95th percentile | 3.0 cm | 2.1 cm |
+| Worst | 3.2 cm | 2.4 cm |
+| Inside the 1.0 m marker | 30 / 30 | 30 / 30 |
+| Average miss | 1.4 cm west, 1.6 cm south | 0.3 cm west, 0.0 cm south |
+| Batch means | 2.2, 2.3, 2.3 cm | 1.5, 1.0, 1.4 cm |
+| Start point to touchdown (simulation time) | mean 17.2 s, longest 20.7 s | mean 17.4 s, longest 21.5 s |
+
+![Touchdown points relative to the pad centre, run 2](static_pad/corrected/touchdowns.png)
+
+**Run 1.** Most of the error was a constant offset, not scatter: the landings clustered about 2 cm south-west of the centre, with roughly 1 cm of spread around that point. The suspected cause was that the camera does not sit at the drone's centre in the Iris model, so centring the camera over the marker leaves the body to one side.
+
+**Run 2.** The camera's position was worked out from the model files (2.0 cm forward and 1.0 cm right of the drone's centre once it is pitched down) and added to the controller before the run. It was not fitted to the run 1 data, which would have implied 1.6 cm and 1.4 cm. The average miss fell from 2.1 cm to 0.3 cm. With about 1 cm of scatter and 30 landings, 0.3 cm is too small to tell apart from chance, so what remains is scatter around the centre.
+
+This supports the camera-position explanation but does not prove it. The drone faced north in every landing, so an offset fixed to the drone and an offset fixed to the world, such as a pad placed slightly off its stated position, would look the same. Landings at a second heading would tell them apart.
+
+Batch 2 of run 2 was tighter than the other two (mean 1.0 cm against 1.5 and 1.4). With ten landings per batch I would not read anything into that.
+
+The detector's range matched the true height of the drone above the pad within 0.4% in both runs (ratio 0.996 to 1.004). The camera hangs about 0.1 m below the point Gazebo reports, so the detector actually reads about 2% long at 5 m, in line with the synthetic tests.
+
+## Without GPS
+
+Step 5 switched GPS off and put a simulated optical flow sensor and rangefinder in its place. The flights below are on the static pad, except the last table.
+
+**What the autopilot does without GPS and without a replacement:**
+
+| Test | Result |
+|---|---|
+| Arm on the ground | Refused: `Arm: GPS 1: Bad fix` |
+| Lose GPS while hovering | `EKF3 stopped aiding`, then no reaction and about 2 cm of drift in the 31 s the flight had left |
+| Whether it acts after its 30 s dead-reckoning timeout | Not settled; the one longer flight could not confirm that GPS was off |
+
+The 2 cm is a property of the simulation, not of flying without GPS. The simulated inertial sensors are close to perfect; a real drone on inertial sensors alone drifts by metres in that time.
+
+**Is flow as good as GPS here?** The same check flight in both setups, against Gazebo's truth:
+
+| | With GPS | With optical flow |
+|---|---|---|
+| Distance the autopilot believes it flew / distance flown, four 6 m legs | 1.00 | 1.00 |
+| Position error after the square and a 60 s hover | 4 cm | 6 cm |
+| Drift during the 60 s hover | 1 cm | under 1 cm |
+| Time to reach half of a commanded 1 m/s | 0.63 s | 0.60 to 0.66 s |
+| Peak speed on that command | 1.07 to 1.08 m/s | 1.07 to 1.08 m/s |
+| Distance to stop from 1 m/s | 0.61 to 0.64 m | 0.65 to 0.68 m |
+| Autopilot's speed behind the true speed | 0.05 s | 0.05 s |
+| True height held, target 5 m | 5.12 m | 6.32 m |
+
+In everything but height the two are the same. The height is not an estimation error: the autopilot reports 6.33 m and holds it on purpose. Why it aims 1.2 m higher once a rangefinder is fitted is not explained (see "Known limitations").
+
+**Landing accuracy,** 3 batches of 10 landings each, same procedure and start points as the runs above:
+
+| | GPS, before step 5 | GPS, tilt-corrected | Optical flow, tilt-corrected |
+|---|---|---|---|
+| Landings attempted / completed | 30 / 30 | 30 / 30 | 30 / 30 |
+| Median error | 1.5 cm | 1.3 cm | 1.2 cm |
+| Mean error | 1.3 cm | 1.2 cm | 1.2 cm |
+| 95th percentile | 2.1 cm | 2.1 cm | 2.5 cm |
+| Worst | 2.4 cm | 2.2 cm | 2.5 cm |
+| Average miss | 0.3 cm west, 0.0 cm south | 0.5 cm west, 0.3 cm north | 0.2 cm west, 0.6 cm north |
+| Start point to touchdown | mean 17.4 s | mean 16.7 s | mean 19.0 s |
+
+![Touchdown points without GPS](static_pad/flow/touchdowns.png)
+
+Without GPS the landing is as accurate as with it. The flow landings take about 2 s longer because they start 1.2 m higher.
+
+What this does and does not show. The camera does the centring in both cases, and the last metre is flown by the autopilot's LAND mode, which now holds position on flow instead of GPS; the result says that hand-over still works. It does not say much about optical flow as a sensor. SITL computes the flow reading from the drone's true velocity over flat, still ground, without noise that depends on the surface, and without looking at the scene. A real flow sensor over a marker pad, a deck or water would be worse, and over a moving pad it would report speed relative to the pad.
+
+**An instability found on the way.** The first landing without GPS reached the pad but swung back and forth over it for most of a minute first. Three explanations were tested and ruled out by measurement before the fourth held:
+
+| Explanation | Test | Outcome |
+|---|---|---|
+| Flow gives a wrong speed, so the drone overshoots | Square flight against Gazebo | Ruled out: distance ratio 1.00 |
+| The estimator misjudges its height, scaling the speed | Same flight | Ruled out: reported and true height agree |
+| The estimate lags behind the true motion with flow | Recorded response to velocity steps | Ruled out: 0.05 s in both setups |
+| The start height itself, 6.5 m instead of 5.3 m | GPS from 6.5 m; flow from 5.3 m | Held: GPS from 6.5 m swung up to 1.25 m either side; flow from 5.3 m flew straight in |
+
+The static-pad landing did not correct for the camera tilting with the drone. A lean shifts where the pad appears, by more the higher the drone is, and the lean made to chase the pad moves the pad in the image. Below about 6 m the loop stays calm; above it, it does not. Every flight before step 5 started from 5.3 m, just under the threshold, and optical flow exposed the weakness only by making the drone climb higher. With the tilt correction from step 4b applied, the same flight from 6.5 m was 0.15 m off when it began descending and within 2 cm from there down.
+
+A simplified model with a gentle drone did not reproduce this at any height. One shaped on the measured response (a delay, then a quick rise) did, though with the threshold nearer 8 m than 6 m, and showed the corrected landing steady from every height.
+
+**The moving pad without GPS.** Same pad paths, speed, start points and code as the step 4e runs, with only the navigation source changed:
+
+| | Circle, GPS | Circle, flow | Line, GPS | Line, flow |
+|---|---|---|---|---|
+| Landed on the pad | 30 / 30 | 30 / 30 | 30 / 30 | 30 / 30 |
+| Median error | 3.1 cm | 3.0 cm | 2.1 cm | 2.3 cm |
+| Mean error | 3.2 cm | 3.1 cm | 3.3 cm | 4.4 cm |
+| 95th percentile | 4.7 cm | 4.5 cm | 16.6 cm | 21.0 cm |
+| Worst | 5.2 cm | 5.1 cm | 22.8 cm | 21.8 cm |
+| More than 15 cm off | 0 | 0 | 2 | 4 |
+| Worst when the pad held its velocity | | | 4.7 cm (26 landings) | 3.5 cm (26 landings) |
+| Average position along the pad's travel | 3.0 cm ahead | 2.7 cm ahead | 2.0 cm ahead | 3.4 cm ahead |
+| Start point to touchdown | 28.2 s | 30.2 s | 21.8 s | 24.6 s |
+
+![Touchdown points on the line without GPS](moving_pad_velocity/line_flow/touchdowns.png)
+
+On the circle the two are the same to within a millimetre or two, including the 3 cm steady offset ahead of the centre, which therefore belongs to the landing logic and not to the navigation source. On the line, the landings where the pad held its velocity are the same too. The flow run has four landings over 15 cm against two with GPS. With 30 landings each that is not a difference: these are the landings where the pad began to brake as the drone committed, and how many of 30 start points fall into that moment is chance. Taken together it happened in 6 of 60 landings, which is more often than the 1 in 20 the model predicted in step 4e.
+
+The flow landings take 2 to 3 s longer because the drone starts 1.2 m higher. Batch 3 of the circle run was repeated on its own, with the same start points, after the simulator stalled during it (see "Lessons learned").
+
+As on the static pad, the caveat is the sensor. The simulated flow sensor does not see the pad moving underneath. A real one, looking down at a pad that fills more and more of its view, would report speed relative to the pad during the last metres, and the autopilot would take the pad's motion for its own. That case is not covered by these numbers.
+
+The check flights are in `docs/checks/response_gps/` and `docs/checks/response_flow/`, the static landing runs in `docs/static_pad/gps_levelled/` and `docs/static_pad/flow/`, the moving-pad runs in `docs/moving_pad_velocity/circle_flow/` and `docs/moving_pad_velocity/line_flow/`.
+
+## Without the autopilot's position: landing by leaning
+
+Step 5c still leaned on the autopilot's position as a local reference, fed by a simulated flow sensor that is better than a real one (it does not see the pad). Step 5d removes that dependence for the landing itself: from the switch to ALT_HOLD down to the pad, the only horizontal reference is the marker. It was built in four parts, each checked in flight before the next.
+
+**Sticks.** A check flight pushed each stick and compared the drone's lean with Gazebo's. Roll stick positive puts the right side down; pitch stick positive puts the nose up. The lean follows the stick as 31.6 degrees × (stick − 0.040), reaches its value in 0.24 to 0.30 s, and a throttle stick of +0.3 gives a 0.33 m/s climb.
+
+**Tracker.** Recorded passively during ordinary moving-pad flights and compared with the truth: the relative velocity was typically 8 cm/s off and 0.05 to 0.10 s late; the relative position was within 0.3 to 3.8 cm below 2 m and 5.9 to 11.8 cm above it, where the range reads about 2% long for a pad away from the image centre.
+
+**Holding over the pad** for 40 s from 6.4 m, one flight each, distance between the drone and the pad centre from 3 s after arriving:
+
+| Pad | Arrived after | Median | 95% within | Worst |
+|---|---|---|---|---|
+| Static | 2.9 s | 2.4 cm | 4.4 cm | 5.6 cm |
+| Circle, 0.5 m/s | 2.6 s | 5.3 cm | 8.6 cm | 12.7 cm |
+| Line, 0.5 m/s | 3.9 s | 4.3 cm | 16.2 cm | 25.7 cm |
+
+All three flights show the same steady offset of about 2 cm, which is 0.2 degrees from that height. Its cause is not found.
+
+**Landing.** The same trials as step 5c: same pad paths and speed, and for each seed the same start points and waits. Flying to the start point is still done in GUIDED on the autopilot's position. The landing was measured twice, because the first run did not fly the way it was designed to.
+
+| | Circle, 5c | Circle, first run | Circle, corrected | Line, 5c | Line, first run | Line, corrected |
+|---|---|---|---|---|---|---|
+| Landed on the pad | 30 / 30 | 28 / 28 | 30 / 30 | 30 / 30 | 30 / 30 | 30 / 30 |
+| Median error | 3.0 cm | 4.7 cm | 4.1 cm | 2.3 cm | 1.3 cm | 1.7 cm |
+| Mean error | 3.1 cm | 4.7 cm | 4.2 cm | 4.4 cm | 1.4 cm | 3.1 cm |
+| 95th percentile | 4.5 cm | 5.7 cm | 5.5 cm | 21.0 cm | 2.7 cm | 10.1 cm |
+| Worst | 5.1 cm | 5.7 cm | 5.9 cm | 21.8 cm | 3.0 cm | 12.8 cm |
+| More than 15 cm off | 0 | 0 | 0 | 4 | 0 | 0 |
+| Average position along the pad's travel | 2.7 cm ahead | 3.4 cm ahead | 3.3 cm ahead | 3.4 cm ahead | 0.0 cm | 2.1 cm ahead |
+| Average position across it | | 3.2 cm outside | 2.5 cm outside | | 0.1 cm | 0.1 cm |
+| Start point to touchdown | 30.2 s | 23.1 s | 21.3 s | 24.6 s | 22.5 s | 21.0 s |
+| Reached the pad before committing | | most | 0 | | most | 0 |
+
+![Touchdown points on the line, landing by leaning](moving_pad_leaning/line/touchdowns.png)
+
+![Touchdown points on the circle, landing by leaning](moving_pad_leaning/circle/touchdowns.png)
+
+**The first run was not flown as designed.** The recordings of three of its six batches show that in 34 of 42 arrivals at the waiting height the drone did not stop there: it carried on down at about 0.5 m/s and stood on the pad before any decision to commit. In 11 of those it then lost sight of the marker, took off again from the pad and came back for a second landing. Its touchdown positions are true, and every landing ended on the pad, but they are the result of a steady descent straight onto the pad with steering to the end. Two faults combined:
+
+- The tracker's height was a smoothed average with no rate of its own, so on the way down it read 0.23 m high (median).
+- In ALT_HOLD this airframe changes its climb rate slowly: stopping a 0.5 m/s descent took about 3 s, where the model had assumed a third of a second. The stick calibration had only measured a short climb.
+
+The summaries did not show it, because a landing that reached the pad early still counted as one final descent; the per-flight recordings did. The correction replaced the height average with a filter that tracks the rate of descent, planned the descent with half the braking the drone had shown, made the tracker believe detections more when close to the pad, treated standing on the pad as a landing whichever stage it is in, and counted such landings in the summary.
+
+**The corrected run did fly as designed**, checked in its recordings and not only in its summaries: all 60 landings went descend, wait, commit, contact. The drone arrived at the waiting height between 0.62 and 0.66 m, never came lower than 0.47 m before committing, waited 0.4 s in the median and 2.6 s at most, and took about 1.0 s from the commit to the pad, arriving at 0.5 m/s. The tracked height ran 7 cm high on the way down, where it had run 23 cm high.
+
+What these numbers do and do not show:
+
+- **The line.** Better than step 5c: nothing over 15 cm, where step 5c had four. Worse than the first run, and for the reason expected: a drone that waits and then commits can meet the pad starting to brake during the commit. The 15 landings where the pad changed speed in that second have a median of 4.2 cm and a worst of 12.8 cm; the other 15 have a median of 0.9 cm. The first run's uninterrupted descent happened to be the better tactic on this path, but it is not one that can stop above a deck that is not ready.
+- **The circle.** Still behind step 5c by about a centimetre, and not because of noise: every landing sits in the same place, 3.3 cm ahead of the centre and 2.5 cm to the outside of the turn, with a spread under 1 cm. The model lands in the same place (3.1 cm ahead, 2.1 cm outside), so this is a property of the controller and not of the simulator. Step 4e removed the same kind of offset with a slowly learnt correction that turns with the pad; that has not been added here.
+- **The model.** After the correction it predicted a median of 1.9 cm and a worst of 14.8 cm on the line and 3.7 cm on the circle; the flights gave 1.7, 12.8 and 4.1 cm. Before it, the model had the vertical response wrong by a factor of ten and predicted a landing that did not happen. It agrees now because it was corrected from these flights, which is weaker evidence than a prediction made beforehand.
+- **One landing in the first run needed LAND mode** to stop the motors, which ended its batch at 8 landings. It was one that had reached the pad early; none did in the corrected run.
+- **What "camera only" covers.** The horizontal steering from the switch to ALT_HOLD to the pad, and the height above the pad used for the descent. The height hold itself is still the autopilot's, takeoff and the flight to the start point still use its flow-based position, and the stick map was measured on this one simulated airframe. The model still lands with a stick map 20% off, more slowly and about twice as far out on the circle.
+
+The runs are in `docs/moving_pad_leaning/` (`line` and `circle` corrected, `line_first` and `circle_first` before), with the per-flight recordings, the hold flights in `docs/checks/hold_*/`, the stick flights in `docs/checks/stick_check/` and the tracker recordings in `docs/checks/relative_check/`.
+
+## On the boat, flat sea
+
+The `ship` world has a 13.7 m workboat with the pad in the middle of its aft deck, 3.3 m behind the cabin and the masts and 3.3 m ahead of the stern, with walls 0.65 m high on three sides. The boat does not float: it hangs on joints, like the moving pad, and its motion is commanded. In each trial the drone takes off from the pad with the boat at rest, holds over it by leaning, the boat gets under way to 2 m/s at 0.25 m/s², the drone follows for a random 0 to 12 s more and then lands with the step 5d landing, unchanged.
+
+| 30 landings, boat at 2 m/s | |
+|---|---|
+| Landed on the pad | 30 / 30 |
+| Median error | 1.2 cm |
+| 95th percentile | 2.0 cm |
+| Worst | 2.7 cm |
+| Average position along the boat's travel | 0.5 cm behind the centre |
+| Average position across it | 0.9 cm to port |
+| Landing start to touchdown | 13.6 s |
+
+![Touchdown points on the boat at 2 m/s](boat/straight_2ms/touchdowns.png)
+
+- **Speed alone costs nothing measurable.** A boat on a steady course is, for the camera, a pad standing still: these numbers match the static pad (1.2 cm), not the moving one. The drone leans a little into the air it flies through and the tracker absorbs that as a constant.
+- **What this does not test.** The boat neither turns, nor changes speed during a landing, nor moves in the waves. The line and circle runs above are the evidence for a pad that changes its velocity; nothing yet is evidence for a deck that heaves or tilts.
+- **The take-off is from a boat at rest.** A GUIDED take-off holds a position over the ground, so from a deck already moving at 2 m/s the drone would be pulled backwards toward the stern wall as it lifted. Taking off by sticks would avoid that and has not been built.
+- **The first run of this measurement failed, and not in the landing.** Every landing was on the pad, but each take-off ended lower than the one before (6.72, 6.02, 5.56, 5.04 m above the pad in one batch), and the fourth or fifth never reached its height. The drops followed the distance the boat had sailed. SITL has its own ground, separate from Gazebo's: it looks up real terrain at the drone's coordinates, and its simulated rangefinder measures against that. ArduCopter takes the height of a GUIDED take-off from a healthy rangefinder. So as the boat sailed east, the simulated ground fell away under the sea and each take-off climbed less. With SITL's terrain lookup switched off for this world (`config/ship.parm`), all 30 trials completed. The explanation rests on that before-and-after and on reading the ArduPilot source, not on a direct measurement of the simulated ground.
+
+The run is in `docs/boat/straight_2ms/`.
+
+## The deck in a sea
+
+The boat can now heave, roll and pitch. The motion is prescribed (`deck_motion.py`): each of the three is the sum of two sine waves of nearby periods between 5 and 8 s, so it swells and fades. Roll and pitch turn the boat about a point on the waterline amidships, 3.4 m ahead of the pad, so pitching also lifts and drops the pad.
+
+| Sea | Heave | Roll | Pitch | The pad itself moves |
+|---|---|---|---|---|
+| calm | 0 | 0 | 0 | not at all |
+| slight | ±0.15 m | ±2.5° | ±1° | |
+| moderate | ±0.30 m | ±5° | ±2° | ±0.39 m up and down at up to 0.41 m/s, ±5 cm sideways |
+| rough | ±0.60 m | ±10° | ±4° | ±0.78 m up and down at up to 0.83 m/s, ±11 cm sideways |
+
+No landing yet. One check flight per sea: take off from the boat at rest in that sea, come down to 2 m above the pad, hold over it by leaning for 90 s with the throttle stick centred, and record the tracker against the truth.
+
+| | Calm | Moderate | Rough |
+|---|---|---|---|
+| Distance from the pad centre, median | 1.6 cm | 2.5 cm | 4.2 cm |
+| Worst | 6.7 cm | 9.5 cm | 17.8 cm |
+| Pad in view | 99% | 99% | 99% |
+| Tracked height above the pad, typical error | | 3.4 cm | 6.7 cm |
+| Tracked rate of change of that height, typical error | | 0.09 m/s | 0.18 m/s |
+| The tracked rate runs late by | | 0.48 s | 0.48 s |
+
+- **Staying over the pad is not the problem.** In the moderate sea the hold is as good as on a still deck, with the pad swinging 5 cm sideways under the drone; in the rough sea, with 12 cm of swing, the median is 4.2 cm.
+- **The drone holds its own height while the deck moves under it.** With the throttle stick centred its height stayed constant to the centimetre, and the gap to the pad ran from 1.19 to 1.97 m. The deck comes to the drone, not the drone to the deck.
+- **The tracker knows the gap well and its rate of change late.** Half a second is a twelfth of the deck's period, too late to choose the moment of touchdown by.
+- **The rough flight had to be flown twice.** The sea is drawn as a flat sheet at the waterline, and in the rough sea the pad dips below that level at the bottom of every swing. The first time, the sheet hid the marker: with the pad below the waterline it was unseen 85% of the time, the tracked height was 19 cm out and the drone wandered up to 41 cm from the pad. No water is in the boat, so this was the drawing's fault. The drawn sea now leaves a gap over the aft deck, and the numbers above are from the second flight.
+- **Between about 1.0 and 1.7 m above the pad the marker is read less reliably**: unseen for 0.3 s or more during 7 to 22% of the time, against none at 1.8 m and above. That is the range where the large marker begins to leave the picture and the small one is still small. A landing passes through it in two or three seconds; a drone waiting above a heaving deck sits in it.
+
+**Predicting the deck.** A landing has to know where the pad will be when the drone gets there. `deck_prediction.py` keeps the last 30 s of the pad's height (the drone's own height minus the tracked gap), fits a dozen sine waves with periods between 3.5 and 12 s to it, and reads the fit off a little ahead of now. Replayed on the recording of the moderate flight (`tools/evaluate_deck_prediction.py`), fed exactly what a landing would have:
+
+| Looking ahead | Pad height, typical error | Assuming instead that the pad stays where it was last seen | Pad rate of climb, typical error |
+|---|---|---|---|
+| now | 2.2 cm | 4.4 cm | 0.02 m/s |
+| 1.0 s | 3.8 cm | 18.5 cm | 0.04 m/s |
+| 2.0 s | 5.4 cm | 28.8 cm | 0.07 m/s |
+| 3.0 s | 8.6 cm | 32.3 cm | 0.11 m/s |
+
+On the rough flight, with twice the motion, the errors are about twice as large: 11 cm and 0.13 m/s at 2 s.
+
+This is better than it deserves to look. The sea here is itself a sum of six sine waves inside the band the predictor assumes, which is the kindest case there is; a real sea has no fixed set of periods, and a single odd wave announces itself to nobody. The settings are also touchy: a 40 s window with eight waves, which sounds like a small change, doubled the error. The table shows that the method works on this sea, not how far it can be trusted.
+
+The check flights are in `docs/checks/deck_check_calm/`, `deck_check_moderate/` and `deck_check_rough/`.
+
+**An irregular sea.** The seas above repeat: two sine waves per axis. Each also exists in an irregular kind (`moderate_irregular` and so on): 24 sine waves per axis, their periods scattered around the same middle period, sizes falling away from it, phases drawn at random from a seed. It does not repeat within a flight, and quiet spells and groups of large swings come unannounced. The named size is then the significant amplitude (the mean of the highest third of the swings, twice the standard deviation), which gives the two kinds about the same energy. In the moderate irregular sea the pad reaches ±0.6 m in half an hour, against ±0.39 m regular, and its rate reaches 0.6 m/s, which is faster than the drone descends.
+
+Replayed on the recordings of two check flights, each 107 s of holding about 2 m above the pad, the predictor loses some accuracy on the irregular sea and stays far ahead of assuming the pad stays put:
+
+| Looking ahead | Regular: height, rate | Irregular: height, rate | Irregular, pad assumed to stay put |
+|---|---|---|---|
+| 0 s | 2.2 cm, 0.02 m/s | 3.5 cm, 0.05 m/s | 5.8 cm |
+| 1 s | 3.8 cm, 0.04 m/s | 5.9 cm, 0.07 m/s | 18.4 cm |
+| 2 s | 5.4 cm, 0.07 m/s | 7.4 cm, 0.10 m/s | 27.4 cm |
+| 3 s | 8.6 cm, 0.11 m/s | 10.3 cm, 0.14 m/s | 29.7 cm |
+
+Holding over the pad was unaffected: 2.5 cm from the centre in the median, 8.0 cm at worst, the pad in view 99% of the time.
+
+What the predictor is sensitive to is how widely the periods scatter, and that was tried in the model only. With half again the scatter its error at 2 s goes from 7 to 10 cm, and with twice the scatter to 19 cm, close to the 26 cm that assuming a still pad gives there. How widely a real boat's motion scatters depends on the boat and the sea, and is not something this project measures.
+
+The check flight is in `docs/checks/deck_check_moderate_irregular/`.
+
+## Landing on the moving deck
+
+The boat steams at 2 m/s in the moderate sea, the pad going ±0.39 m up and down. The drone takes off from the deck, follows the boat by leaning and lands on it. It cannot follow the deck: stopping a 0.5 m/s descent takes it about 3 s, half the deck's period. So it chooses when to go.
+
+1. **Learn.** It comes down to 2.2 m above the pad and watches the pad's height for 25 s (the predictor of the last section).
+2. **Wait.** It holds its own height 0.6 m above the top of the deck's swing.
+3. **Commit.** It starts the final descent only when it expects to meet the deck low in its swing, with the deck moving between 0.30 m/s downwards and 0.10 m/s upwards.
+
+Two runs of 15 landings each, with the same starts and the same sea: one as above, one that learns and waits the same way and then commits as soon as it is centred. Closing speed is how fast the drone and the deck meet; on a still deck it is 0.5 m/s.
+
+| 15 landings each | Timed | Not timed | Model, timed | Model, not timed |
+|---|---|---|---|---|
+| Landed on the pad | 15 | 15 | | |
+| Closing speed, median | 0.37 m/s | 0.57 m/s | 0.44 m/s | 0.51 m/s |
+| Closing speed, worst | 0.60 m/s | 0.81 m/s | 0.68 m/s | 0.91 m/s |
+| Landings harder than 0.6 m/s | 0 | 7 | | |
+| The deck at touchdown was moving | 0.36 m/s down to 0.06 m/s up | 0.12 m/s down to 0.28 m/s up | | |
+| Distance from the pad centre, median | 3.1 cm | 1.7 cm | | |
+| Distance from the pad centre, worst | 4.4 cm | 4.2 cm | | |
+| Start to touchdown, mean | 37 s | 35 s | | |
+| Deck tilt at touchdown, median and most | 2.9°, 4.7° | 2.6°, 4.9° | | |
+
+- **Timing removes the hard landings.** Untimed, the deck was coming up in 7 of 15 landings and the drone met it at 0.64 to 0.81 m/s. Timed, the deck was going down or nearly still in all 15.
+- **The wait for a good moment is short**: 1.7 s in the median, 13 s at most. The 25 s of learning is the cost, and both runs paid it.
+- **The motors stopped by the ordinary route every time**, 1.3 to 2.4 s after contact, and the drone then stood on the rolling deck for 13 s without moving more than 3.5 cm. Both had been open questions.
+- **The softest landings were the least centred.** The four timed landings that closed at under 0.3 m/s ended 3.1 to 4.4 cm off; the other eleven had a median of 2.3 cm, one of them also at 4.4 cm. A drone that settles slowly onto a deck that is falling away and rolling spends longer half-landed, which may be why; four landings do not settle it.
+- **The drone met the deck earlier than it planned in several landings**, with the deck still at mid-swing and falling at up to 0.36 m/s, outside the 0.30 m/s it aims for. That side of the error makes a landing softer, which is partly why the run beats the model; an error of the same size the other way would not be harmless. Replaying the 15 commits against the true deck traced it to the lander's picture of its own descent: it was fitted to descents of about a second over a still deck (0.3 s of delay, then 0.5 m/s), and over two seconds the drone is 6 cm lower than that, settling at 0.55 m/s. With a deck falling away at 0.3 m/s, 6 cm is 0.3 s. Refitted to these landings, the replayed error drops from 0.32 s to 0.07 s, and the next run, in the irregular sea, confirmed it.
+- **One landing in each run skipped the learning.** The predictor counted its history as long enough when it spanned 25 s, and a few sightings from the climb after take-off plus a few from the descent 20 s later did. Those two landings (timed batch 1 landing 3, untimed batch 3 landing 2) came down after 7 s of watching on a fit with a 20 s hole in it; both happened to land well. The history now starts again after 3 s without a sighting. The runs were not re-flown, so 14 of the 15 timed landings were timed as designed.
+- **15 landings per run is few**, and the sea is the kind one the predictor was built for (see above). The rough sea is not attempted: in the model the timing does not help there, because the deck falls faster than the drone descends.
+
+The runs are in `docs/boat/moderate_timed/` and `docs/boat/moderate_untimed/`.
+
+## Landing in the irregular sea
+
+The same two runs as above, in the moderate irregular sea, a different sea for each batch of five. During the flights the pad went as far as 0.54 m below its level and 0.60 m above it, at up to 0.58 m/s.
+
+| 15 landings each | Timed | Not timed | Model, timed | Model, not timed |
+|---|---|---|---|---|
+| Landed on the pad | 15 | 15 | 59 of 60 | 59 of 60 |
+| Closing speed, median | 0.42 m/s | 0.57 m/s | 0.46 m/s | 0.61 m/s |
+| Closing speed, worst | 0.70 m/s | 0.85 m/s | 0.65 m/s | 1.13 m/s |
+| Landings harder than 0.6 m/s | 1 | 6 | | |
+| The deck at touchdown was moving | 0.30 m/s down to 0.13 m/s up | 0.20 m/s down to 0.28 m/s up | | |
+| Distance from the pad centre, median | 1.5 cm | 2.1 cm | | |
+| Distance from the pad centre, worst | 5.7 cm | 6.0 cm | | |
+| Start to touchdown, mean | 40 s | 37 s | | |
+| Deck tilt at touchdown, median and most | 1.9°, 5.4° | 2.0°, 5.4° | | |
+
+- **The timing works about as well as on the regular sea.** One timed landing in 15 was harder than 0.6 m/s, against six untimed. That one met a deck rising at 0.13 m/s where 0.10 m/s is the limit it aims inside: a miss of the prediction, and the kind to expect more of as a sea gets less regular.
+- **All 30 landings learned the deck for 27 to 29 s** before waiting; the gap in the readiness test found in the last run is closed.
+- **The meeting now comes when planned.** With the descent refitted, the 15 timed commits met the deck 0.01 s earlier than planned on average, against 0.32 s earlier before; the largest single errors were 0.4 s.
+- **Waiting for a good moment took 2.9 s in the median and 8.3 s at most.** In a single flight before the runs it took 20 s, so longer waits happen.
+- **The wait is higher above the pad here**, up to 1.5 m, where the marker is read least reliably. The hold stayed within 7.6 cm of the centre and no sighting was more than 0.56 s old. The model had lost the pad there once in 60 landings; the flights did not.
+- **Soft landings are again the less centred ones.** The six timed landings that closed under 0.35 m/s ended 2.3 cm off in the median, the other nine 1.2 cm; on the regular sea it was 4.0 cm against 2.1 cm. Eleven landings in two runs make it likely that settling slowly onto a deck that is falling away costs a centimetre or two. Between the timed and untimed runs the centring differs by no more than that, one way on the regular sea and the other way here.
+- **This is 15 landings per run in one size of sea.** The closing speeds are taken when the landing declares contact, a few centimetres before the legs meet the deck; measured at the meeting itself the untimed run has seven landings over 0.6 m/s and the timed run still one.
+
+The runs are in `docs/boat/irregular_timed/` and `docs/boat/irregular_untimed/`.
+
+## Tilt correction
+
+A separate flight checks the tilt correction. The drone hovers 1.5 m west and 1 m south of the static pad at 5 m and swings hard east-west and then north-south, tilting up to 20 degrees. Each detection is converted to a pad position with and without the correction and compared with the pad's true offset, taken from the autopilot's position estimate. The correction is also tried with roll, pitch or both reversed, so that a misread attitude convention would show up as one of those winning.
+
+| Conversion (RMS horizontal error) | All 308 detections | Tilted more than 4° (127) | Tilted less than 1.5° (99) |
+|---|---|---|---|
+| Camera as it is, tilt ignored | 0.74 m | 1.13 m | 0.10 m |
+| Corrected with the attitude as published | 0.05 m | 0.06 m | 0.05 m |
+| Corrected, roll reversed | 0.99 m | 1.51 m | 0.13 m |
+| Corrected, pitch reversed | 0.96 m | 1.47 m | 0.11 m |
+| Corrected, both reversed | 1.38 m | 2.10 m | 0.16 m |
+
+![Error in the pad's position with and without the tilt correction](checks/tilt_check/tilt_check.png)
+
+The correction as written wins clearly and every reversed variant is worse than no correction, so the attitude is being read correctly. No time offset between image and pose timestamps improved the result, and the heading implied by the camera (89.3°) agrees with the autopilot's (89.9°).
+
+The 5 cm that remains is the same whether the drone is tilted or level, so it does not come from the correction. It is a mix of the autopilot's own position error, which this comparison cannot separate out, and the detector reading about 2% long, which is about 4 cm at the distances flown. This was one flight at one heading and one height.
+
+## Moving pad
+
+Landing on the pad moving back and forth along its line: 2.5 m each way at 0.5 m/s, slowing down and turning round at 0.25 m/s². Each run is 3 batches of 10 landings with the simulator restarted between batches. Each landing starts from a random point 1.5 to 4 m from the middle of the pad's path at 5 m height, after a random wait of up to 12 s so that the pad is caught at a different point of its path each time. After the motors stop, the pad is brought to rest and the drone's and the pad's true positions are read from Gazebo.
+
+There are three runs. The first exposed a fault in the landing logic, the second tested the fix, and the third repeats the second with a fault in the trial setup removed.
+
+| | Run 1: first version | Run 2: commit rule fixed | Run 3: trial setup fixed |
+|---|---|---|---|
+| Attempts | 19 | 19 | 30 |
+| Landed on the pad | 17 | 17 | 30 |
+| Pad not found from the start point | 2 | 2 | 0 |
+| Median error | 8.8 cm | 2.4 cm | 3.0 cm |
+| Mean error | 13.2 cm | 4.5 cm | 5.3 cm |
+| 95th percentile | 27.6 cm | 30.3 cm | 27.6 cm |
+| Worst | 27.6 cm | 30.3 cm | 28.5 cm |
+| More than 15 cm off | 7 | 1 | 3 |
+| Average error along the pad's travel | 12.3 cm ahead | 4.1 cm ahead | 4.1 cm ahead |
+| Spread across the pad's travel | 1.0 cm | 0.8 cm | 1.0 cm |
+| Start point to touchdown (simulation time) | mean 21.1 s | mean 23.8 s | mean 19.3 s, longest 25.3 s |
+
+![Touchdown points on the moving pad, run 3, relative to the pad's direction of travel](moving_pad_velocity/run3/touchdowns.png)
+
+In the plot, right is ahead of the pad centre in the direction the pad was travelling at touchdown. The two groups are split by what the pad really did between the drone's commitment and touchdown, not by batch.
+
+**Across the pad's travel the error is about 1 cm in every run.** Detection and the tilt correction are not the limit. Everything of interest happens along the direction of travel.
+
+**Run 1** had two groups of landings: 8 within about 5 cm, and 7 between 22 and 28 cm ahead of the centre. I had predicted misses of that size from the pad changing speed during the blind last half metre, but the log showed that only 2 of the 7 were that. The other 5 followed a different pattern. While the pad turned round, the drone trailed it by up to 0.27 m and could not commit. When the turn-around ended, the drone caught up and committed at once, with the estimate still saying the pad was accelerating. The marker then went out of view, the estimate was never corrected, and the drone flew the last stretch at 0.62 to 0.68 m/s against the pad's 0.5 m/s. The waiting rule was steering commitments to the worst moment.
+
+**Run 2** changed the rule: commit only when the pad's estimated acceleration has been near zero for 0.4 s, and fly the final stretch on velocity alone. With the same start points and seeds, none of the five turn-around cases repeated, and the landings more than 15 cm off fell from 7 to 1.
+
+**Runs 1 and 2 shared a fault in the trial setup**, described under "Lessons learned": from the second landing of each batch, the start points were several metres from where they were meant to be, mostly 7 m east and 3 m north of the pad, at the edge of the camera's view. Two start points in each run were out of view altogether, the pad was never found, and the batch ended. The landing errors of those runs are valid measurements, but the start points were not the ones described above.
+
+**Run 3** has the start points where they should be. All 30 landings ended on the pad. In the 27 where the pad held its velocity through the final descent, the worst error was 6.6 cm and the median 2.6 cm. In the 3 where the pad began to turn round after the drone had committed, the errors were 25 to 28.5 cm, all ahead of the centre: the drone kept the pad's earlier speed while the pad braked, and could not see it. That is 1 landing in 10, close to what the timing predicts for this path, where a turn-around begins every 12 s and the final descent takes about 1.5 s.
+
+**On the circle** (radius 1.5 m, also 0.5 m/s, same 3 batches of 10), the picture is different:
+
+| | Line, run 3 | Circle |
+|---|---|---|
+| Landed on the pad | 30 / 30 | 30 / 30 |
+| Median error | 3.0 cm | 10.2 cm |
+| 95th percentile | 27.6 cm | 12.5 cm |
+| Worst | 28.5 cm | 12.9 cm |
+| More than 15 cm off | 3 | 0 |
+| Average position along the pad's travel | 4.1 cm ahead | 9.7 cm ahead |
+| Average position across it | 0.1 cm right | 2.3 cm left (the outside of the turn) |
+| Spread along / across | 8.1 cm / 1.0 cm | 1.2 cm / 1.1 cm |
+
+![Touchdown points on the pad moving in a circle](moving_pad_velocity/circle/touchdowns.png)
+
+There are no large misses, because a pad on a circle never changes pace suddenly. Instead every landing is off by nearly the same amount in the same direction: the touchdown points sit in a cluster about 1 cm wide, 10 cm from the centre. I first put this down to the blind last stretch, flown on an extrapolation that does not follow the curve. That was wrong, as the next section shows.
+
+## Moving pad, with the small marker and the revised landing logic
+
+Step 4e added the small marker and changed the landing logic. The paths, speed and trial procedure are the same as above.
+
+| | Line, before | Line, after | Circle, before | Circle, after |
+|---|---|---|---|---|
+| Landed on the pad | 30 / 30 | 30 / 30 | 30 / 30 | 30 / 30 |
+| Median error | 3.0 cm | 2.1 cm | 10.2 cm | 3.1 cm |
+| Mean error | 5.3 cm | 3.3 cm | 10.0 cm | 3.2 cm |
+| 95th percentile | 27.6 cm | 16.6 cm | 12.5 cm | 4.7 cm |
+| Worst | 28.5 cm | 22.8 cm | 12.9 cm | 5.2 cm |
+| More than 15 cm off | 3 | 2 | 0 | 0 |
+| Average position along the pad's travel | 4.1 cm ahead | 2.0 cm ahead | 9.7 cm ahead | 3.0 cm ahead |
+| Model's prediction for "after": median / worst | | 2.0 / 22.2 cm | | 2.4 / 4.5 cm |
+
+![Touchdown points on the circle after step 4e](moving_pad_velocity/circle_4e/touchdowns.png)
+
+![Touchdown points on the line after step 4e](moving_pad_velocity/line_4e/touchdowns.png)
+
+**The circle offset was a fault in the controller, not in what the drone could see.** Before changing anything, the model was run with the pad visible all the way down: the offset stayed at 9 cm. The drone was riding a fixed distance ahead of the pad throughout the descent. The controller has a slow correction for steady offsets of that kind, but it kept the correction in a fixed frame, and over a pad on a circle the offset turns with the pad, so the correction always pointed where the pad had been heading a few seconds earlier. Turning the stored correction at the pad's own turn rate brought the offset from 9.7 to 3.0 cm. The 3 cm that remain are still systematic (spread 1.1 cm) and are not explained.
+
+**On the line, the misses are smaller and no rarer.** The drone now waits 0.30 m above the pad instead of 0.85 m, so the drop after committing takes a fraction of a second. In the 26 landings where the pad held its velocity through that drop, the worst error was 4.7 cm. In the 4 where it began to turn round, the errors were 5, 7, 17 and 23 cm. Two landings over 15 cm against three before is no difference at this sample size; what changed is the size of the worst miss, 22.8 cm against 28.5 cm. The cause that remains is the estimate, not the view: when the pad starts to brake, the filter needs about half a second to notice, and the drone commits in that time. Further adjustments in the model did not remove these cases, and I stopped there instead of tuning against the model.
+
+The model predicted both results before the runs, including that the line misses would remain.
+
+What none of these numbers show: two paths at one speed, the pad level, no wind, a noiseless camera, the drone facing north throughout, and GPS in use for the drone's own position. Faster pads have not been measured. The simplified model in `test/moving_pad_sim.py` predicted the blind-descent misses but not the turn-around fault of run 1, because its drone followed turn-arounds more closely than the simulated ArduCopter does. All runs are in `docs/moving_pad_velocity/`.
+
+What the static-pad landing numbers do not show: the pad was static, there was no wind, the camera was noiseless and undistorted, the drone always faced north, and the last metre was flown by the autopilot using GPS. They describe this simulation, not a real aircraft. The raw data, summaries and plots of both runs are in `docs/static_pad/baseline/` and `docs/static_pad/corrected/`, and the tilt check recording is in `docs/checks/tilt_check/`.
