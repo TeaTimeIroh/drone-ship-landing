@@ -30,6 +30,7 @@ SHIP_SPEED="${SHIP_SPEED:-2.0}"
 SEA="${SEA:-calm}"                # ship world: calm, slight, moderate or rough; add _irregular for a sea that does
                                   # not repeat (moderate_irregular). Each batch then gets a different sea.
 CAMERA="${CAMERA:-clean}"        # the drone's camera: clean (the simulator's own), mild or harsh
+CARRY="${CARRY:-true}"            # false: use late camera frames as if they were fresh, as before step 7a
 TIMED="${TIMED:-true}"            # in a sea: choose the moment of touchdown (true) or commit as soon as centred
 DECK_AWARE=false; [ "$SEA" != "calm" ] && DECK_AWARE=true
 if [ "$WORLD" = "ship" ]; then
@@ -48,7 +49,7 @@ trap 'echo; echo "Interrupted, stopping the simulator"; stop_simulator; exit 130
 
 echo "Results folder: $OUT"
 echo "Pad: $PATTERN at $PAD_SPEED m/s, navigation: $NAV, landing by: $LANDER"
-echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER sea=$SEA timed=$TIMED camera=$CAMERA" > "$OUT/run_info.txt"
+echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER sea=$SEA timed=$TIMED camera=$CAMERA carry_late=$CARRY" > "$OUT/run_info.txt"
 stop_simulator      # make sure nothing is left over from an earlier session
 
 for batch in $(seq 1 "$BATCHES"); do
@@ -62,7 +63,7 @@ for batch in $(seq 1 "$BATCHES"); do
         ros2 run ship_landing lean_trials --ros-args -p use_sim_time:=true \
             -p trials:="$TRIALS" -p seed:="$batch" -p batch:="batch$batch" \
             -p pattern:=straight -p ship_speed:="$SHIP_SPEED" -p pad_x:=0.0 -p pad_y:=0.0 -p pad_z:=0.0 \
-            -p sea:="$SEA" -p deck_aware:="$DECK_AWARE" -p time_touchdown:="$TIMED" \
+            -p sea:="$SEA" -p deck_aware:="$DECK_AWARE" -p time_touchdown:="$TIMED" -p carry_late:="$CARRY" \
             -p results:="$OUT/batch_$batch.csv" -p output:="$OUT" -p csv_name:="flight_$batch.csv"
     elif [ "$LANDER" = "lean" ]; then
         ros2 run ship_landing lean_trials --ros-args -p use_sim_time:=true \

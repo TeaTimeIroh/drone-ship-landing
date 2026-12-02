@@ -30,7 +30,7 @@ from ship_landing.deck_motion import pad_offset
 from ship_landing.lean_control import HoldParams, PadHold, StickMap
 from ship_landing.lean_landing import ThrottleMap
 from ship_landing.levelling import AttitudeBuffer, heading, pad_in_world
-from ship_landing.relative_tracking import RelativeTrack, acceleration_from_lean
+from ship_landing.relative_tracking import RelativeParams, RelativeTrack, acceleration_from_lean
 from ship_landing.stick_base import ALT_HOLD, StickNode
 
 PAD_TOP = 0.12
@@ -66,7 +66,10 @@ class HoldOverPad(StickNode):
             speed_gain=float(self.declare_parameter('speed_gain', defaults.speed_gain).value),
             max_lean=float(self.declare_parameter('max_lean', defaults.max_lean).value)), StickMap())
         self.camera = (CAMERA_FORWARD, CAMERA_LEFT, CAMERA_DOWN)
-        self.track = RelativeTrack()
+        # carry_late:=false switches off the carrying forward of late detections, to show what
+        # it is for: with a camera more than a frame late the hold then goes unstable (step 7a).
+        self.tracking = RelativeParams(carry_forward=bool(self.declare_parameter('carry_late', True).value))
+        self.track = RelativeTrack(self.tracking)
         self.attitudes = AttitudeBuffer()
         self.attitude = None
         self.position = None             # the autopilot's own position, used only to fly back afterwards

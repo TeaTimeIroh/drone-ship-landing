@@ -77,7 +77,7 @@ class LeanTrials(LandByLeaning):
                         pad_speed=self.pad_speed, sea=self.sea, start_east=round(self.start[0], 3),
                         start_north=round(self.start[1], 3), wait=round(self.wait, 2), land_mode=0)
         # Everything a landing keeps between calls starts afresh.
-        self.track = RelativeTrack()
+        self.track = RelativeTrack(self.tracking)
         self.lander = self.new_lander()
         self.predictor.clear()               # the autopilot's height starts from zero again at every arming
         self.own_heights.clear()

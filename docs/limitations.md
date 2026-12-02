@@ -60,5 +60,5 @@ Where these notes say "Numbers" they mean [results](results.md); "Lessons learne
 | 6d | An irregular sea for a fairer test of the predictor, and landing in it | Done |
 | 6e | Demo video recorded from a camera that travels with the boat | Done |
 | | Deck tilt in the choice of moment, take-off from a moving deck, the rough sea | Not planned: see the README |
-| 7a | A less than perfect camera: noise, blur, lost and late frames. The tracker made to take late detections, the landing to wait for a steady pad | Built, not flown |
+| 7a | A less than perfect camera: noise, blur, lost and late frames. The tracker made to take late detections, the landing to wait for a steady pad | Done |
 | 7b | Shadows on the pattern, sensors that are not ideal, wind | Planned |

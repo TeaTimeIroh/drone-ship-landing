@@ -348,17 +348,42 @@ The detector itself holds up below 4 m. The lost frames come on top of these.
 - **The fix** carries each correction forward over the time the detection is late, and moves the tracker's record of its own past with it. In the model the hold then barely changes up to 0.35 s of delay (1.2 m above a pad on the line: 1.7 cm at 0.10 s, 2.5 cm at 0.35 s; before, 2.2 cm and 237 cm).
 - **No flight had shown this**, because the simulator's camera is under one frame late. A real camera and its processing are usually later than that.
 
-In the model, landing on the boat in the irregular sea, 60 landings each:
+**Flown.** Landing on the boat at 2 m/s in the moderate irregular sea, with the fix, 15 landings with each camera, the same starts and seas:
 
-| Camera | Landed, tracker as it was | Landed, with the fix | Typical distance from the centre, with the fix |
-|---|---|---|---|
-| clean | 59 | 60 | 2.2 cm |
-| mild | 0 | 60 | 2.1 cm |
-| harsh | 0 | 57 | 3.4 cm |
+| | clean | harsh |
+|---|---|---|
+| Landed on the pad | 15 | 15 |
+| Distance from the pad centre, median | 1.5 cm | 4.2 cm |
+| Distance from the pad centre, worst | 5.7 cm | 9.0 cm |
+| Closing speed with the deck, median | 0.42 m/s | 0.45 m/s |
+| Landings harder than 0.6 m/s | 1 | 1 |
+| Age of the newest detection while landing, median | 0.12 s | 0.32 s |
+| Farthest from the centre while waiting above the deck | 7.6 cm | 16.8 cm |
+| Wait for a good moment, median and longest | 2.9 s, 8.3 s | 9.5 s, 28.7 s |
+| Start to touchdown, mean | 40 s | 47 s |
 
-**A second finding, on the moving pad.** With the tracker following a turning pad better, the model's landings on the back-and-forth line got worse: 27 of 60 were caught by the turn, 10 to 16 cm off, against 17 of 60 before. The landing had been committing whenever it was centred, and its poorer tracking in the turns had kept it from looking centred there. Being centred on a turning pad is not a reason to go, because the drop takes over a second. The landing now also waits until the pad's own change of velocity, as tracked, is under 0.15 m/s², and gives that up after 8 s for a pad that never stops turning. In the model that leaves 2 of 60 caught by the turn, and 4 of 60 with the camera 0.25 s late; the circle is unchanged and takes 8 s longer.
+- **The landing survives the harsh camera.** It is less centred, by about 3 cm, and it holds more loosely over the pad, so it takes longer to find a moment when it is both centred and the deck is right. The touchdown is no harder.
+- **The model had said 57 of 60 and 3.4 cm**; the flights gave 15 of 15 and 4.2 cm.
+- **The fix was needed.** One control flight with the harsh camera and the fix switched off (`CARRY=false`) did what the model said. Still over the boat at rest, 5.5 m up, the drone swung wider and wider over the pad for 90 s, from 0.4 m to 2.9 m off with the tracked relative speed reaching 5.8 m/s, until the pad was more than 8 m away and the flight was abandoned. With the fix, the same camera landed 15 of 15. It is one flight, and it failed before the boat had moved.
+- The clean run is the one of step 6d, flown before the tracker was changed. A quick check of two landings with the clean camera and the changed tracker landed both; it is not kept in the repository, so there is no measured clean run with the changed tracker on the boat.
 
-All of this section is the model and drawn images. **None of it has been flown yet**; the flights with the changed tracker, with each camera, and on the line are still to be made, and the tables above for the landing will be replaced by them.
+**A second finding, on the moving pad.** With the tracker following a turning pad better, the model's landings on the back-and-forth line got worse: 27 of 60 were caught by the turn, 10 to 16 cm off, against 17 of 60 before. The landing had been committing whenever it was centred, and its poorer tracking in the turns had kept it from looking centred there. Being centred on a turning pad is not a reason to go, because the drop takes over a second. The landing now also waits until the pad's own change of velocity, as tracked, is under 0.15 m/s², and gives that up after 8 s for a pad that never stops turning.
+
+Flown on the line at 0.5 m/s with the clean camera, 30 landings, against the run of step 5d:
+
+| | Before | With the changed tracker and the wait |
+|---|---|---|
+| Landed on the pad | 30 | 30 |
+| Distance from the pad centre, median | 1.7 cm | 1.2 cm |
+| Landings within 2 cm | 17 | 24 |
+| Landings more than 8 cm off | 3 | 5 |
+| Worst | 12.8 cm | 14.0 cm |
+
+- **Most landings got tighter, and the worst ones did not go away.** The model had predicted 2 of 60 caught by the turn; the flights gave 5 of 30.
+- **The five are a different case from the one the wait addresses.** In each, the pad was steady when the drone committed (its tracked change of velocity was under 0.06 m/s²) and began its turn during the descent. Nothing the drone can measure tells it that a pad moving steadily is about to turn. Only knowing the pad's path would, and a boat does not turn in a second.
+- The model's line turns more gently than the simulator's, which is why it missed this.
+
+The runs are in `docs/boat/irregular_harsh/` and `docs/moving_pad_leaning/line_steady/`, the control flight in `docs/boat/irregular_harsh_no_fix/`.
 
 ## Tilt correction
 
