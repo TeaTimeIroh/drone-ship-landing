@@ -11,6 +11,7 @@ With -p camera:=mild or -p camera:=harsh the image is first spoiled the way a re
 would spoil it (noise, blur, smear, changing exposure, lost and late frames; see
 camera_faults.py). The debug image then shows what the detector was given.
 """
+import os
 from collections import deque
 
 import cv2
@@ -75,11 +76,21 @@ class MarkerDetector(Node):
         self.faults = LEVELS[camera]
         self.rng = np.random.default_rng(int(self.declare_parameter('camera_seed', 1).value))
         self.late = deque(maxlen=60)     # frames waiting out the camera's delay
+        # False: read each image as it comes and do not look through shadows (before step 7b).
+        through_shadow = bool(self.declare_parameter('through_shadow', True).value)
+        # Keep one camera image every so many seconds in this folder, to look at afterwards.
+        self.frames_dir = str(self.declare_parameter('frames_dir', '').value)
+        self.frames_every = float(self.declare_parameter('frames_every', 2.0).value)
+        self.frame_kept = None
+        if self.frames_dir:
+            os.makedirs(self.frames_dir, exist_ok=True)
         self.lost = 0
 
         self.detector = PadDetector(
             marker_size=float(marker_size), marker_id=int(marker_id),
-            small_marker_size=float(small_size), small_marker_id=int(small_id) if int(small_id) >= 0 else None)
+            small_marker_size=float(small_size), small_marker_id=int(small_id) if int(small_id) >= 0 else None,
+            through_shadow=through_shadow)
+        self.recent_helped = 0           # recent detections that needed the shadow taken out
         self.recent_small = 0            # recent detections that came from the small marker
         self.camera_matrix = None
         self.dist_coeffs = None
@@ -142,7 +153,10 @@ class MarkerDetector(Node):
             bgr = self.faults.apply(bgr, self.rng, stamp.sec + stamp.nanosec * 1e-9)
             gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
 
+        helped = self.detector.helped
         detection = self.detector.detect(gray, self.camera_matrix, self.dist_coeffs)
+        self.recent_helped += self.detector.helped - helped
+        self.keep_frame(msg, gray, detection)
         self.frames += 1
         if detection is not None:
             self.hits += 1
@@ -160,6 +174,17 @@ class MarkerDetector(Node):
             self.publish_debug_image(msg, bgr, detection)
         if self.frames % LOG_EVERY_FRAMES == 0:
             self.report()
+
+    def keep_frame(self, msg, gray, detection):
+        """Save the image the detector saw, named by its time and whether the marker was found."""
+        if not self.frames_dir:
+            return
+        stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+        if self.frame_kept is not None and stamp - self.frame_kept < self.frames_every:
+            return
+        self.frame_kept = stamp
+        found = 'none' if detection is None else f'{detection.position[2]:.1f}m'
+        cv2.imwrite(os.path.join(self.frames_dir, f'{stamp:08.1f}_{found}.png'), gray)
 
     def publish_pose(self, image_msg, detection):
         pose = PoseStamped()
@@ -197,6 +222,7 @@ class MarkerDetector(Node):
     def report(self):
         recent, self.recent_hits = self.recent_hits, 0
         small, self.recent_small = self.recent_small, 0
+        helped, self.recent_helped = self.recent_helped, 0
         if self.last is None:
             self.get_logger().info(f'{self.frames} frames, marker not seen yet')
         elif recent == 0:
@@ -206,7 +232,8 @@ class MarkerDetector(Node):
         else:
             x, y, z = self.last.position
             self.get_logger().info(
-                f'seen in {recent}/{LOG_EVERY_FRAMES} recent frames, {small} of them by the small marker | right {x:+.2f} m, '
+                f'seen in {recent}/{LOG_EVERY_FRAMES} recent frames, {small} of them by the small marker, '
+                f'{helped} only after taking a shadow out | right {x:+.2f} m, '
                 f'down-image {y:+.2f} m, range along lens {z:.2f} m, sideways offset {np.hypot(x, y):.2f} m')
 
 

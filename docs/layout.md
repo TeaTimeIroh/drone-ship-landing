@@ -29,6 +29,7 @@ drone-ship-landing/
     ├── worlds/moving_pad.sdf         runway world with the moving landing pad
     ├── worlds/ship.sdf               open water with the boat that carries the pad
     ├── worlds/ship_demo.sdf          the same with buoys and foam on the sea, for the demo video
+    ├── worlds/ship_sun_*.sdf         the same with the sun moved, for shadows on the pad (tools/make_sun_worlds.py)
     ├── models/aruco_pad/             the static pad model and its marker texture
     ├── models/moving_pad/            the pad on two sliding joints
     ├── models/ship/                  the boat with the pad on its aft deck (hull mesh: "Vessel E", CC BY 4.0)

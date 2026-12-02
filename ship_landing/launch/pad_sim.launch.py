@@ -47,9 +47,12 @@ def generate_launch_description():
         launch_arguments={
             'world': LaunchConfiguration('world'),
             # demo:=true loads the ship world with buoys and foam on the sea (worlds/ship_demo.sdf).
+            # sun:=ahead or sun:=high loads the ship world with the sun moved so that shadows
+            # fall on the pad (worlds/ship_sun_*.sdf). The demo world keeps the usual sun.
             'world_file': PythonExpression([
-                "'ship_demo' if '", LaunchConfiguration('world'), "' == 'ship' and '",
-                LaunchConfiguration('demo'), "' == 'true' else ''"]),
+                "'' if '", LaunchConfiguration('world'), "' != 'ship' else 'ship_demo' if '",
+                LaunchConfiguration('demo'), "' == 'true' else '' if '", LaunchConfiguration('sun'),
+                "' == 'astern' else 'ship_sun_' + '", LaunchConfiguration('sun'), "'"]),
             'gui': LaunchConfiguration('gui'),
             'rviz': LaunchConfiguration('rviz'),
             'nav': LaunchConfiguration('nav'),
@@ -58,7 +61,9 @@ def generate_launch_description():
     detector = Node(
         package='ship_landing',
         executable='marker_detector',
-        parameters=[{'use_sim_time': True, 'camera': LaunchConfiguration('camera')}],
+        parameters=[{'use_sim_time': True, 'camera': LaunchConfiguration('camera'),
+                     'through_shadow': LaunchConfiguration('through_shadow'),
+                     'frames_dir': LaunchConfiguration('frames_dir')}],
         output='screen',
     )
     camera_view = Node(
@@ -157,6 +162,13 @@ def generate_launch_description():
                               description='moving_pad world: speed of the pad in m/s.'),
         DeclareLaunchArgument('camera', default_value='clean',
                               description='How good the drone\'s camera is: clean (the simulator\'s own), mild or harsh.'),
+        DeclareLaunchArgument('sun', default_value='astern', choices=['astern', 'ahead', 'high'],
+                              description='ship world: where the sun is. astern: no shadow on the pad. ahead: the '
+                                          'cabin\'s and masts\' shadows on it. high: the drone\'s own shadow on it.'),
+        DeclareLaunchArgument('through_shadow', default_value='true',
+                              description='false: the detector reads each image as it comes, as before step 7b.'),
+        DeclareLaunchArgument('frames_dir', default_value='',
+                              description='Folder to keep one camera image every 2 s in. Empty: keep none.'),
         DeclareLaunchArgument('demo', default_value='false',
                               description='ship world: for recording the demo video. Turns on the camera that travels '
                                           'with the boat and puts buoys and foam on the sea to move past.'),

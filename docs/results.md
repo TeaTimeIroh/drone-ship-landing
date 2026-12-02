@@ -385,6 +385,41 @@ Flown on the line at 0.5 m/s with the clean camera, 30 landings, against the run
 
 The runs are in `docs/boat/irregular_harsh/` and `docs/moving_pad_leaning/line_steady/`, the control flight in `docs/boat/irregular_harsh_no_fix/`.
 
+## Shadows on the pattern
+
+**Not flown yet.** Everything in this section was measured on drawn images, outside the simulator. The flights will show how dark the simulator's shadows are and whether any of this matters there.
+
+In every run so far the sun was astern, so the boat's shadows fell forward and the pattern was evenly lit. Two more suns can now be chosen: `sun:=ahead` puts the cabin's and the masts' shadows on the pad, moving across it as the boat pitches and rolls, and `sun:=high` puts the drone's own shadow on it.
+
+Before flying, three kinds of shadow were drawn on the test images (`test/shadows.py`): a straight edge across the pattern (the cabin), a band 10 cm wide (a mast), and the outline of the drone. A shadow that leaves half the light hardly matters. The table is for a shadow that leaves 30% of it, which is darker than a real one under an open sky. Each cell is: share of images in which the pad was found, and the range error not exceeded in 9 of 10 of those, in cm.
+
+| Height | 0.6 m | 1.0 m | 1.5 m | 2.2 m | 3.0 m | 4.0 m | 5.5 m |
+|---|---|---|---|---|---|---|---|
+| No shadow | 100%, 0.3 | 100%, 0.2 | 100%, 0.4 | 100%, 0.8 | 100%, 2.0 | 100%, 2.9 | 100%, 6.3 |
+| Edge, detector as it was | 87%, 0.4 | 79%, 6.0 | 75%, 14.6 | 75%, 33.2 | 41%, 17.2 | 50%, 3.1 | 62%, 7.4 |
+| Edge, now | 100%, 0.4 | 100%, 0.3 | 100%, 0.6 | 100%, 1.4 | 100%, 2.0 | 100%, 3.1 | 100%, 8.0 |
+| Band, as it was | 87%, 0.3 | 79%, 6.8 | 75%, 17.3 | 83%, 33.7 | 29%, 11.1 | 0% | 0% |
+| Band, now | 100%, 0.3 | 100%, 1.0 | 100%, 2.5 | 100%, 5.6 | 100%, 9.8 | 100%, 17.9 | 75%, 38.3 |
+| Own shadow, as it was | 0% | 0% | 0% | 25%, 20.6 | 33%, 15.2 | 50%, 6.1 | 83%, 21.2 |
+| Own shadow, now | 100%, 0.4 | 100%, 0.8 | 100%, 1.6 | 100%, 5.4 | 100%, 9.7 | 100%, 17.9 | 100%, 17.7 |
+
+(24 images per cell, random position, heading and tilt. The sideways error stays under 5 cm in every cell and is left out.)
+
+Two separate faults showed up in the detector as it was:
+
+- **The pad is not found.** A marker is read by sorting its cells into a dark and a light half. White in a dark shadow lands in the dark half, and the code no longer matches.
+- **The pad is found and its range is wrong, by up to 15%.** This is the more dangerous one because nothing reports it. With the large marker unreadable, the detector fell back on the small marker in its centre, then looked for the large one behind it, and found a square whose corners had been drawn towards the shadow's edge. The centre hardly moves; the size, and with it the range, does.
+
+What was changed (`pad_detection.py`):
+
+1. The brightness that white would have at each point is estimated, and the image is divided by it. A shadow larger than the cells of the pattern disappears, with its edge.
+2. For a shadow too thin for that, the image is also cut into pure black and white at a low level, which white in shadow still passes.
+3. If the pad is not found in the image as it comes, it is looked for in these. If it is found, its corners are taken again from the first, and checked against the second.
+
+The cost is about 15 ms more per image, on a camera that gives one every 100 ms. In even light the result is unchanged (first row; a test holds this).
+
+What it does not fix: under a thin shadow or the drone's own, the range from above 2 m is still 3 to 7% out. The deck's motion is learned from below 3 m, so this could matter and the flights will have to show it. `SHADOW_FIX=false` turns the change off for a control flight.
+
 ## Tilt correction
 
 A separate flight checks the tilt correction. The drone hovers 1.5 m west and 1 m south of the static pad at 5 m and swings hard east-west and then north-south, tilting up to 20 degrees. Each detection is converted to a pad position with and without the correction and compared with the pad's true offset, taken from the autopilot's position estimate. The correction is also tried with roll, pitch or both reversed, so that a misread attitude convention would show up as one of those winning.

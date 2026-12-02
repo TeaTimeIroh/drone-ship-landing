@@ -107,3 +107,65 @@ def test_pad_is_seen_all_the_way_down():
         assert detection is not None, f'pad not seen from {height:.1f} m'
         error = np.linalg.norm(detection.position - position)
         assert error < 0.01 + 0.02 * height, f'{error:.3f} m error from {height:.1f} m'
+
+
+# Shadows on the pattern (step 7b). The shadows are drawn on the rendered image by
+# test/shadows.py and leave 30% of the light, which is darker than a real one in daylight.
+
+def shadowed(kind, height, seed):
+    import shadows
+    rng = np.random.default_rng(seed)
+    position = (rng.uniform(-0.1, 0.1) * height, rng.uniform(-0.1, 0.1) * height, height)
+    image = render(position, yaw_deg=rng.uniform(0, 360), tilt_deg=rng.uniform(0, 6), noise=2.0, seed=seed)
+    centre = (K[0, 2] + FOCAL * position[0] / height, K[1, 2] + FOCAL * position[1] / height)
+    extra = {'height': height} if kind == 'drone' else {}
+    return position, getattr(shadows, kind)(image, centre, FOCAL / height, rng, keep=0.3, **extra)
+
+
+def shadow_results(detector, kind, height, count=12):
+    found, range_errors = 0, []
+    for seed in range(count):
+        position, image = shadowed(kind, height, seed)
+        detection = detector.detect(image, K, None)
+        if detection is not None:
+            found += 1
+            range_errors.append(abs(detection.position[2] - height))
+    return found, range_errors
+
+
+def test_a_shadow_edge_across_the_marker_is_seen_through():
+    for height in (0.6, 1.5, 2.2, 4.0):
+        found, range_errors = shadow_results(PadDetector(), 'edge', height)
+        assert found == 12
+        assert max(range_errors) < 0.03 * height + 0.01
+
+
+def test_without_the_fix_a_shadow_edge_loses_the_marker_or_misjudges_its_range():
+    found, range_errors = shadow_results(PadDetector(through_shadow=False), 'edge', 2.2)
+    assert found < 12 or max(range_errors) > 0.2
+
+
+def test_the_drones_own_shadow_is_seen_through_close_up():
+    old = PadDetector(through_shadow=False)
+    for height in (0.4, 1.0, 1.5):
+        found, range_errors = shadow_results(PadDetector(), 'drone', height)
+        assert found == 12 and max(range_errors) < 0.03
+        assert shadow_results(old, 'drone', height)[0] <= 3
+
+
+def test_a_thin_shadow_is_seen_through_below_two_metres_with_a_poorer_range():
+    # A shadow 10 cm wide, a mast's. The marker is found every time; its range is usually
+    # right and now and then several percent out, which the fix does not remove.
+    for height in (0.6, 1.0, 1.5):
+        found, range_errors = shadow_results(PadDetector(), 'band', height)
+        assert found == 12 and np.median(range_errors) < 0.02 and max(range_errors) < 0.1 * height
+
+
+def test_looking_through_shadows_changes_nothing_in_even_light():
+    for height in (0.4, 1.5, 3.0, 5.5):
+        for seed in range(6):
+            image = render((0.05 * height, -0.08 * height, height), yaw_deg=40.0 * seed, tilt_deg=4.0, noise=2.0, seed=seed)
+            new = PadDetector().detect(image, K, None)
+            old = PadDetector(through_shadow=False).detect(image, K, None)
+            assert new.marker_id == old.marker_id
+            assert np.linalg.norm(new.position - old.position) < 0.004 * height + 0.002

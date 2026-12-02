@@ -61,4 +61,5 @@ Where these notes say "Numbers" they mean [results](results.md); "Lessons learne
 | 6e | Demo video recorded from a camera that travels with the boat | Done |
 | | Deck tilt in the choice of moment, take-off from a moving deck, the rough sea | Not planned: see the README |
 | 7a | A less than perfect camera: noise, blur, lost and late frames. The tracker made to take late detections, the landing to wait for a steady pad | Done |
-| 7b | Shadows on the pattern, sensors that are not ideal, wind | Planned |
+| 7b | Shadows on the pattern: suns that put the boat's or the drone's shadow on the pad, and a detector that reads through them | Built, measured on drawn images only, not flown |
+| 7c | Sensors that are not ideal, wind, then everything together | Planned |

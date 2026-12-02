@@ -225,3 +225,16 @@ python3 -m pytest test/test_pad_detection.py test/test_landing_control.py test/t
 ```
 
 These tests check the logic. They say little about real accuracy, because the drone model in them is far simpler than the simulator.
+
+## Shadows on the pad
+
+```bash
+# two landings with the boat's shadows on the pad; keeps a camera image every 2 s
+WORLD=ship SEA=moderate_irregular SUN=ahead FRAMES=true bash ship_landing/tools/run_moving_trials.sh 1 2
+# the drone's own shadow
+WORLD=ship SEA=moderate_irregular SUN=high FRAMES=true bash ship_landing/tools/run_moving_trials.sh 1 2
+# control: the detector as it was before it could read through shadows
+WORLD=ship SEA=moderate_irregular SUN=ahead SHADOW_FIX=false bash ship_landing/tools/run_moving_trials.sh 1 2
+```
+
+`SUN` is `astern` (the default, no shadow on the pad), `ahead` or `high`. The worlds are `worlds/ship_sun_ahead.sdf` and `ship_sun_high.sdf`, written from `ship.sdf` by `python3 ship_landing/tools/make_sun_worlds.py`; run it again after changing `ship.sdf`. With `FRAMES=true` the images go to `frames_<batch>/` in the results folder, named by simulation time and the range at which the pad was found, or `none`. The detector's log line says how many recent detections were made only after taking a shadow out.
