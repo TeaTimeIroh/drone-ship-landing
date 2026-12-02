@@ -58,6 +58,8 @@ class RelativeParams:
     height_beta: float = 0.10
     max_climb: float = 3.0        # m/s
     restart_after: float = 1.5    # s without a detection after which the velocity is no longer trusted
+    carry_forward: bool = True    # carry a late detection's correction forward to now (see update)
+    max_late: float = 0.5         # s, the oldest detection that is carried forward in full
     max_speed: float = 4.0        # m/s, relative speeds beyond this are clipped
 
 
@@ -137,16 +139,34 @@ class RelativeTrack:
         believed = self._state_at(stamp)
         surprise = (east - believed[0], north - believed[1])
         alpha, beta, gamma = self.gains(height)
+        # The detection is `late` seconds old. A correction to the velocity made at the moment
+        # of the image would by now have moved the position too, and one to the acceleration
+        # would have moved both, so they are carried forward over that time. Without this a
+        # late detection is used as if it had just been made, and the hold over the pad goes
+        # unstable once the camera is more than about 0.12 s behind (lean_hold_sim, step 7).
+        late = max(0.0, min(p.max_late, self.time - stamp)) if p.carry_forward else 0.0
+        dv, da = [0.0, 0.0], [0.0, 0.0]
         for i in (0, 1):
-            self.position[i] += alpha * surprise[i]
-            self.velocity[i] += beta / p.frame_time * surprise[i]
+            dv[i] = beta / p.frame_time * surprise[i]
+            before = self.pad_accel[i]
             self.pad_accel[i] += gamma / (p.frame_time * p.frame_time) * surprise[i]
             self.pad_accel[i] = max(-p.max_pad_accel, min(p.max_pad_accel, self.pad_accel[i]))
+            da[i] = self.pad_accel[i] - before
+            self.position[i] += alpha * surprise[i] + dv[i] * late + 0.5 * da[i] * late * late
+            self.velocity[i] += dv[i] + da[i] * late
+
+        def moved(i, t):
+            # How far the position believed for time t moves: the same correction, carried
+            # forward only as far as t. The history must move with the state, or the next
+            # detection, taken before this one arrived, finds the same error and it is
+            # corrected twice.
+            since = max(0.0, min(late, t - stamp))
+            return alpha * surprise[i] + dv[i] * since + 0.5 * da[i] * since * since
         rise = height - believed[2]
         self.height += p.height_alpha * rise
         self.climb += p.height_beta / p.frame_time * rise
         self.climb = max(-p.max_climb, min(p.max_climb, self.climb))
-        self.history = deque((t, e + alpha * surprise[0], n + alpha * surprise[1], h + p.height_alpha * rise)
+        self.history = deque((t, e + moved(0, t), n + moved(1, t), h + p.height_alpha * rise)
                              for t, e, n, h in self.history)
         self.last_seen = stamp
         self.count += 1

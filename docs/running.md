@@ -155,6 +155,15 @@ ros2 run ship_landing land_by_leaning --ros-args -p use_sim_time:=true -p output
 
 For the static pad add `-p pad_x:=3.0 -p pad_y:=2.0`; these say where the pad starts and are used only for the truth columns of the recording. `hold_over_pad` takes the same arguments and holds over the pad for 40 s without landing.
 
+## A less than perfect camera
+
+Add `camera:=mild` or `camera:=harsh` to any `pad_sim.launch.py` command to spoil the image the detector is given (noise, blur, smear, changing exposure, lost and late frames; see [results](results.md)). `rqt` then shows the spoiled image with the detection drawn on it. In the measurement script it is `CAMERA=harsh`, and it is written into the run's `run_info.txt`.
+
+```bash
+ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow sea:=moderate_irregular camera:=harsh
+WORLD=ship SEA=moderate_irregular CAMERA=harsh GUI=false bash ship_landing/tools/run_moving_trials.sh 3 5
+```
+
 ## Recording the demo video
 
 A recording of the simulator's window plays at the speed the simulator ran, about half of real time here and uneven. The demo is recorded from a camera inside the simulation instead: it rides off the boat's port quarter, level, while the hull heaves and rolls in front of it, and every frame is placed by its simulation time, so the video plays at true speed.

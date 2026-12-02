@@ -42,7 +42,7 @@ All of these are without GPS. The first row uses a simulated ground-speed sensor
 
 ## What this does not show
 
-- **It is a simulation, and a kind one.** The camera image is clean, the sensors are close to perfect and there is no wind. Making these less ideal is the next step.
+- **It is a simulation, and a kind one.** The camera image is clean, the sensors are close to perfect and there is no wind. Making these less ideal is under way: a noisy, blurred and late camera is built and has shown, in a model, a fault in how late images were used. It has not been flown yet.
 - **The sea is a prescribed motion, not water.** The deck is moved up and down and tilted by a formula. No real boat's motion has been used.
 - **Few landings on the moving deck.** 15 per run, in one size of sea: the deck rises and falls by up to 0.6 m and rolls by up to 7°. In a rougher sea the deck falls faster than this drone descends, and the method does not work.
 - **The take-off is from a boat at rest.** The boat gets under way once the drone is in the air.
@@ -68,6 +68,30 @@ ros2 run ship_landing land_by_leaning --ros-args -p use_sim_time:=true \
 ```
 
 Every other flight, the measurement runs, the tests and the VS Code tasks are in [building and running](docs/running.md).
+
+## What is in the repository
+
+```
+README.md                  this page
+docs/                      the working notes (below), the measured runs with their plots, the demo
+ship_landing/              the ROS 2 package
+├── ship_landing/          the programs. Each flight program is a thin ROS node around logic
+│   │                      that runs and is tested without ROS:
+│   ├── marker_detector    finds the pad in the camera image        (pad_detection, camera_faults)
+│   ├── land_by_leaning    follows the pad or the boat and lands    (relative_tracking, lean_control,
+│   │                                                                lean_landing, deck_prediction)
+│   ├── pad_mover, deck_mover   move the pad, the boat and its deck (pad_motion, deck_motion)
+│   ├── lean_trials        repeats landings and measures each one
+│   └── demo_recorder      records the video at the top of this page
+├── worlds/, models/       the simulated scenes: a pad on the ground, a moving pad, the boat
+├── launch/                starts the simulator, the autopilot and the detector together
+├── config/                autopilot settings: camera pointing down, GPS off
+├── tools/                 measurement runs, analysis, plots, the demo cut
+└── test/                  170 tests, most of them flying the landing in a small model
+.vscode/tasks.json         the common commands as VS Code tasks
+```
+
+The full file-by-file list is in [repository layout](docs/layout.md).
 
 ## More detail
 

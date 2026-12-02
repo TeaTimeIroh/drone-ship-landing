@@ -72,6 +72,7 @@ drone-ship-landing/
         ├── response_analysis.py      analysis of that recording, no ROS
         ├── marker_detector.py        camera image to marker position, ROS node
         ├── pad_detection.py          marker detection and pose estimate, no ROS
+        ├── camera_faults.py          noise, blur, lost and late frames for a less than perfect camera
         ├── land_on_moving_pad.py     takeoff and landing on the moving pad, ROS node
         ├── pad_tracking.py           pad estimate and moving-pad landing decisions, no ROS
         ├── moving_pad_trials.py      repeated moving-pad landings with ground-truth logging

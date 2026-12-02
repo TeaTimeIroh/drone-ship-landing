@@ -1,0 +1,1 @@
+world=moving_pad pattern=line pad_speed=0.5 nav=flow lander=lean sea=calm timed=true camera=clean

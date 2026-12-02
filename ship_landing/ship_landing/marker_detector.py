@@ -6,7 +6,13 @@ Publishes:
     landing_pad/pose         geometry_msgs/PoseStamped  marker centre in the camera optical frame
                                                         (x right in the image, y down, z out of the lens)
     landing_pad/debug_image  sensor_msgs/Image          camera image with the detection drawn on it
+
+With -p camera:=mild or -p camera:=harsh the image is first spoiled the way a real camera
+would spoil it (noise, blur, smear, changing exposure, lost and late frames; see
+camera_faults.py). The debug image then shows what the detector was given.
 """
+from collections import deque
+
 import cv2
 import numpy as np
 import rclpy
@@ -15,6 +21,7 @@ from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import CameraInfo, Image
 
+from ship_landing.camera_faults import LEVELS
 from ship_landing.pad_detection import PadDetector
 
 # Bytes per pixel and conversion to grey / BGR for the encodings Gazebo can produce.
@@ -62,6 +69,13 @@ class MarkerDetector(Node):
         small_size = self.declare_parameter('small_marker_size', 0.16).value
         small_id = self.declare_parameter('small_marker_id', 3).value      # -1: the pad has one marker only
         self.publish_debug = self.declare_parameter('publish_debug_image', True).value
+        camera = self.declare_parameter('camera', 'clean').value
+        if camera not in LEVELS:
+            raise ValueError(f'camera must be one of {list(LEVELS)}, not {camera!r}')
+        self.faults = LEVELS[camera]
+        self.rng = np.random.default_rng(int(self.declare_parameter('camera_seed', 1).value))
+        self.late = deque(maxlen=60)     # frames waiting out the camera's delay
+        self.lost = 0
 
         self.detector = PadDetector(
             marker_size=float(marker_size), marker_id=int(marker_id),
@@ -82,6 +96,13 @@ class MarkerDetector(Node):
         self.get_logger().info(
             f'Looking for marker {marker_id} ({marker_size} m) and, close up, marker {small_id} '
             f'({small_size} m) in {image_topic}, OpenCV {cv2.__version__}')
+        if camera != 'clean':
+            self.create_timer(0.01, self.release_late)
+            f = self.faults
+            self.get_logger().info(
+                f'Camera: {camera}. Noise {f.noise:.0f} of 255, blur {f.blur:.1f} px, smear up to {f.smear:.1f} px, '
+                f'exposure swinging {100 * f.exposure:.0f}%, {100 * f.drop:.0f}% of frames lost, '
+                f'every frame {1000 * f.delay:.0f} ms late')
 
     def on_info(self, msg):
         if self.camera_matrix is None:
@@ -92,6 +113,23 @@ class MarkerDetector(Node):
                 f'focal length {self.camera_matrix[0, 0]:.1f} px')
 
     def on_image(self, msg):
+        if self.faults.lost(self.rng):
+            self.lost += 1
+            return
+        if self.faults.delay > 0.0:
+            self.late.append(msg)       # release_late hands it on when its delay has passed
+        else:
+            self.process(msg)
+
+    def release_late(self):
+        now = self.get_clock().now().nanoseconds * 1e-9
+        while self.late:
+            stamp = self.late[0].header.stamp
+            if now - (stamp.sec + stamp.nanosec * 1e-9) < self.faults.delay:
+                break
+            self.process(self.late.popleft())
+
+    def process(self, msg):
         if self.camera_matrix is None:
             return                      # cannot turn pixels into metres yet
         try:
@@ -99,6 +137,10 @@ class MarkerDetector(Node):
         except ValueError as error:
             self.get_logger().error(str(error), throttle_duration_sec=5.0)
             return
+        if self.faults is not LEVELS['clean']:
+            stamp = msg.header.stamp
+            bgr = self.faults.apply(bgr, self.rng, stamp.sec + stamp.nanosec * 1e-9)
+            gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
 
         detection = self.detector.detect(gray, self.camera_matrix, self.dist_coeffs)
         self.frames += 1

@@ -1,6 +1,7 @@
 """Landing by leaning: the throttle map, the stages on the way down, and whole landings in the model."""
 import math
 import os
+import random
 import statistics
 import sys
 
@@ -9,7 +10,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from lean_hold_sim import Landing, circle, land, line, still  # noqa: E402
 
 from ship_landing.lean_landing import LandingParams, LeanLander, ThrottleMap  # noqa: E402
-from ship_landing.relative_tracking import RelativeTrack  # noqa: E402
+from ship_landing.relative_tracking import RelativeParams, RelativeTrack  # noqa: E402
 
 
 def track_at(east, north, height, now=10.0):
@@ -89,12 +90,63 @@ def test_lands_on_a_still_pad_within_a_few_centimetres():
     assert max(r.error for r in results) < 0.05
 
 
+def anywhere_along(path, seed):
+    """The same path begun at a random point of its cycle.
+
+    Started from the same point every time, every landing meets the pad at the same place,
+    and whether that is the straight or the turn decides the whole result: a change that
+    makes the landing 3 s quicker then looks like a change in accuracy.
+    """
+    phase = random.Random(900 + seed).uniform(0.0, 40.0)
+    return lambda t: path(t + phase)
+
+
 def test_lands_on_the_moving_pad():
-    for pad, median, worst in ((line, 0.05, 0.25), (circle, 0.08, 0.12)):
-        results = landings(pad)
+    # On the line a landing is either on the straight, a few centimetres off, or caught by
+    # the turn, 10 to 16 cm off. Waiting until the pad is not changing its velocity keeps
+    # nearly all of them on the straight; without that wait about a third are caught.
+    for path, near, share_near, worst in ((line, 0.06, 0.9, 0.25), (circle, 0.08, 1.0, 0.12)):
+        results = []
+        for seed in range(30):
+            pad = anywhere_along(path, seed)
+            results.append(land(Landing(pad=pad, seed=seed, start=(pad(0.0)[0][0] + 2.5, pad(0.0)[0][1] - 1.5))))
         assert all(r.landed for r in results)
         errors = [r.error for r in results]
-        assert statistics.median(errors) < median and max(errors) < worst
+        assert sum(e < near for e in errors) >= share_near * len(errors) and max(errors) < worst
+
+
+def test_committing_on_a_turning_pad_is_what_the_wait_for_a_steady_pad_prevents():
+    def caught(params):
+        results = []
+        for seed in range(30):
+            pad = anywhere_along(line, seed)
+            results.append(land(Landing(pad=pad, seed=seed, params=params,
+                                        start=(pad(0.0)[0][0] + 2.5, pad(0.0)[0][1] - 1.5))))
+        return sum(r.error > 0.10 for r in results)
+    assert caught(LandingParams()) <= 2
+    assert caught(LandingParams(commit_accel=99.0)) >= 8
+
+
+def test_a_camera_a_quarter_of_a_second_late_still_lands_and_did_not_before():
+    """Step 7. A detection that arrives late has to be carried forward to the present.
+
+    Used as if it had just been made, each late detection corrects an error the one before
+    it had already corrected, and beyond one frame of delay (0.1 s) the hold over the pad
+    swings wider and wider. The simulator's camera is about 0.05 s late, so no flight had
+    shown it.
+    """
+    def run(carry):
+        results = []
+        for seed in range(12):
+            pad = anywhere_along(circle, seed)
+            results.append(land(Landing(pad=pad, seed=seed, camera_delay=0.25,
+                                        start=(pad(0.0)[0][0] + 2.5, pad(0.0)[0][1] - 1.5),
+                                        tracking=RelativeParams(carry_forward=carry))))
+        return results
+    carried = run(True)
+    assert all(r.landed for r in carried)
+    assert max(r.error for r in carried) < 0.12
+    assert not any(r.landed for r in run(False))
 
 
 def test_still_lands_when_the_stick_maps_are_off():

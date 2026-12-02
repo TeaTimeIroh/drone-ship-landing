@@ -74,6 +74,7 @@ class LandingParams:
     commit_gap: float = 0.05         # m
     commit_speed: float = 0.10       # m/s, relative
     commit_hold: float = 0.4         # s these must hold
+    commit_accel: float = 0.15       # m/s2: the pad's own change of velocity, as tracked, must be under this
     patience: float = 8.0            # s of waiting after which the two limits start to widen
     widen_per_second: float = 0.01   # m (and m/s) wider per second beyond that, up to three times the limit
     commit_descent: float = 0.5      # m/s
@@ -152,6 +153,19 @@ class LeanLander:
         if self.good_since is None:
             self.good_since = now
         return now - self.good_since >= seconds
+
+    def _pad_steady(self, track, now):
+        """True while the pad is not changing its velocity much, or the wait has gone on too long.
+
+        The drop that follows a commit takes over a second, and a pad that is turning round
+        is somewhere else by the end of it. The tracker follows a turning pad well enough to
+        look centred on it, so being centred is not enough reason to go. A pad that never
+        stops turning, on a circle, is accepted once the patience has run out.
+        """
+        p = self.params
+        if now - self.state_since > p.patience:
+            return True
+        return math.hypot(*track.pad_accel) < p.commit_accel
 
     def _slack(self, now):
         """How much wider the commit limits are by now: a drone that cannot quite centre must still land."""
@@ -290,8 +304,8 @@ class LeanLander:
         if self.state == 'WAIT' and not moving_deck:
             if height > p.wait_height + 0.25:
                 self._enter('DESCEND', now)
-            elif self._held(gap < p.commit_gap + self._slack(now) and speed < p.commit_speed + self._slack(now),
-                            now, p.commit_hold):
+            elif self._held(gap < p.commit_gap + self._slack(now) and speed < p.commit_speed + self._slack(now)
+                            and self._pad_steady(track, now), now, p.commit_hold):
                 self._enter('COMMIT', now)
             else:
                 climb = p.hold_gain * (p.wait_height - height) - p.rate_gain * track.climb

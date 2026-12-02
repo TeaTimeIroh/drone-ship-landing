@@ -58,7 +58,7 @@ def generate_launch_description():
     detector = Node(
         package='ship_landing',
         executable='marker_detector',
-        parameters=[{'use_sim_time': True}],
+        parameters=[{'use_sim_time': True, 'camera': LaunchConfiguration('camera')}],
         output='screen',
     )
     camera_view = Node(
@@ -155,6 +155,8 @@ def generate_launch_description():
                               description='moving_pad world: path of the pad, line or circle.'),
         DeclareLaunchArgument('pad_speed', default_value='0.5',
                               description='moving_pad world: speed of the pad in m/s.'),
+        DeclareLaunchArgument('camera', default_value='clean',
+                              description='How good the drone\'s camera is: clean (the simulator\'s own), mild or harsh.'),
         DeclareLaunchArgument('demo', default_value='false',
                               description='ship world: for recording the demo video. Turns on the camera that travels '
                                           'with the boat and puts buoys and foam on the sea to move past.'),

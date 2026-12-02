@@ -315,6 +315,51 @@ The same two runs as above, in the moderate irregular sea, a different sea for e
 
 The runs are in `docs/boat/irregular_timed/` and `docs/boat/irregular_untimed/`.
 
+## A less than perfect camera
+
+Every result above was flown with the simulator's own camera: sharp, evenly exposed, without noise, and about 0.05 s behind. The detector can now be given a spoiled image instead (`camera:=mild` or `camera:=harsh` when starting the simulator). The image is spoiled inside the detector node, so everything after it runs on the result.
+
+| | mild | harsh |
+|---|---|---|
+| Noise on each pixel, of 255 grey levels | 4 | 10 |
+| Lens blur | 0.6 pixels | 1.0 pixels |
+| Motion smear, in a direction that changes each frame | up to 2.5 pixels | up to 5 pixels |
+| Brightness swinging over some seconds | 15% | 35% |
+| Frames lost | 2% | 10% |
+| Every frame late by | 0.05 s | 0.15 s |
+
+It imitates the picture, not the optics: no rolling shutter, no lens distortion, no glare off the water, no shadow across the pattern.
+
+**What it does to the detector**, on drawn images of the pad at known positions (120 per height). Share of frames in which the pad is found, and the typical error of its measured position:
+
+| Height above the pad | clean | mild | harsh |
+|---|---|---|---|
+| 1.0 m | 100%, 0.3 cm | 100%, 0.3 cm | 100%, 0.6 cm |
+| 2.2 m | 100%, 0.7 cm | 100%, 0.9 cm | 100%, 1.5 cm |
+| 4.0 m | 100%, 2.0 cm | 100%, 3.0 cm | 100%, 4.5 cm |
+| 5.5 m | 100%, 3.3 cm | 100%, 5.9 cm | 92%, 10.7 cm |
+| 7.0 m | 100%, 9.1 cm | 99%, 14.4 cm | 70%, 36.0 cm |
+
+The detector itself holds up below 4 m. The lost frames come on top of these.
+
+**What it did to the landing, in the model, before any flight.** Noise and lost frames cost little. The delay broke it: with the camera 0.15 s late instead of 0.10 s, none of 30 landings in the model reached the deck, and the hold over the pad swung wider and wider.
+
+- **The cause was in the tracker.** A detection that arrives late was compared with what the tracker had believed at the moment of the image, which is right, and the correction was then applied as if the detection had just been made, which is not. With more than one frame of delay (0.1 s), the next detection had been taken before the first correction and found the same error again, so the velocity was corrected twice.
+- **The fix** carries each correction forward over the time the detection is late, and moves the tracker's record of its own past with it. In the model the hold then barely changes up to 0.35 s of delay (1.2 m above a pad on the line: 1.7 cm at 0.10 s, 2.5 cm at 0.35 s; before, 2.2 cm and 237 cm).
+- **No flight had shown this**, because the simulator's camera is under one frame late. A real camera and its processing are usually later than that.
+
+In the model, landing on the boat in the irregular sea, 60 landings each:
+
+| Camera | Landed, tracker as it was | Landed, with the fix | Typical distance from the centre, with the fix |
+|---|---|---|---|
+| clean | 59 | 60 | 2.2 cm |
+| mild | 0 | 60 | 2.1 cm |
+| harsh | 0 | 57 | 3.4 cm |
+
+**A second finding, on the moving pad.** With the tracker following a turning pad better, the model's landings on the back-and-forth line got worse: 27 of 60 were caught by the turn, 10 to 16 cm off, against 17 of 60 before. The landing had been committing whenever it was centred, and its poorer tracking in the turns had kept it from looking centred there. Being centred on a turning pad is not a reason to go, because the drop takes over a second. The landing now also waits until the pad's own change of velocity, as tracked, is under 0.15 m/s², and gives that up after 8 s for a pad that never stops turning. In the model that leaves 2 of 60 caught by the turn, and 4 of 60 with the camera 0.25 s late; the circle is unchanged and takes 8 s longer.
+
+All of this section is the model and drawn images. **None of it has been flown yet**; the flights with the changed tracker, with each camera, and on the line are still to be made, and the tables above for the landing will be replaced by them.
+
 ## Tilt correction
 
 A separate flight checks the tilt correction. The drone hovers 1.5 m west and 1 m south of the static pad at 5 m and swings hard east-west and then north-south, tilting up to 20 degrees. Each detection is converted to a pad position with and without the correction and compared with the pad's true offset, taken from the autopilot's position estimate. The correction is also tried with roll, pitch or both reversed, so that a misread attitude convention would show up as one of those winning.
