@@ -202,7 +202,29 @@ class PadDetector:
                 break
         else:
             return None
-        return Detection(np.asarray(tvec).reshape(3), np.asarray(rvec).reshape(3), corners, marker_id, size)
+        position = np.asarray(tvec, dtype=np.float64).reshape(3)
+        # A flat square seen from nearly straight above fits two tilts almost equally well,
+        # and which of them the solver picks can change from one image to the next with a
+        # fraction of a pixel in a corner. The two put the centre centimetres apart sideways
+        # and hardly differ in range. The centre does not need the tilt: the diagonals of the
+        # square cross at it whatever the tilt, so take the direction to it from the image
+        # and only the range from the solver.
+        centre = self.centre_ray(corners, camera_matrix, dist_coeffs)
+        if centre is not None:
+            position[:2] = centre * position[2]
+        return Detection(position, np.asarray(rvec).reshape(3), corners, marker_id, size)
+
+    @staticmethod
+    def centre_ray(corners, camera_matrix, dist_coeffs):
+        """Where the square's diagonals cross, as (x/z, y/z) in the camera frame, or None."""
+        flat = cv2.undistortPoints(np.asarray(corners, np.float64).reshape(-1, 1, 2), camera_matrix, dist_coeffs)
+        a, b, c, d = flat.reshape(4, 2)
+        along, across = c - a, d - b
+        cross = along[0] * across[1] - along[1] * across[0]
+        if abs(cross) < 1e-12:
+            return None
+        t = ((b[0] - a[0]) * across[1] - (b[1] - a[1]) * across[0]) / cross
+        return a + t * along
 
     def is_mirrored(self, gray):
         """True if the marker is only found in the left-right flipped image.

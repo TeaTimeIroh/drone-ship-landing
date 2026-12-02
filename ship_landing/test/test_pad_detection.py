@@ -169,3 +169,21 @@ def test_looking_through_shadows_changes_nothing_in_even_light():
             old = PadDetector(through_shadow=False).detect(image, K, None)
             assert new.marker_id == old.marker_id
             assert np.linalg.norm(new.position - old.position) < 0.004 * height + 0.002
+
+
+def test_the_position_does_not_jump_as_a_shadow_edge_moves_across_the_pattern():
+    # In the first flights with dark shadows the measured position jumped by centimetres
+    # between images, which the tracker read as speed. The corners had moved by a fraction
+    # of a pixel; the solver had changed its mind about the tilt.
+    import shadows
+    detector, height, position = PadDetector(), 1.2, (0.03, -0.02, 1.2)
+    centre = (K[0, 2] + FOCAL * position[0] / height, K[1, 2] + FOCAL * position[1] / height)
+    rows, columns = np.mgrid[0:480, 0:640]
+    found = []
+    for seed, offset in enumerate(np.linspace(-0.45, 0.45, 19)):
+        image = render(position, yaw_deg=90.0, tilt_deg=3.0, noise=2.0, seed=seed)
+        mask = (columns - centre[0]) * 0.98 + (rows - centre[1]) * 0.2 > offset * FOCAL / height
+        found.append(detector.detect(shadows.shade(image, mask, 0.43, 1.5), K, None).position[:2])
+    found = np.array(found)
+    assert np.abs(found - position[:2]).max() < 0.008
+    assert np.linalg.norm(np.diff(found, axis=0), axis=1).max() < 0.006

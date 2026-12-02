@@ -387,7 +387,7 @@ The runs are in `docs/boat/irregular_harsh/` and `docs/moving_pad_leaning/line_s
 
 ## Shadows on the pattern
 
-**Not flown yet.** Everything in this section was measured on drawn images, outside the simulator. The flights will show how dark the simulator's shadows are and whether any of this matters there.
+**Flown only as quick checks of two landings each; no full run yet.** The tables in this section were measured on drawn images, outside the simulator.
 
 In every run so far the sun was astern, so the boat's shadows fell forward and the pattern was evenly lit. Two more suns can now be chosen: `sun:=ahead` puts the cabin's and the masts' shadows on the pad, moving across it as the boat pitches and rolls, and `sun:=high` puts the drone's own shadow on it.
 
@@ -419,6 +419,30 @@ What was changed (`pad_detection.py`):
 The cost is about 15 ms more per image, on a camera that gives one every 100 ms. In even light the result is unchanged (first row; a test holds this).
 
 What it does not fix: under a thin shadow or the drone's own, the range from above 2 m is still 3 to 7% out. The deck's motion is learned from below 3 m, so this could matter and the flights will have to show it. `SHADOW_FIX=false` turns the change off for a control flight.
+
+### First flights
+
+| Flight (2 landings each) | White in shadow, of white in sun | Detections that needed the shadow taken out | Touchdown errors |
+|---|---|---|---|
+| Sun ahead, the simulator's usual light (`irregular_sun_ahead`) | 74% | 3 of about 1,000 | 1.7 and 3.3 cm |
+| Sun ahead, darker shadows (`irregular_sun_ahead_dark`) | 43% | 217 of 1,389 | 4.8 and 5.1 cm |
+| Sun high, darker shadows (`irregular_sun_high_dark`) | 36% | 75 of 978 | 12.2 and 3.6 cm |
+
+The first flight tested nothing: the simulator's shadows were faint, and the cabin's shadow covered the whole pattern evenly instead of crossing it. For the other two, the sun worlds were given less light from the sky and more from the sun, and the low sun was raised so that the edge crosses the pad's centre.
+
+All six landings were on the pad, and the shadow code did its work: the pad was seen throughout. But the last descent was plainly worse than in the same sea without shadows:
+
+| During the final descent (median over the landings) | No shadow (15 landings) | Poor camera (15) | Sun ahead, dark (2) | Sun high, dark (2) |
+|---|---|---|---|---|
+| Furthest the drone got from the pad's centre | 3.4 cm | 6.3 cm | 13.6 cm | 9.2 cm |
+| Highest speed the tracker believed the pad had, relative to the drone | 0.06 m/s | 0.18 m/s | 0.30 m/s | 0.27 m/s |
+| Error of the position the drone believed (9 in 10 below) | 1.0 cm | 3.5 cm | 5.8 cm | 4.3 cm |
+
+**The cause was not the shadow code but something it exposed.** Replayed on drawn images with an edge moving across the pattern, the marker's corners moved by less than half a pixel between images, while the reported position jumped by 2 to 3 cm. A flat square seen from nearly straight above fits two different tilts almost equally well, and the solver that turns four corners into a position changed its mind between them from image to image. The two tilts put the centre centimetres apart. At ten images a second a 3 cm jump reads as 0.3 m/s, which is what the tracker reported. The same flip happens without any shadow, only rarely.
+
+The centre does not need the tilt at all: the diagonals of the square cross at it however the square is tilted. The detector now takes the direction to the pad from that crossing and only the range from the solver. On the drawn images the jumps went from about 3 cm to 0.1 cm, and without any shadow the sideways error at 1 m went from 0.8 to 0.1 cm.
+
+This has not been flown. It changes the detector in every condition, so it needs a check without shadows as well.
 
 ## Tilt correction
 
