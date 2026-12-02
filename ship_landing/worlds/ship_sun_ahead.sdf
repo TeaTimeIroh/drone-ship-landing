@@ -42,7 +42,7 @@
     </plugin>
 
     <scene>
-      <ambient>1.0 1.0 1.0</ambient>
+      <ambient>0.25 0.25 0.25</ambient>
       <background>0.8 0.8 0.8</background>
       <sky></sky>
     </scene>
@@ -50,7 +50,7 @@
     <light type="directional" name="sun">
       <cast_shadows>true</cast_shadows>
       <pose>0 0 10 0 0 0</pose>
-      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <diffuse>1.0 1.0 1.0 1</diffuse>
       <specular>0.8 0.8 0.8 1</specular>
       <attenuation>
         <range>1000</range>
@@ -59,7 +59,7 @@
         <quadratic>0.001</quadratic>
       </attenuation>
       <!-- From ahead and low: the cabin and masts throw their shadows onto the pad. -->
-      <direction>-0.83 0.08 -0.555</direction>
+      <direction>-0.79 0.08 -0.61</direction>
     </light>
 
     <spherical_coordinates>
