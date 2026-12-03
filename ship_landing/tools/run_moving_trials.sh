@@ -66,6 +66,10 @@ for batch in $(seq 1 "$BATCHES"); do
         pattern:="$PATTERN" pad_speed:="$PAD_SPEED" gui:="$GUI" nav:="$NAV" sea:="$SEA" sea_seed:="$batch" camera:="$CAMERA" \
         sun:="$SUN" through_shadow:="$SHADOW_FIX" sensors:="$SENSORS" "${FRAMES_ARG[@]}") > "$OUT/sim_$batch.log" 2>&1 &
 
+    # Record how noisy the autopilot's inertial readings are, as evidence of what SENSORS did.
+    python3 "$REPO/ship_landing/tools/sensor_check.py" > "$OUT/sensors_$batch.txt" 2>/dev/null &
+    SENSOR_CHECK=$!
+
     # The trials node waits for the autopilot itself, so it can start straight away.
     if [ "$WORLD" = "ship" ]; then
         ros2 run ship_landing lean_trials --ros-args -p use_sim_time:=true \
@@ -84,6 +88,7 @@ for batch in $(seq 1 "$BATCHES"); do
             -p pattern:="$PATTERN" -p pad_speed:="$PAD_SPEED" -p output:="$OUT/batch_$batch.csv"
     fi
     echo "=== Batch $batch finished with exit code $? ==="
+    kill -INT "$SENSOR_CHECK" 2>/dev/null; wait "$SENSOR_CHECK" 2>/dev/null
     stop_simulator
 done
 
