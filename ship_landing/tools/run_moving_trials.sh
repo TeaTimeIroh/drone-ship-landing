@@ -57,12 +57,13 @@ echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER
 stop_simulator      # make sure nothing is left over from an earlier session
 
 for batch in $(seq 1 "$BATCHES"); do
-    FRAMES_DIR=""; [ "$FRAMES" = "true" ] && FRAMES_DIR="$OUT/frames_$batch"
+    # An empty value (frames_dir:=) is not a launch argument ros2 accepts, so pass it only when set.
+    FRAMES_ARG=(); [ "$FRAMES" = "true" ] && FRAMES_ARG=(frames_dir:="$OUT/frames_$batch")
     echo
     echo "=== Batch $batch of $BATCHES: starting the simulator ==="
     (cd "$ARDU_WS" && exec ros2 launch ship_landing pad_sim.launch.py world:="$WORLD" \
         pattern:="$PATTERN" pad_speed:="$PAD_SPEED" gui:="$GUI" nav:="$NAV" sea:="$SEA" sea_seed:="$batch" camera:="$CAMERA" \
-        sun:="$SUN" through_shadow:="$SHADOW_FIX" frames_dir:="$FRAMES_DIR") > "$OUT/sim_$batch.log" 2>&1 &
+        sun:="$SUN" through_shadow:="$SHADOW_FIX" "${FRAMES_ARG[@]}") > "$OUT/sim_$batch.log" 2>&1 &
 
     # The trials node waits for the autopilot itself, so it can start straight away.
     if [ "$WORLD" = "ship" ]; then
