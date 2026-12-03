@@ -40,23 +40,24 @@ def generate_launch_description():
     # moved from /ap/v1/... to /ap/...
     sitl_params = pkg_sitl / 'config' / 'default_params'
 
-    def defaults_with(*extra):
-        return ','.join(str(p) for p in (
-            sitl_params / 'copter.parm',
-            pkg_ardupilot_gazebo / 'config' / 'gazebo-iris-gimbal.parm',
-            pkg / 'config' / 'camera_down.parm',
-            *extra,
-            sitl_params / 'dds_udp.parm',
-            sitl_params / 'dds_use_ns.parm',
-        ))
+    # Files added between the fixed ones, each only when its option asks for it:
+    #   nav:=flow        switches GPS off and optical flow on
+    #   world:=ship      makes SITL's own ground flat, like the sea
+    #   sensors:=mild    or harsh: noise, vibration and fixed errors on the sensors SITL simulates
+    def chosen(file, *condition):
+        return ["(['", str(pkg / 'config' / file), "'] if ", *condition, " else [])"]
 
-    # nav:=flow adds the file that switches GPS off and optical flow on.
-    # world:=ship adds the file that makes SITL's own ground flat, like the sea.
-    flow, ship = pkg / 'config' / 'optical_flow.parm', pkg / 'config' / 'ship.parm'
+    first = [str(p) for p in (sitl_params / 'copter.parm',
+                              pkg_ardupilot_gazebo / 'config' / 'gazebo-iris-gimbal.parm',
+                              pkg / 'config' / 'camera_down.parm')]
+    last = [str(p) for p in (sitl_params / 'dds_udp.parm', sitl_params / 'dds_use_ns.parm')]
     defaults = PythonExpression([
-        "{('flow', True): '", defaults_with(flow, ship), "', ('flow', False): '", defaults_with(flow),
-        "', ('gps', True): '", defaults_with(ship), "'}.get(('",
-        LaunchConfiguration('nav'), "', '", LaunchConfiguration('world'), "' == 'ship'), '", defaults_with(), "')"])
+        "','.join(", repr(first), ' + ',
+        *chosen('optical_flow.parm', "'", LaunchConfiguration('nav'), "' == 'flow'"), ' + ',
+        *chosen('ship.parm', "'", LaunchConfiguration('world'), "' == 'ship'"), ' + ',
+        *chosen('sensors_mild.parm', "'", LaunchConfiguration('sensors'), "' == 'mild'"), ' + ',
+        *chosen('sensors_harsh.parm', "'", LaunchConfiguration('sensors'), "' == 'harsh'"), ' + ',
+        repr(last), ')'])
 
     gz_launch = str(pkg_ros_gz_sim / 'launch' / 'gz_sim.launch.py')
     gz_server = IncludeLaunchDescription(
@@ -99,6 +100,9 @@ def generate_launch_description():
         DeclareLaunchArgument('rviz', default_value='false', description='Open RViz.'),
         DeclareLaunchArgument('nav', default_value='gps',
                               description='What the autopilot navigates by: gps or flow (optical flow, GPS off).'),
+        DeclareLaunchArgument('sensors', default_value='clean', choices=['clean', 'mild', 'harsh'],
+                              description='How good the autopilot\'s own sensors are: clean (SITL\'s usual), mild or harsh '
+                                          '(config/sensors_*.parm).'),
         set_resource_path,
         gz_server,
         gz_gui,

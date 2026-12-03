@@ -30,6 +30,7 @@ SHIP_SPEED="${SHIP_SPEED:-2.0}"
 SEA="${SEA:-calm}"                # ship world: calm, slight, moderate or rough; add _irregular for a sea that does
                                   # not repeat (moderate_irregular). Each batch then gets a different sea.
 CAMERA="${CAMERA:-clean}"        # the drone's camera: clean (the simulator's own), mild or harsh
+SENSORS="${SENSORS:-clean}"       # the autopilot's own sensors: clean (the simulator's usual), mild or harsh
 SUN="${SUN:-astern}"              # ship world: astern (no shadow on the pad), ahead (the boat's shadows on
                                   # it) or high (the drone's own shadow on it)
 SHADOW_FIX="${SHADOW_FIX:-true}"  # false: the detector does not look through shadows, as before step 7b
@@ -53,7 +54,7 @@ trap 'echo; echo "Interrupted, stopping the simulator"; stop_simulator; exit 130
 
 echo "Results folder: $OUT"
 echo "Pad: $PATTERN at $PAD_SPEED m/s, navigation: $NAV, landing by: $LANDER"
-echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER sea=$SEA timed=$TIMED camera=$CAMERA carry_late=$CARRY sun=$SUN through_shadow=$SHADOW_FIX" > "$OUT/run_info.txt"
+echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER sea=$SEA timed=$TIMED camera=$CAMERA carry_late=$CARRY sun=$SUN through_shadow=$SHADOW_FIX sensors=$SENSORS" > "$OUT/run_info.txt"
 stop_simulator      # make sure nothing is left over from an earlier session
 
 for batch in $(seq 1 "$BATCHES"); do
@@ -63,7 +64,7 @@ for batch in $(seq 1 "$BATCHES"); do
     echo "=== Batch $batch of $BATCHES: starting the simulator ==="
     (cd "$ARDU_WS" && exec ros2 launch ship_landing pad_sim.launch.py world:="$WORLD" \
         pattern:="$PATTERN" pad_speed:="$PAD_SPEED" gui:="$GUI" nav:="$NAV" sea:="$SEA" sea_seed:="$batch" camera:="$CAMERA" \
-        sun:="$SUN" through_shadow:="$SHADOW_FIX" "${FRAMES_ARG[@]}") > "$OUT/sim_$batch.log" 2>&1 &
+        sun:="$SUN" through_shadow:="$SHADOW_FIX" sensors:="$SENSORS" "${FRAMES_ARG[@]}") > "$OUT/sim_$batch.log" 2>&1 &
 
     # The trials node waits for the autopilot itself, so it can start straight away.
     if [ "$WORLD" = "ship" ]; then

@@ -35,6 +35,7 @@ drone-ship-landing/
     ├── models/ship/                  the boat with the pad on its aft deck (hull mesh: "Vessel E", CC BY 4.0)
     ├── config/camera_down.parm       autopilot parameters: camera straight down
     ├── config/optical_flow.parm      autopilot parameters: GPS off, optical flow on
+    ├── config/sensors_*.parm         autopilot parameters: sensors that are not ideal, mild and harsh
     ├── config/ship.parm              autopilot parameters for the ship world: SITL's own ground made flat
     ├── tools/make_marker.py          regenerates the marker texture
     ├── tools/run_trials.sh           batches of landings with simulator restarts

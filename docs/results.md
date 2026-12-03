@@ -472,6 +472,30 @@ The wrong range that the drawn images predicted is there in flight, in the band 
 
 What these flights do not cover: a shadow darker than 43% (the drawn images at 30% were much harder), a full run with the drone's own shadow (two landings only, 2.6 and 2.9 cm), and a thin shadow lying across the pattern for long, which the masts' shadows in this world did not do.
 
+## Sensors that are not ideal
+
+**Not flown yet.** This section says what was set up and why; results follow when there are flights.
+
+The landing itself steers by the camera, but it leans on the autopilot for three things: the drone's tilt, which is used to correct where the pad appears in the image; holding height while it waits above the deck; and the take-off and climb, flown on optical flow. Those come from sensors the autopilot's simulator (SITL) makes up from the drone's true motion. Reading its source showed what it does by default, which is what every run so far had:
+
+| Sensor | In every run so far | `sensors:=mild` | `sensors:=harsh` |
+|---|---|---|---|
+| Accelerometers: vibration while the motors run | none | 1 m/s² | 3 m/s² |
+| Accelerometers: fixed error | none | up to 0.08 m/s² | up to 0.25 m/s² |
+| Gyros: vibration while the motors run | none | 5 deg/s at full throttle | 15 deg/s |
+| Gyros: fixed error | none (a slow drift of up to 0.25 deg/s) | 0.3 deg/s | 1 deg/s |
+| Barometer: noise, and creep | 0.2 m, none | 0.3 m, 12 cm a minute | 0.6 m, 30 cm a minute |
+| Rangefinder: noise | none | 3 cm | 10 cm |
+| Optical flow: noise | 0.05 rad/s | 0.1 rad/s | 0.25 rad/s |
+
+The values are a judgement of an ordinary small drone (mild) and of cheap sensors on a shaking frame (harsh). They are not taken from a product's data sheet. The two inertial sensors get different errors, as two real ones would.
+
+Left as they were, and why:
+
+- **What the rangefinder and the flow sensor look at.** SITL measures both against its own flat ground, not against the sea or the deck in Gazebo. A real rangefinder would see the deck come up under the drone, and a real flow sensor over a moving deck or over water would be misled. Noise does not imitate that; it stays the largest gap in the sensors (see [limitations](limitations.md)).
+- **Rangefinder glitches and flow delay.** SITL has parameters with those names, but in the source the first is not used for this kind of rangefinder and the second is counted in samples while documented in milliseconds. Neither is set, because their effect could not be confirmed by reading.
+- **The compass.** The landing does not steer by heading.
+
 ## Tilt correction
 
 A separate flight checks the tilt correction. The drone hovers 1.5 m west and 1 m south of the static pad at 5 m and swings hard east-west and then north-south, tilting up to 20 degrees. Each detection is converted to a pad position with and without the correction and compared with the pad's true offset, taken from the autopilot's position estimate. The correction is also tried with roll, pitch or both reversed, so that a misread attitude convention would show up as one of those winning.

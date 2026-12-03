@@ -1,0 +1,40 @@
+# Sensors that are not ideal, mild level. Loaded by the launch files with sensors:=mild.
+#
+# What SITL does without this file (sensors:=clean, every run before step 7c): the
+# barometer already has 0.2 m of noise, the flow sensor 0.05 rad/s, and the gyros a slow
+# drift of up to 0.25 deg/s. The rangefinder is exact, the inertial sensors feel no
+# vibration from the motors and have no fixed error.
+#
+# The values are meant for a small drone with ordinary, well mounted sensors. They are
+# chosen by judgement, not taken from a particular product.
+
+# Inertial sensors (the drone has two): vibration from the motors while they run,
+# and a fixed error that stays for the whole flight.
+SIM_ACC1_RND     1.0
+SIM_ACC2_RND     1.0
+SIM_GYR1_RND     5
+SIM_GYR2_RND     5
+SIM_ACC1_BIAS_X  0.05
+SIM_ACC1_BIAS_Y  -0.04
+SIM_ACC1_BIAS_Z  0.08
+SIM_ACC2_BIAS_X  -0.03
+SIM_ACC2_BIAS_Y  0.05
+SIM_ACC2_BIAS_Z  -0.06
+SIM_GYR1_BIAS_X  0.004
+SIM_GYR1_BIAS_Y  -0.003
+SIM_GYR1_BIAS_Z  0.005
+SIM_GYR2_BIAS_X  -0.003
+SIM_GYR2_BIAS_Y  0.004
+SIM_GYR2_BIAS_Z  -0.004
+
+# Barometers (two): more noise, and a reading that creeps by 12 cm a minute.
+SIM_BARO_RND     0.3
+SIM_BAR2_RND     0.3
+SIM_BARO_DRIFT   0.002
+SIM_BAR2_DRIFT   0.002
+
+# Rangefinder: 3 cm of noise on each reading.
+SIM_SONAR_RND    0.03
+
+# Optical flow: twice the usual noise.
+SIM_FLOW_RND     0.1

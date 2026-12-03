@@ -62,4 +62,5 @@ Where these notes say "Numbers" they mean [results](results.md); "Lessons learne
 | | Deck tilt in the choice of moment, take-off from a moving deck, the rough sea | Not planned: see the README |
 | 7a | A less than perfect camera: noise, blur, lost and late frames. The tracker made to take late detections, the landing to wait for a steady pad | Done |
 | 7b | Shadows on the pattern: suns that put the boat's or the drone's shadow on the pad, a detector that reads through them, and a pad position that no longer jumps between images | Done: 15 of 15 with a shadow edge across the pattern |
-| 7c | Sensors that are not ideal, wind, then everything together | Planned |
+| 7c | Sensors that are not ideal: vibration, fixed errors and noise on the autopilot's inertial sensors, barometer, rangefinder and flow sensor | Built, not flown |
+| 7d | Wind, then everything together | Planned |

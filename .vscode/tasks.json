@@ -188,12 +188,12 @@
         {
             "label": "Measure: landing on the boat in a sea, quick check (1 batch of 2 landings, starts its own simulator)",
             "type": "shell",
-            "command": "WORLD=ship SEA=${input:sea} CAMERA=${input:camera} SUN=${input:sun} FRAMES=true TIMED=${input:timed} bash '${workspaceFolder}/ship_landing/tools/run_moving_trials.sh' 1 2"
+            "command": "WORLD=ship SEA=${input:sea} CAMERA=${input:camera} SUN=${input:sun} SENSORS=${input:sensors} FRAMES=true TIMED=${input:timed} bash '${workspaceFolder}/ship_landing/tools/run_moving_trials.sh' 1 2"
         },
         {
             "label": "Measure: landing on the boat in a sea, full run (3 batches of 5 landings, about an hour)",
             "type": "shell",
-            "command": "WORLD=ship SEA=${input:sea} CAMERA=${input:camera} SUN=${input:sun} TIMED=${input:timed} GUI=false bash '${workspaceFolder}/ship_landing/tools/run_moving_trials.sh' 3 5"
+            "command": "WORLD=ship SEA=${input:sea} CAMERA=${input:camera} SUN=${input:sun} SENSORS=${input:sensors} TIMED=${input:timed} GUI=false bash '${workspaceFolder}/ship_landing/tools/run_moving_trials.sh' 3 5"
         },
         {
             "label": "Measure: tilt check (static pad world must be running)",
@@ -255,6 +255,13 @@
             "description": "Choose the moment of touchdown from the deck's predicted motion?",
             "options": ["true", "false"],
             "default": "true"
+        },
+        {
+            "id": "sensors",
+            "type": "pickString",
+            "description": "The autopilot's own sensors (inertial, barometer, rangefinder, flow): clean is the simulator's usual, mild and harsh add noise, vibration and fixed errors",
+            "options": ["clean", "mild", "harsh"],
+            "default": "clean"
         },
         {
             "id": "sun",

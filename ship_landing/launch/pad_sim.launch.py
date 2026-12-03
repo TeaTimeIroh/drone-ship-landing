@@ -56,6 +56,7 @@ def generate_launch_description():
             'gui': LaunchConfiguration('gui'),
             'rviz': LaunchConfiguration('rviz'),
             'nav': LaunchConfiguration('nav'),
+            'sensors': LaunchConfiguration('sensors'),
         }.items(),
     )
     detector = Node(
@@ -160,6 +161,9 @@ def generate_launch_description():
                               description='moving_pad world: path of the pad, line or circle.'),
         DeclareLaunchArgument('pad_speed', default_value='0.5',
                               description='moving_pad world: speed of the pad in m/s.'),
+        DeclareLaunchArgument('sensors', default_value='clean', choices=['clean', 'mild', 'harsh'],
+                              description='How good the autopilot\'s inertial sensors, barometer, rangefinder and flow '
+                                          'sensor are: clean (the simulator\'s usual), mild or harsh.'),
         DeclareLaunchArgument('camera', default_value='clean',
                               description='How good the drone\'s camera is: clean (the simulator\'s own), mild or harsh.'),
         DeclareLaunchArgument('sun', default_value='astern', choices=['astern', 'ahead', 'high'],

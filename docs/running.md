@@ -238,3 +238,12 @@ WORLD=ship SEA=moderate_irregular SUN=ahead SHADOW_FIX=false bash ship_landing/t
 ```
 
 `SUN` is `astern` (the default, no shadow on the pad), `ahead` or `high`. The worlds are `worlds/ship_sun_ahead.sdf` and `ship_sun_high.sdf`, written from `ship.sdf` by `python3 ship_landing/tools/make_sun_worlds.py`; run it again after changing `ship.sdf`. With `FRAMES=true` the images go to `frames_<batch>/` in the results folder, named by simulation time and the range at which the pad was found, or `none`. The detector's log line says how many recent detections were made only after taking a shadow out.
+
+## Sensors that are not ideal
+
+```bash
+WORLD=ship SEA=moderate_irregular SENSORS=mild  bash ship_landing/tools/run_moving_trials.sh 1 2
+WORLD=ship SEA=moderate_irregular SENSORS=harsh bash ship_landing/tools/run_moving_trials.sh 1 2
+```
+
+`SENSORS` is `clean` (the default, the simulator's usual), `mild` or `harsh`. It adds `config/sensors_mild.parm` or `sensors_harsh.parm` to the autopilot's parameters; the files say what each line does. This is separate from `CAMERA`, which is the drone's camera.
