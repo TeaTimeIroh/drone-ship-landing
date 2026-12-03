@@ -387,7 +387,7 @@ The runs are in `docs/boat/irregular_harsh/` and `docs/moving_pad_leaning/line_s
 
 ## Shadows on the pattern
 
-**Flown only as quick checks of two landings each; no full run yet.** The tables in this section were measured on drawn images, outside the simulator.
+**Flown: 15 of 15 landings with a dark shadow edge moving across the pattern, 2.9 cm median.** The first two tables in this section were measured on drawn images, outside the simulator; the flights follow them.
 
 In every run so far the sun was astern, so the boat's shadows fell forward and the pattern was evenly lit. Two more suns can now be chosen: `sun:=ahead` puts the cabin's and the masts' shadows on the pad, moving across it as the boat pitches and rolls, and `sun:=high` puts the drone's own shadow on it.
 
@@ -442,7 +442,35 @@ All six landings were on the pad, and the shadow code did its work: the pad was 
 
 The centre does not need the tilt at all: the diagonals of the square cross at it however the square is tilted. The detector now takes the direction to the pad from that crossing and only the range from the solver. On the drawn images the jumps went from about 3 cm to 0.1 cm, and without any shadow the sideways error at 1 m went from 0.8 to 0.1 cm.
 
-This has not been flown. It changes the detector in every condition, so it needs a check without shadows as well.
+### After the change
+
+Checked first without shadows, because it changes the detector in every condition (`irregular_centre_check`, 2 landings: 1.2 and 3.1 cm, the final descent as before). Then the full run with the sun ahead, in the moderate irregular sea, boat at 2 m/s:
+
+| | No shadow (`irregular_timed`) | Shadow edge across the pattern (`irregular_sun_ahead_full`) |
+|---|---|---|
+| Landed on the pad | 15 of 15 | 15 of 15 |
+| Touchdown error, median / worst | 1.5 / 5.7 cm | 2.9 / 5.9 cm |
+| Closing speed with the deck, median | 0.42 m/s | 0.43 m/s |
+| Landings closing faster than 0.6 m/s | 1 | 2 |
+| Furthest from the centre during the final descent, median | 3.4 cm | 4.4 cm |
+| Highest pad speed the tracker believed, median / worst | 0.06 / 0.09 m/s | 0.08 / 0.20 m/s |
+
+![Touchdowns with the sun ahead](boat/irregular_sun_ahead_full/touchdowns.png)
+
+The pad was seen in 98% of images, and 1,229 of those 8,482 sightings were made only after the shadow had been taken out. The landings are about twice as far from the centre as without shadows and well inside the 1.25 m pad. The choice of moment is unaffected.
+
+**Control flight with the shadow code off** (`irregular_sun_ahead_no_fix`, `SHADOW_FIX=false`, 2 landings). Both landed, 1.2 and 3.1 cm from the centre. So at this darkness the shadow code is not what makes the landing possible, and two landings cannot show whether it makes it more reliable. What they do show is what the detector delivered on the way down:
+
+| | Shadow code on (15 landings) | Off (2 landings) |
+|---|---|---|
+| Images in which the pad was seen | 98% | 91% |
+| Range error between 1.2 and 3 m, 9 in 10 below | 6.1 cm | 19.0 cm |
+| Sideways error between 1.2 and 3 m, 9 in 10 below | 1.7 cm | 4.8 cm |
+| Furthest from the centre during the final descent, median | 4.4 cm | 10.8 cm |
+
+The wrong range that the drawn images predicted is there in flight, in the band from which the deck's motion is learned, and the landing got through it. Close to the deck the small marker takes over and the difference disappears.
+
+What these flights do not cover: a shadow darker than 43% (the drawn images at 30% were much harder), a full run with the drone's own shadow (two landings only, 2.6 and 2.9 cm), and a thin shadow lying across the pattern for long, which the masts' shadows in this world did not do.
 
 ## Tilt correction
 

@@ -31,6 +31,7 @@ Each landing is checked against the simulator's exact positions. "Typical" is th
 | On the boat, deck moving in a regular sea | 15 | 15 | 3.1 cm | 4.4 cm |
 | On the boat, deck moving in an irregular sea | 15 | 15 | 1.5 cm | 5.7 cm |
 | The same, with a poor camera: noisy, blurred, 1 frame in 10 lost, every frame 0.15 s late | 15 | 15 | 4.2 cm | 9.0 cm |
+| The same sea, good camera, with the cabin's shadow moving across the pattern | 15 | 15 | 2.9 cm | 5.9 cm |
 
 All of these are without GPS. The first row uses a simulated ground-speed sensor in place of GPS; the others steer by the camera alone.
 
@@ -43,7 +44,7 @@ All of these are without GPS. The first row uses a simulated ground-speed sensor
 
 ## What this does not show
 
-- **It is a simulation, and a kind one.** The sensors are close to perfect and there is no wind. The camera has been made poor (last row of the table), which exposed and fixed a fault in how late images were used. Shadows on the pattern, imperfect sensors and wind have not been tried.
+- **It is a simulation, and a kind one.** The sensors are close to perfect and there is no wind. The camera has been made poor and a shadow put across the pattern (last two rows of the table); each exposed a fault that was then fixed. Imperfect motion and height sensors and wind have not been tried, and neither have the poor camera and the shadow together.
 - **The sea is a prescribed motion, not water.** The deck is moved up and down and tilted by a formula. No real boat's motion has been used.
 - **Few landings on the moving deck.** 15 per run, in one size of sea: the deck rises and falls by up to 0.6 m and rolls by up to 7°. In a rougher sea the deck falls faster than this drone descends, and the method does not work.
 - **The take-off is from a boat at rest.** The boat gets under way once the drone is in the air.
