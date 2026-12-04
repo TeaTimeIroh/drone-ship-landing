@@ -16,6 +16,9 @@
 #
 # Results go to results/moving_<date_time>/: one CSV per batch, the simulator logs,
 # summary.md and touchdowns.png. Stop with Ctrl+C; finished trials are kept.
+#
+#   OUT=results/moving_<date_time> FIRST=2 bash ship_landing/tools/run_moving_trials.sh 3 5
+#                                              carry on an earlier run from its second batch
 # A batch ends early if a trial does not finish with the drone standing on the pad.
 
 BATCHES="${1:-3}"
@@ -44,20 +47,38 @@ fi
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$REPO/env.sh"
-OUT="$REPO/results/moving_$(date +%Y%m%d_%H%M%S)"
+FIRST="${FIRST:-1}"               # the first batch to run; with OUT set to an earlier results folder this
+                                  # carries on a run that was cut short, keeping its finished batches
+OUT="${OUT:-$REPO/results/moving_$(date +%Y%m%d_%H%M%S)}"
 mkdir -p "$OUT"
 
 stop_simulator() {
     bash "$REPO/ship_landing/tools/stop_sim.sh" > /dev/null
 }
+
+# Gazebo has been seen to stop in the middle of a flight (its last line in the log was
+# "Interrupted system call"): the autopilot then repeats "No JSON sensor message received"
+# for ever and the trials node waits for ever. Watch the simulator's log, and when its
+# last lines are nearly all that message, end the batch so the next one can start.
+watch_simulator() {
+    local log="$1"
+    while sleep 20; do
+        if [ "$(tail -n 40 "$log" 2>/dev/null | grep -c 'No JSON sensor message received')" -ge 30 ]; then
+            echo "=== The simulator stopped answering the autopilot; ending this batch ==="
+            echo "simulator stopped answering during batch $batch" >> "$OUT/stalls.txt"
+            pkill -INT -f 'lean_trials|moving_pad_trials'
+            return
+        fi
+    done
+}
 trap 'echo; echo "Interrupted, stopping the simulator"; stop_simulator; exit 130' INT TERM
 
 echo "Results folder: $OUT"
 echo "Pad: $PATTERN at $PAD_SPEED m/s, navigation: $NAV, landing by: $LANDER"
-echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER sea=$SEA timed=$TIMED camera=$CAMERA carry_late=$CARRY sun=$SUN through_shadow=$SHADOW_FIX sensors=$SENSORS" > "$OUT/run_info.txt"
+[ -f "$OUT/run_info.txt" ] || echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER sea=$SEA timed=$TIMED camera=$CAMERA carry_late=$CARRY sun=$SUN through_shadow=$SHADOW_FIX sensors=$SENSORS" > "$OUT/run_info.txt"
 stop_simulator      # make sure nothing is left over from an earlier session
 
-for batch in $(seq 1 "$BATCHES"); do
+for batch in $(seq "$FIRST" "$BATCHES"); do
     # An empty value (frames_dir:=) is not a launch argument ros2 accepts, so pass it only when set.
     FRAMES_ARG=(); [ "$FRAMES" = "true" ] && FRAMES_ARG=(frames_dir:="$OUT/frames_$batch")
     echo
@@ -65,6 +86,9 @@ for batch in $(seq 1 "$BATCHES"); do
     (cd "$ARDU_WS" && exec ros2 launch ship_landing pad_sim.launch.py world:="$WORLD" \
         pattern:="$PATTERN" pad_speed:="$PAD_SPEED" gui:="$GUI" nav:="$NAV" sea:="$SEA" sea_seed:="$batch" camera:="$CAMERA" \
         sun:="$SUN" through_shadow:="$SHADOW_FIX" sensors:="$SENSORS" "${FRAMES_ARG[@]}") > "$OUT/sim_$batch.log" 2>&1 &
+
+    watch_simulator "$OUT/sim_$batch.log" &
+    WATCH=$!
 
     # Record how noisy the autopilot's inertial readings are, as evidence of what SENSORS did.
     python3 "$REPO/ship_landing/tools/sensor_check.py" > "$OUT/sensors_$batch.txt" 2>/dev/null &
@@ -89,6 +113,7 @@ for batch in $(seq 1 "$BATCHES"); do
     fi
     echo "=== Batch $batch finished with exit code $? ==="
     kill -INT "$SENSOR_CHECK" 2>/dev/null; wait "$SENSOR_CHECK" 2>/dev/null
+    kill "$WATCH" 2>/dev/null; wait "$WATCH" 2>/dev/null
     stop_simulator
 done
 

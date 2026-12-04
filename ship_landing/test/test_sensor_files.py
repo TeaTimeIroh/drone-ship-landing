@@ -8,6 +8,7 @@ CONFIG = Path(__file__).resolve().parents[1] / 'config'
 # quietly leave a sensor ideal.
 KNOWN = ({f'SIM_{kind}{n}_RND' for kind in ('ACC', 'GYR') for n in (1, 2)}
          | {f'SIM_{kind}{n}_BIAS_{axis}' for kind in ('ACC', 'GYR') for n in (1, 2) for axis in 'XYZ'}
+         | {'SIM_VIB_MOT_MASK', 'SIM_VIB_FREQ_X', 'SIM_VIB_FREQ_Y', 'SIM_VIB_FREQ_Z'}
          | {'SIM_BARO_RND', 'SIM_BAR2_RND', 'SIM_BARO_DRIFT', 'SIM_BAR2_DRIFT', 'SIM_SONAR_RND', 'SIM_FLOW_RND'})
 
 
@@ -29,6 +30,9 @@ def test_only_known_parameters_and_all_of_them():
 def test_harsh_is_worse_than_mild_in_every_line():
     mild, harsh = read('mild'), read('harsh')
     for name in KNOWN:
+        if name.startswith('SIM_VIB_'):          # which motors, and how fast they turn: the same in both
+            assert harsh[name] == mild[name] > 0
+            continue
         assert abs(harsh[name]) > abs(mild[name]), name
         assert harsh[name] * mild[name] > 0, name
 
@@ -39,3 +43,12 @@ def test_the_two_inertial_sensors_disagree_by_less_than_the_autopilot_tolerates(
     for axis in 'XYZ':
         assert abs(harsh[f'SIM_ACC1_BIAS_{axis}'] - harsh[f'SIM_ACC2_BIAS_{axis}']) < 0.5
         assert abs(harsh[f'SIM_GYR1_BIAS_{axis}'] - harsh[f'SIM_GYR2_BIAS_{axis}']) < 0.05
+
+
+def test_vibration_is_switched_on():
+    # Without the mask SITL never counts the motors as running, and without a frequency
+    # the accelerometer vibration value is not used: both were missing at first.
+    for level in ('mild', 'harsh'):
+        values = read(level)
+        assert values['SIM_VIB_MOT_MASK'] == 15
+        assert all(values[f'SIM_VIB_FREQ_{axis}'] > 0 for axis in 'XYZ')

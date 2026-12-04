@@ -10,6 +10,18 @@
 
 # Inertial sensors (the drone has two): vibration from the motors while they run,
 # and a fixed error that stays for the whole flight.
+#
+# The vibration needs the first two lines to exist at all. SITL shakes the sensors only
+# while it believes the motors are running, and with Gazebo doing the physics it does
+# not know which outputs are motors until told (the mask: outputs 1 to 4). It then
+# applies the accelerometer value as a shake at the given frequency, here about the
+# rate the propellers turn at in a hover; without a frequency that value does nothing.
+# The first flights with these files had neither line and so had no vibration: the
+# record of the inertial readings (sensors_1.txt in the results) showed it.
+SIM_VIB_MOT_MASK 15
+SIM_VIB_FREQ_X   85
+SIM_VIB_FREQ_Y   95
+SIM_VIB_FREQ_Z   90
 SIM_ACC1_RND     3.0
 SIM_ACC2_RND     3.0
 SIM_GYR1_RND     15
