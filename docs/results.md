@@ -474,7 +474,9 @@ What these flights do not cover: a shadow darker than 43% (the drawn images at 3
 
 ## Sensors that are not ideal
 
-**Quick checks only, and the first ones were incomplete.** Six landings at the mild and harsh levels all reached the pad, 1.9 to 6.3 cm from the centre, against 1.2 to 3.1 cm in three landings with the usual sensors: too few to call a difference. A record of the inertial readings, added to check that the levels reached the autopilot (`tools/sensor_check.py`, `sensors_1.txt` in each results folder), showed that the fixed errors did and the vibration did not: at rest the accelerometers read 0.18, -0.13, -9.52 m/s² at the harsh level against 0.02, -0.01, -9.80 without it, but in flight their noise was the same 0.002 m/s² either way. The simulator shakes the sensors only while it believes the motors run, and with Gazebo doing the physics it has to be told which outputs are motors; and it applies the accelerometer value only as a shake at a set frequency. Both settings were missing and have been added. Those six landings therefore tested fixed errors and noise on the barometer, rangefinder and flow sensor, and no vibration.
+**Flown: 14 of 14 landings at the harsh level, 3.4 cm median.** The first quick checks were incomplete, which is told below because it changed what was built.
+
+### What was set up
 
 The landing itself steers by the camera, but it leans on the autopilot for three things: the drone's tilt, which is used to correct where the pad appears in the image; holding height while it waits above the deck; and the take-off and climb, flown on optical flow. Those come from sensors the autopilot's simulator (SITL) makes up from the drone's true motion. Reading its source showed what it does by default, which is what every run so far had:
 
@@ -495,6 +497,32 @@ Left as they were, and why:
 - **What the rangefinder and the flow sensor look at.** SITL measures both against its own flat ground, not against the sea or the deck in Gazebo. A real rangefinder would see the deck come up under the drone, and a real flow sensor over a moving deck or over water would be misled. Noise does not imitate that; it stays the largest gap in the sensors (see [limitations](limitations.md)).
 - **Rangefinder glitches and flow delay.** SITL has parameters with those names, but in the source the first is not used for this kind of rangefinder and the second is counted in samples while documented in milliseconds. Neither is set, because their effect could not be confirmed by reading.
 - **The compass.** The landing does not steer by heading.
+
+### The first quick checks had no vibration
+
+Six landings at the mild and harsh levels all reached the pad, 1.9 to 6.3 cm from the centre, against 1.2 to 3.1 cm in three landings with the usual sensors: too few to call a difference. A record of the inertial readings, added to check that the levels reached the autopilot (`tools/sensor_check.py`, `sensors_1.txt` in each results folder), showed that the fixed errors did and the vibration did not: at rest the accelerometers read 0.18, -0.13, -9.52 m/s² at the harsh level against 0.02, -0.01, -9.80 without it, but in flight their noise was the same 0.002 m/s² either way. The simulator shakes the sensors only while it believes the motors run, and with Gazebo doing the physics it has to be told which outputs are motors; and it applies the accelerometer value only as a shake at a set frequency. Both settings were missing and have been added. Those six landings therefore tested fixed errors and noise on the barometer, rangefinder and flow sensor, and no vibration.
+
+### Full run at the harsh level
+
+Moderate irregular sea, boat at 2 m/s, usual camera and sun (`irregular_sensors_harsh_full`). The record of the inertial readings shows the vibration in every flight: accelerometer noise about 0.13 m/s² after the autopilot's own filtering, against 0.002 without it.
+
+| | Usual sensors (`irregular_timed`) | Harsh sensors |
+|---|---|---|
+| Landed on the pad | 15 of 15 | 14 of 14 |
+| Touchdown error, median / worst | 1.5 / 5.7 cm | 3.4 / 5.7 cm |
+| Landings more than 3 cm from the centre | 3 | 10 |
+| Closing speed with the deck, median | 0.42 m/s | 0.45 m/s |
+| Landings closing faster than 0.6 m/s | 1 | 3 |
+| Highest pad speed the tracker believed during the final descent, median | 0.06 m/s | 0.05 m/s |
+| Error of the position the drone believed during the final descent (9 in 10 below) | 1.0 cm | 1.0 cm |
+
+![Touchdowns with harsh sensors](boat/irregular_sensors_harsh_full/touchdowns.png)
+
+Every landing was on the pad and none was further out than the worst with the usual sensors, but the typical one is about 2 cm further from the centre. The camera's side is unchanged: the drone knew where the pad was as well as before, and the tracker was as steady. What is worse is how well the drone held the place it knew, which is the autopilot flying on shaken and offset inertial sensors. Three landings closed faster than 0.6 m/s against one; with 14 and 15 landings that is not enough to call a difference.
+
+The run is 14 landings and not 15 because Gazebo stopped during the fifth flight of the first batch, with the drone holding steadily 5 m above the pad. Its last log line was "Interrupted system call"; the autopilot reported no fault. The cause is not known and it has happened once. The trial script now ends a batch when the simulator stops answering and can carry on a run from a given batch.
+
+Not covered: the mild level as a full run (the harsh one bounds it), and what the rangefinder and flow sensor look at, described above.
 
 ## Tilt correction
 
