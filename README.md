@@ -33,6 +33,7 @@ Each landing is checked against the simulator's exact positions. "Typical" is th
 | The same, with a poor camera: noisy, blurred, 1 frame in 10 lost, every frame 0.15 s late | 15 | 15 | 4.2 cm | 9.0 cm |
 | The same sea, good camera, with the cabin's shadow moving across the pattern | 15 | 15 | 2.9 cm | 5.9 cm |
 | The same sea, with motor vibration, fixed errors and noise on the autopilot's sensors | 14 | 14 | 3.4 cm | 5.7 cm |
+| The same sea, in a 7 m/s wind with gusts | 15 | 15 | 9.8 cm | 31.6 cm |
 
 All of these are without GPS. The first row uses a simulated ground-speed sensor in place of GPS; the others steer by the camera alone.
 
@@ -45,7 +46,7 @@ All of these are without GPS. The first row uses a simulated ground-speed sensor
 
 ## What this does not show
 
-- **It is a simulation, and a kind one.** The sensors are close to perfect and there is no wind. The camera has been made poor, a shadow put across the pattern and the autopilot's sensors made noisy (last three rows of the table), one at a time; the first two each exposed a fault that was then fixed. Wind has not been tried, and neither have these conditions together.
+- **It is a simulation, and a kind one.** The sensors are close to perfect and there is no wind. The camera has been made poor, a shadow put across the pattern, the autopilot's sensors made noisy and a wind added (last four rows of the table), one at a time. The first two each exposed a fault that was then fixed; the wind is what costs the most accuracy, and it is a plain wind over open sea, without the disturbed air behind a ship's superstructure. These conditions have not been tried together.
 - **The sea is a prescribed motion, not water.** The deck is moved up and down and tilted by a formula. No real boat's motion has been used.
 - **Few landings on the moving deck.** 15 per run, in one size of sea: the deck rises and falls by up to 0.6 m and rolls by up to 7°. In a rougher sea the deck falls faster than this drone descends, and the method does not work.
 - **The take-off is from a boat at rest.** The boat gets under way once the drone is in the air.

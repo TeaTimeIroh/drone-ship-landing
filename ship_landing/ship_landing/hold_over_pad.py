@@ -68,7 +68,12 @@ class HoldOverPad(StickNode):
         self.camera = (CAMERA_FORWARD, CAMERA_LEFT, CAMERA_DOWN)
         # carry_late:=false switches off the carrying forward of late detections, to show what
         # it is for: with a camera more than a frame late the hold then goes unstable (step 7a).
-        self.tracking = RelativeParams(carry_forward=bool(self.declare_parameter('carry_late', True).value))
+        # max_pad_accel: how large an acceleration of the pad the tracker will believe, m/s^2.
+        # A steady wind on the drone looks to it like the pad accelerating, so wind needs more
+        # room here than a turning pad does (see docs/results.md, Wind).
+        self.tracking = RelativeParams(
+            carry_forward=bool(self.declare_parameter('carry_late', True).value),
+            max_pad_accel=float(self.declare_parameter('max_pad_accel', RelativeParams().max_pad_accel).value))
         self.track = RelativeTrack(self.tracking)
         self.attitudes = AttitudeBuffer()
         self.attitude = None

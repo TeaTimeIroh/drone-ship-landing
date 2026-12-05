@@ -526,7 +526,7 @@ Not covered: the mild level as a full run (the harsh one bounds it), and what th
 
 ## Wind
 
-**Not flown yet.** This section says what was built and what is expected; results follow when there are flights.
+**Flown: 15 of 15 landings on the pad in the strong wind, but 9.8 cm from the centre at the median and 31.6 cm at worst. Wind is the condition that costs the most.** What was built comes first, then the flights.
 
 Until now the drone flew in no air at all: not only no wind, but no drag either, even while following the boat at 2 m/s. `wind:=light` and `wind:=strong` put a wind over the sea and the drag it causes on the drone.
 
@@ -546,6 +546,32 @@ What to expect, before any flight:
 - After touchdown the wind keeps pushing on a drone standing on a rolling deck with its motors off, and the touchdown position is measured some 20 s later. If the drone slides, the measurement will show a miss that the landing did not make.
 
 What this wind is not, which matters more than the numbers above: on a real ship the hard part is the disturbed air behind the superstructure, right over the deck. Here the cabin does not shelter the pad or stir the air. The wind is the same at every height, has no rising or sinking air, pushes at the drone's centre without twisting it, and does not touch the boat.
+
+### Flights
+
+The first check, in the light wind, showed the force acting as intended: the drone held a steady lean of 2.8 degrees while following the boat, the tracker read the wind as the pad accelerating at 0.47 m/s² (the force divided by the drone's mass), and the drone's average position over the pad stayed where it was without wind. After touchdown the drone moved less than 4 cm on the deck in any flight, so the measured positions are where it landed.
+
+Moderate irregular sea, boat at 2 m/s, usual camera, sun and sensors:
+
+| | No wind (`irregular_timed`, 15) | Light (`irregular_wind_light`, 2) | Strong (`irregular_wind_strong_full`, 15) |
+|---|---|---|---|
+| Landed on the pad | 15 | 2 | 15 |
+| Touchdown error, median / worst | 1.5 / 5.7 cm | 2.9 and 5.1 cm | 9.8 / 31.6 cm |
+| Closing speed with the deck, median | 0.42 m/s | 0.47 and 0.51 m/s | 0.39 m/s |
+| Landings closing faster than 0.6 m/s | 1 | 0 | 0 |
+| Steady lean while following the boat | 0.1 degrees | 2.8 degrees | 5.5 degrees |
+| Distance from the centre while following, median / 9 in 10 below | 2.5 / 5.1 cm | 3.7 / 7.9 cm | 9.8 / 23.2 cm |
+
+![Touchdowns in the strong wind](boat/irregular_wind_strong_full/touchdowns.png)
+
+In the strong wind every landing was still on the 1.25 m pad, and the choice of moment was not affected: the closing speed is as good as without wind. The position is what suffers. At the moment of committing the drone was on average within 1 cm of the centre along the wind; two seconds later, at touchdown, it was on average 7 cm downwind, and 10 of the 15 landings ended downwind. The lander commits when the drone happens to be well placed, and by touchdown the drone is back to being as far out as it usually is in that wind.
+
+Two limits of the controller were being hit, both set earlier for other reasons:
+
+- The tracker believes a pad acceleration of at most 1.0 m/s² on each axis, a figure chosen for a turning pad. The strong wind is worth 1.1 m/s² on average and more in gusts: the estimate sat at its limit 22% of the time.
+- The hold controller leans at most 10 degrees; it was at that limit 4% of the time.
+
+**Not flown:** with the first raised to 3 m/s² and the second to 15 degrees (`MAX_PAD_ACCEL=3.0 MAX_LEAN=15`), the offline model of the hold says the drone stays about a third closer at the median and three times closer for 9 in 10, with no change in light or no wind. The same model reproduces the light-wind flight (3.5 / 6.7 cm against the flown 3.7 / 7.9) and is about twice too pessimistic for the strong one (20 / 79 cm against 9.8 / 23.2), so its figure for the improvement is a direction, not a prediction. What neither change touches is the delay in noticing a gust, which is where the rest of the error comes from.
 
 ## Tilt correction
 

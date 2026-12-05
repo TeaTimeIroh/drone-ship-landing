@@ -36,6 +36,7 @@ class Sim:
     control_period: float = 0.05
     params: HoldParams = None
     tracking: RelativeParams = None
+    push: callable = None            # (t, velocity) -> (east, north) m/s^2 from outside, the wind for one
 
 
 def run(sim):
@@ -68,6 +69,9 @@ def run(sim):
         left = G * math.tan(math.radians(lean[1]))
         accel = (forward * math.cos(yaw) - left * math.sin(yaw) - sim.drag * velocity[0],
                  forward * math.sin(yaw) + left * math.cos(yaw) - sim.drag * velocity[1])
+        if sim.push is not None:
+            pushed = sim.push(t, velocity)
+            accel = (accel[0] + pushed[0], accel[1] + pushed[1])
         for i in (0, 1):
             position[i] += velocity[i] * DT + 0.5 * accel[i] * DT * DT
             velocity[i] += accel[i] * DT

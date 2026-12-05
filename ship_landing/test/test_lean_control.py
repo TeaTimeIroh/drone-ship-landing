@@ -89,3 +89,36 @@ def test_tolerates_a_slower_drone_and_a_wrong_stick_map():
     assert worst < 0.35
     _, worst, _ = held(circle, height=2.0, true_slope=26.0, true_dead_zone=0.06)
     assert worst < 0.35
+
+
+def following_error(level, seed, hold=None, tracking=None):
+    """How far from the pad's centre the model drone stays while following the boat in a wind (median, 9 in 10)."""
+    from lean_hold_sim import Sim, run
+    from ship_landing.wind import LEVELS, Wind, drag_force
+    wind, state = Wind(LEVELS[level], 60.0, seed), {'at': None, 'air': (0.0, 0.0)}
+
+    def push(t, velocity):
+        if state['at'] is None or t - state['at'] >= 0.1 - 1e-9:
+            state['air'] = wind.step(0.0 if state['at'] is None else 0.1)
+            state['at'] = t
+        force = drag_force(state['air'], velocity)
+        return (force[0] / 1.5, force[1] / 1.5)
+    sim = Sim(pad=lambda t: ((2.0 * t, 0.0), (2.0, 0.0)), height=2.0, seed=seed, seconds=70.0, drag=0.0,
+              push=push, params=hold, tracking=tracking)
+    gaps = sorted(gap for t, gap, _ in run(sim) if t > 20.0)
+    return gaps[len(gaps) // 2], gaps[9 * len(gaps) // 10]
+
+
+def test_a_light_wind_is_held_to_a_few_centimetres():
+    # The flight (irregular_wind_light) gave 3.7 cm median, 7.9 cm for 9 in 10.
+    median, most = following_error('light', seed=1)
+    assert median < 0.06 and most < 0.12
+
+
+def test_a_strong_wind_is_held_much_better_with_more_room_for_lean_and_believed_acceleration():
+    from ship_landing.lean_control import HoldParams
+    from ship_landing.relative_tracking import RelativeParams
+    as_flown = following_error('strong', seed=2)
+    with_room = following_error('strong', seed=2, hold=HoldParams(max_lean=15.0),
+                                tracking=RelativeParams(max_pad_accel=3.0))
+    assert with_room[1] < 0.6 * as_flown[1]

@@ -40,6 +40,9 @@ SUN="${SUN:-astern}"              # ship world: astern (no shadow on the pad), a
                                   # it) or high (the drone's own shadow on it)
 SHADOW_FIX="${SHADOW_FIX:-true}"  # false: the detector does not look through shadows, as before step 7b
 FRAMES="${FRAMES:-false}"         # true: keep one camera image every 2 s in the results folder
+MAX_LEAN="${MAX_LEAN:-10.0}"      # degrees, the most the hold controller leans the drone
+MAX_PAD_ACCEL="${MAX_PAD_ACCEL:-1.0}"   # m/s^2, the largest pad acceleration the tracker believes; wind on the
+                                  # drone shows up as this, and a strong wind needs more than 1
 CARRY="${CARRY:-true}"            # false: use late camera frames as if they were fresh, as before step 7a
 TIMED="${TIMED:-true}"            # in a sea: choose the moment of touchdown (true) or commit as soon as centred
 DECK_AWARE=false; [ "$SEA" != "calm" ] && DECK_AWARE=true
@@ -77,7 +80,7 @@ trap 'echo; echo "Interrupted, stopping the simulator"; stop_simulator; exit 130
 
 echo "Results folder: $OUT"
 echo "Pad: $PATTERN at $PAD_SPEED m/s, navigation: $NAV, landing by: $LANDER"
-[ -f "$OUT/run_info.txt" ] || echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER sea=$SEA timed=$TIMED camera=$CAMERA carry_late=$CARRY sun=$SUN through_shadow=$SHADOW_FIX sensors=$SENSORS wind=$WIND wind_from=$WIND_FROM" > "$OUT/run_info.txt"
+[ -f "$OUT/run_info.txt" ] || echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER sea=$SEA timed=$TIMED camera=$CAMERA carry_late=$CARRY sun=$SUN through_shadow=$SHADOW_FIX sensors=$SENSORS wind=$WIND wind_from=$WIND_FROM max_lean=$MAX_LEAN max_pad_accel=$MAX_PAD_ACCEL" > "$OUT/run_info.txt"
 stop_simulator      # make sure nothing is left over from an earlier session
 
 for batch in $(seq "$FIRST" "$BATCHES"); do
@@ -102,7 +105,7 @@ for batch in $(seq "$FIRST" "$BATCHES"); do
         ros2 run ship_landing lean_trials --ros-args -p use_sim_time:=true \
             -p trials:="$TRIALS" -p seed:="$batch" -p batch:="batch$batch" \
             -p pattern:=straight -p ship_speed:="$SHIP_SPEED" -p pad_x:=0.0 -p pad_y:=0.0 -p pad_z:=0.0 \
-            -p sea:="$SEA" -p deck_aware:="$DECK_AWARE" -p time_touchdown:="$TIMED" -p carry_late:="$CARRY" \
+            -p sea:="$SEA" -p deck_aware:="$DECK_AWARE" -p time_touchdown:="$TIMED" -p carry_late:="$CARRY" -p max_lean:="$MAX_LEAN" -p max_pad_accel:="$MAX_PAD_ACCEL" \
             -p results:="$OUT/batch_$batch.csv" -p output:="$OUT" -p csv_name:="flight_$batch.csv"
     elif [ "$LANDER" = "lean" ]; then
         ros2 run ship_landing lean_trials --ros-args -p use_sim_time:=true \

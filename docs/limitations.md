@@ -63,5 +63,5 @@ Where these notes say "Numbers" they mean [results](results.md); "Lessons learne
 | 7a | A less than perfect camera: noise, blur, lost and late frames. The tracker made to take late detections, the landing to wait for a steady pad | Done |
 | 7b | Shadows on the pattern: suns that put the boat's or the drone's shadow on the pad, a detector that reads through them, and a pad position that no longer jumps between images | Done: 15 of 15 with a shadow edge across the pattern |
 | 7c | Sensors that are not ideal: vibration, fixed errors and noise on the autopilot's inertial sensors, barometer, rangefinder and flow sensor | Done: 14 of 14 at the harsh level, about 2 cm further from the centre |
-| 7d | Wind: a mean wind with gusts and the drag it puts on the drone | Built, not flown |
+| 7d | Wind: a mean wind with gusts and the drag it puts on the drone | Flown: 15 of 15 on the pad in a 7 m/s wind, 9.8 cm median; two controller limits found, a remedy modelled and not yet flown |
 | 7e | Everything together: poor camera, shadow, noisy sensors and wind in one run | Planned |
