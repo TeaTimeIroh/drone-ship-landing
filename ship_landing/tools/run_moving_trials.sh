@@ -33,6 +33,8 @@ SHIP_SPEED="${SHIP_SPEED:-2.0}"
 SEA="${SEA:-calm}"                # ship world: calm, slight, moderate or rough; add _irregular for a sea that does
                                   # not repeat (moderate_irregular). Each batch then gets a different sea.
 CAMERA="${CAMERA:-clean}"        # the drone's camera: clean (the simulator's own), mild or harsh
+WIND="${WIND:-none}"              # ship world: none, light (4 m/s) or strong (7 m/s), with gusts; WIND_FROM is the
+WIND_FROM="${WIND_FROM:-60}"      # compass bearing it comes from (the boat heads east, 90)
 SENSORS="${SENSORS:-clean}"       # the autopilot's own sensors: clean (the simulator's usual), mild or harsh
 SUN="${SUN:-astern}"              # ship world: astern (no shadow on the pad), ahead (the boat's shadows on
                                   # it) or high (the drone's own shadow on it)
@@ -75,7 +77,7 @@ trap 'echo; echo "Interrupted, stopping the simulator"; stop_simulator; exit 130
 
 echo "Results folder: $OUT"
 echo "Pad: $PATTERN at $PAD_SPEED m/s, navigation: $NAV, landing by: $LANDER"
-[ -f "$OUT/run_info.txt" ] || echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER sea=$SEA timed=$TIMED camera=$CAMERA carry_late=$CARRY sun=$SUN through_shadow=$SHADOW_FIX sensors=$SENSORS" > "$OUT/run_info.txt"
+[ -f "$OUT/run_info.txt" ] || echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER sea=$SEA timed=$TIMED camera=$CAMERA carry_late=$CARRY sun=$SUN through_shadow=$SHADOW_FIX sensors=$SENSORS wind=$WIND wind_from=$WIND_FROM" > "$OUT/run_info.txt"
 stop_simulator      # make sure nothing is left over from an earlier session
 
 for batch in $(seq "$FIRST" "$BATCHES"); do
@@ -85,7 +87,8 @@ for batch in $(seq "$FIRST" "$BATCHES"); do
     echo "=== Batch $batch of $BATCHES: starting the simulator ==="
     (cd "$ARDU_WS" && exec ros2 launch ship_landing pad_sim.launch.py world:="$WORLD" \
         pattern:="$PATTERN" pad_speed:="$PAD_SPEED" gui:="$GUI" nav:="$NAV" sea:="$SEA" sea_seed:="$batch" camera:="$CAMERA" \
-        sun:="$SUN" through_shadow:="$SHADOW_FIX" sensors:="$SENSORS" "${FRAMES_ARG[@]}") > "$OUT/sim_$batch.log" 2>&1 &
+        sun:="$SUN" through_shadow:="$SHADOW_FIX" sensors:="$SENSORS" \
+        wind:="$WIND" wind_from:="$WIND_FROM" wind_seed:="$batch" "${FRAMES_ARG[@]}") > "$OUT/sim_$batch.log" 2>&1 &
 
     watch_simulator "$OUT/sim_$batch.log" &
     WATCH=$!

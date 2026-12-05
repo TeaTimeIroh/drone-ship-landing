@@ -247,3 +247,12 @@ WORLD=ship SEA=moderate_irregular SENSORS=harsh bash ship_landing/tools/run_movi
 ```
 
 `SENSORS` is `clean` (the default, the simulator's usual), `mild` or `harsh`. It adds `config/sensors_mild.parm` or `sensors_harsh.parm` to the autopilot's parameters; the files say what each line does. This is separate from `CAMERA`, which is the drone's camera.
+
+## Wind
+
+```bash
+WORLD=ship SEA=moderate_irregular WIND=light  bash ship_landing/tools/run_moving_trials.sh 1 2
+WORLD=ship SEA=moderate_irregular WIND=strong bash ship_landing/tools/run_moving_trials.sh 1 2
+```
+
+`WIND` is `none` (the default: no wind and no air drag), `light` or `strong`. `WIND_FROM` is the compass bearing it comes from, 60 by default; the boat heads east, 90. Ship world only. Every 10 s the `wind` node writes the average wind and force to the simulator log, with the lean that force takes to hold.

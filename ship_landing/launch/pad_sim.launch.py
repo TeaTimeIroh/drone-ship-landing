@@ -139,6 +139,28 @@ def generate_launch_description():
         output='screen',
         condition=is_ship,
     )
+    # Wind on the drone, ship world only. The node gives Gazebo a force; these two topics
+    # are how it gets there.
+    windy = IfCondition(PythonExpression([
+        "'", LaunchConfiguration('world'), "' == 'ship' and '", LaunchConfiguration('wind'), "' != 'none'"]))
+    wind_bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        name='wind_bridge',
+        arguments=['/world/ship/wrench/persistent@ros_gz_interfaces/msg/EntityWrench]gz.msgs.EntityWrench',
+                   '/world/ship/wrench/clear@ros_gz_interfaces/msg/Entity]gz.msgs.Entity'],
+        output='screen',
+        condition=windy,
+    )
+    wind = Node(
+        package='ship_landing',
+        executable='wind',
+        parameters=[{'use_sim_time': True, 'wind': LaunchConfiguration('wind'),
+                     'wind_from': ParameterValue(LaunchConfiguration('wind_from'), value_type=float),
+                     'wind_seed': ParameterValue(LaunchConfiguration('wind_seed'), value_type=int)}],
+        output='screen',
+        condition=windy,
+    )
     deck_mover = Node(
         package='ship_landing',
         executable='deck_mover',
@@ -161,6 +183,13 @@ def generate_launch_description():
                               description='moving_pad world: path of the pad, line or circle.'),
         DeclareLaunchArgument('pad_speed', default_value='0.5',
                               description='moving_pad world: speed of the pad in m/s.'),
+        DeclareLaunchArgument('wind', default_value='none', choices=['none', 'light', 'strong'],
+                              description='ship world: wind on the drone. none: no wind and no air drag, as before. '
+                                          'light: 4 m/s with gusts. strong: 7 m/s with gusts.'),
+        DeclareLaunchArgument('wind_from', default_value='60.0',
+                              description='Compass bearing the wind comes from, degrees. The boat heads east (90), '
+                                          'so 60 is 30 degrees off its bow.'),
+        DeclareLaunchArgument('wind_seed', default_value='1', description='Which gusts: each value is a different wind.'),
         DeclareLaunchArgument('sensors', default_value='clean', choices=['clean', 'mild', 'harsh'],
                               description='How good the autopilot\'s inertial sensors, barometer, rangefinder and flow '
                                           'sensor are: clean (the simulator\'s usual), mild or harsh.'),
@@ -190,4 +219,6 @@ def generate_launch_description():
         demo_bridge,
         ship_mover,
         deck_mover,
+        wind_bridge,
+        wind,
     ])

@@ -524,6 +524,29 @@ The run is 14 landings and not 15 because Gazebo stopped during the fifth flight
 
 Not covered: the mild level as a full run (the harsh one bounds it), and what the rangefinder and flow sensor look at, described above.
 
+## Wind
+
+**Not flown yet.** This section says what was built and what is expected; results follow when there are flights.
+
+Until now the drone flew in no air at all: not only no wind, but no drag either, even while following the boat at 2 m/s. `wind:=light` and `wind:=strong` put a wind over the sea and the drag it causes on the drone.
+
+| | `light` | `strong` |
+|---|---|---|
+| Mean wind | 4 m/s | 7 m/s |
+| Gusts along the wind (standard deviation), across it | 0.6 m/s, 0.5 m/s | 1.4 m/s, 1.1 m/s |
+| How long a gust lasts | about 5 s | about 3 s |
+| Lean needed to follow the boat, on average | about 3 degrees | about 7 degrees |
+
+The wind comes from 30 degrees off the boat's bow unless told otherwise, so the drone following the boat meets the wind's speed plus most of its own. Each batch has different gusts. The force is drag, growing with the square of the air's speed past the drone, with a drag area of 0.04 m², which is an estimate for a drone of this size and not a measurement (`wind.py`).
+
+What to expect, before any flight:
+
+- The hold controller has no term that learns a steady push. What stands in for one is the tracker's estimate of the pad's acceleration, which was built for a turning pad: to the camera, a drone being pushed back looks the same as a pad pulling ahead. Whether that is quick enough for gusts is what the flights will show.
+- The controller leans at most 10 degrees. The strong wind takes about 7 on average and a hard gust more than 10, so for moments the drone will not be able to keep up.
+- After touchdown the wind keeps pushing on a drone standing on a rolling deck with its motors off, and the touchdown position is measured some 20 s later. If the drone slides, the measurement will show a miss that the landing did not make.
+
+What this wind is not, which matters more than the numbers above: on a real ship the hard part is the disturbed air behind the superstructure, right over the deck. Here the cabin does not shelter the pad or stir the air. The wind is the same at every height, has no rising or sinking air, pushes at the drone's centre without twisting it, and does not touch the boat.
+
 ## Tilt correction
 
 A separate flight checks the tilt correction. The drone hovers 1.5 m west and 1 m south of the static pad at 5 m and swings hard east-west and then north-south, tilting up to 20 degrees. Each detection is converted to a pad position with and without the correction and compared with the pad's true offset, taken from the autopilot's position estimate. The correction is also tried with roll, pitch or both reversed, so that a misread attitude convention would show up as one of those winning.

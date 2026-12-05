@@ -94,6 +94,7 @@ drone-ship-landing/
         ├── pad_mover.py              drives the moving pad, ROS node
         ├── deck_motion.py            heave, roll and pitch of the boat's deck, no ROS
         ├── deck_mover.py             drives them, ROS node
+        ├── wind.py, wind_node.py     wind with gusts, and the node that pushes the drone with it
         ├── demo_video.py             the demo video's frame timing and cut
         ├── demo_recorder.py          records it from the camera on the boat, ROS node
         ├── deck_prediction.py        the pad's height a second or two ahead, no ROS
