@@ -1,0 +1,3 @@
+batch,seed,trial,pattern,pad_speed,outcome,reason,start_east,start_north,wait,error_east,error_north,error,drone_z,pad_v_east,pad_v_north,pad_velocity_change,along,across,estimated_east,estimated_north,track_time,final_attempts,stop_delay,land_mode,detections,sea,touch_speed,deck_rate,deck_tilt
+batch1,1,1,straight,2.0,landed,,1.055,-1.502,9.17,-0.1185,0.0329,0.1229,0.195,2.01,0.0,0.009,-0.1185,0.0329,-0.077,0.06,64.4,1,1.8,0,711,moderate_irregular,0.377,-0.192,2.808
+batch1,1,2,straight,2.0,landed,,-2.137,0.061,5.39,0.008,0.0078,0.0112,0.195,2.005,-0.0,0.006,0.008,0.0078,-0.017,0.007,61.3,1,1.7,0,597,moderate_irregular,0.405,-0.158,2.046
