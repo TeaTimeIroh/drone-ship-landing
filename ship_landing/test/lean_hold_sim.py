@@ -162,6 +162,7 @@ class Landing:
     height_noise_per_metre: float = 0.02
     weak_band_loss: float = 0.35     # share of frames lost with the camera 0.9 to 1.6 m above the pad
     own_height_bias: float = 0.3     # m, the autopilot's height is in a reference of its own
+    push: callable = None            # (t, velocity) -> (east, north) m/s^2 from outside, the wind for one
 
 
 @dataclass
@@ -226,8 +227,9 @@ def land(sim):
         lean[1] += (-lean_for(applied[0]) - lean[1]) * DT / sim.lean_lag
         forward, left = G * math.tan(math.radians(lean[0])), G * math.tan(math.radians(lean[1]))
         thrust = (forward * math.cos(yaw) - left * math.sin(yaw), forward * math.sin(yaw) + left * math.cos(yaw))
+        pushed = sim.push(t, velocity) if sim.push is not None else (0.0, 0.0)
         for i in (0, 1):
-            accel = thrust[i] - sim.drag * velocity[i]
+            accel = thrust[i] - sim.drag * velocity[i] + pushed[i]
             position[i] += velocity[i] * DT + 0.5 * accel * DT * DT
             velocity[i] += accel * DT
         throttle_queue.append((t + sim.climb_delay, applied[2]))

@@ -110,15 +110,7 @@ def following_error(level, seed, hold=None, tracking=None):
 
 
 def test_a_light_wind_is_held_to_a_few_centimetres():
-    # The flight (irregular_wind_light) gave 3.7 cm median, 7.9 cm for 9 in 10.
+    # The flight (irregular_wind_light) gave 3.7 cm median, 7.9 cm for 9 in 10. For the strong
+    # wind this model is far too pessimistic and is not used: see docs/results.md, Wind.
     median, most = following_error('light', seed=1)
     assert median < 0.06 and most < 0.12
-
-
-def test_a_strong_wind_is_held_much_better_with_more_room_for_lean_and_believed_acceleration():
-    from ship_landing.lean_control import HoldParams
-    from ship_landing.relative_tracking import RelativeParams
-    as_flown = following_error('strong', seed=2)
-    with_room = following_error('strong', seed=2, hold=HoldParams(max_lean=15.0),
-                                tracking=RelativeParams(max_pad_accel=3.0))
-    assert with_room[1] < 0.6 * as_flown[1]

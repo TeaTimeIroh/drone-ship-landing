@@ -43,6 +43,9 @@ FRAMES="${FRAMES:-false}"         # true: keep one camera image every 2 s in the
 MAX_LEAN="${MAX_LEAN:-10.0}"      # degrees, the most the hold controller leans the drone
 MAX_PAD_ACCEL="${MAX_PAD_ACCEL:-1.0}"   # m/s^2, the largest pad acceleration the tracker believes; wind on the
                                   # drone shows up as this, and a strong wind needs more than 1
+# ROS takes 15 for a whole number and refuses it where it expects 15.0, so write both as decimals.
+MAX_LEAN=$(python3 -c "print(float('$MAX_LEAN'))")
+MAX_PAD_ACCEL=$(python3 -c "print(float('$MAX_PAD_ACCEL'))")
 CARRY="${CARRY:-true}"            # false: use late camera frames as if they were fresh, as before step 7a
 TIMED="${TIMED:-true}"            # in a sea: choose the moment of touchdown (true) or commit as soon as centred
 DECK_AWARE=false; [ "$SEA" != "calm" ] && DECK_AWARE=true

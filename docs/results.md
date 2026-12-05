@@ -571,7 +571,28 @@ Two limits of the controller were being hit, both set earlier for other reasons:
 - The tracker believes a pad acceleration of at most 1.0 m/s² on each axis, a figure chosen for a turning pad. The strong wind is worth 1.1 m/s² on average and more in gusts: the estimate sat at its limit 22% of the time.
 - The hold controller leans at most 10 degrees; it was at that limit 4% of the time.
 
-**Not flown:** with the first raised to 3 m/s² and the second to 15 degrees (`MAX_PAD_ACCEL=3.0 MAX_LEAN=15`), the offline model of the hold says the drone stays about a third closer at the median and three times closer for 9 in 10, with no change in light or no wind. The same model reproduces the light-wind flight (3.5 / 6.7 cm against the flown 3.7 / 7.9) and is about twice too pessimistic for the strong one (20 / 79 cm against 9.8 / 23.2), so its figure for the improvement is a direction, not a prediction. What neither change touches is the delay in noticing a gust, which is where the rest of the error comes from.
+**Raising both did not help** (`irregular_wind_strong_room`: the first at 3 m/s², the second at 15 degrees, the same wind and gusts):
+
+| Strong wind, 15 landings each | Limits as they were | Limits raised |
+|---|---|---|
+| Landed on the pad | 15 | 15 |
+| Touchdown error, median / worst | 9.8 / 31.6 cm | 13.7 / 35.6 cm |
+| Mean touchdown position along the wind | 7.1 cm downwind | 9.0 cm downwind |
+| Distance from the centre while following, median / 9 in 10 below | 9.8 / 23.2 cm | 9.0 / 19.8 cm |
+| Closing speed with the deck, median | 0.39 m/s | 0.44 m/s |
+
+The drone followed the boat slightly closer and landed no better; with 15 landings each, neither difference is more than chance could give. The limits were being hit but were not what decided the result, so they stay as they were. The offline model had said this would help. That model matches the light-wind flight (3.5 / 6.7 cm while following, against the flown 3.7 / 7.9) and is far too pessimistic in the strong wind (it puts most landings off the pad, where all 30 flown were on it), so it is no guide there, and its test for the strong wind was taken out.
+
+What the flights do show is where the error arises. Averaged over each run, step by step through the last descent:
+
+| Time after committing | 0 s | 0.5 s | 1.0 s | 1.5 s | 2.0 s |
+|---|---|---|---|---|---|
+| Position downwind of the centre, limits as they were | -0.8 cm | +0.4 | +4.0 | +6.7 | +5.0 |
+| Position downwind, limits raised | -3.8 cm | -2.6 | +2.3 | +7.9 | +4.3 |
+| Lean, limits as they were | 4.8° | 5.1° | 6.2° | 6.6° | 4.7° |
+| No wind, for comparison: position | +0.3 cm | -0.1 | -0.9 | -0.9 | -1.0 |
+
+While following the boat the drone is not pushed off to one side on average. During the two seconds of the final descent it is carried downwind by some 7 cm, sees it (what it believes matches the truth to a centimetre), leans further, and has begun to come back when it touches down. Something about sinking weakens its hold against the wind. **The cause has not been found.** One explanation was tried in the offline model, that thrust dips as the drone starts to sink and takes the sideways part that balances the wind with it; the model did not reproduce the drift with it. This is left open, and it is the most useful thing to look at next for landing in wind.
 
 ## Tilt correction
 
