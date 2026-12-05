@@ -54,6 +54,13 @@ class RelativeParams:
     far_height: float = 4.0       # m
     frame_time: float = 0.1       # s between camera frames
     max_pad_accel: float = 1.0    # m/s^2, the pad's acceleration is kept within this
+    # The shares above that correct a speed are meant for one detection every frame_time.
+    # After a gap they are spread over the time since the last detection instead: the same
+    # error seen after a second says a tenth as much about the speed as one seen after a
+    # tenth of a second. False: as before step 7e, when a few sparse detections could send
+    # the believed height swinging by metres.
+    spread_over_gaps: bool = True
+    gap: float = 0.35             # s without a detection that counts as a gap; a lost frame or two does not
     height_alpha: float = 0.4     # the same two shares for the height and its rate of change
     height_beta: float = 0.10
     max_climb: float = 3.0        # m/s
@@ -145,11 +152,14 @@ class RelativeTrack:
         # late detection is used as if it had just been made, and the hold over the pad goes
         # unstable once the camera is more than about 0.12 s behind (lean_hold_sim, step 7).
         late = max(0.0, min(p.max_late, self.time - stamp)) if p.carry_forward else 0.0
+        # After a gap, the time between this image and the last one used; otherwise one frame.
+        unseen = stamp - self.last_seen
+        step = unseen if p.spread_over_gaps and unseen > p.gap else p.frame_time
         dv, da = [0.0, 0.0], [0.0, 0.0]
         for i in (0, 1):
-            dv[i] = beta / p.frame_time * surprise[i]
+            dv[i] = beta / step * surprise[i]
             before = self.pad_accel[i]
-            self.pad_accel[i] += gamma / (p.frame_time * p.frame_time) * surprise[i]
+            self.pad_accel[i] += gamma / (step * step) * surprise[i]
             self.pad_accel[i] = max(-p.max_pad_accel, min(p.max_pad_accel, self.pad_accel[i]))
             da[i] = self.pad_accel[i] - before
             self.position[i] += alpha * surprise[i] + dv[i] * late + 0.5 * da[i] * late * late
@@ -164,7 +174,7 @@ class RelativeTrack:
             return alpha * surprise[i] + dv[i] * since + 0.5 * da[i] * since * since
         rise = height - believed[2]
         self.height += p.height_alpha * rise
-        self.climb += p.height_beta / p.frame_time * rise
+        self.climb += p.height_beta / step * rise
         self.climb = max(-p.max_climb, min(p.max_climb, self.climb))
         self.history = deque((t, e + moved(0, t), n + moved(1, t), h + p.height_alpha * rise)
                              for t, e, n, h in self.history)

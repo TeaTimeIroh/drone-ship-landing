@@ -90,3 +90,52 @@ def test_restarts_after_losing_the_pad():
     track.update(5.0, -2.0, 0.5, 3.0)
     assert not track.ready
     assert track.position == [-2.0, 0.5] and track.velocity == [0.0, 0.0]
+
+
+def worst_height_error(spread, every=1.0, seeds=range(8)):
+    """Largest error of the believed height when the pad is seen only now and then.
+
+    The drone hovers 1 m above a deck that heaves 0.3 m either way every 6 s; each sighting
+    arrives 0.15 s late with 8 cm of noise, as with the poor camera.
+    """
+    worst = 0.0
+    for seed in seeds:
+        rng = random.Random(seed)
+        track = RelativeTrack(RelativeParams(spread_over_gaps=spread))
+        next_seen, waiting = 0.0, []
+        for step in range(int(40.0 / 0.05)):
+            now = step * 0.05
+            true = 1.0 + 0.3 * math.sin(2.0 * math.pi * now / 6.0)
+            track.predict(now)
+            if now >= next_seen:
+                waiting.append((now + 0.15, now, true + rng.gauss(0.0, 0.08)))
+                next_seen = now + every * rng.uniform(0.6, 1.4)
+            while waiting and waiting[0][0] <= now:
+                _, stamp, height = waiting.pop(0)
+                track.update(stamp, rng.gauss(0.0, 0.02), rng.gauss(0.0, 0.02), height)
+            if track.height is not None and now > 5.0:
+                worst = max(worst, abs(track.height - true))
+    return worst
+
+
+def test_sparse_sightings_do_not_send_the_believed_height_swinging():
+    # Step 7e: with every condition at its worst the pad was seen about once a second from 1 m
+    # up, the believed height swung between -0.9 and +2.5 m, and the lander took it for contact.
+    assert worst_height_error(spread=True) < 0.7           # the deck's own swing, not followed, is 0.3
+
+
+def test_without_spreading_over_gaps_they_did():
+    assert worst_height_error(spread=False) > 1.5
+
+
+def test_with_a_sighting_every_frame_nothing_changes():
+    tracks = [RelativeTrack(RelativeParams(spread_over_gaps=spread)) for spread in (True, False)]
+    rng = random.Random(1)
+    for step in range(200):
+        now = step * 0.1
+        seen = (0.3 * math.sin(now) + rng.gauss(0, 0.01), rng.gauss(0, 0.01), 2.0 - 0.005 * step)
+        for track in tracks:
+            track.predict(now)
+            track.update(now, *seen)
+    assert tracks[0].position == pytest.approx(tracks[1].position, abs=1e-9)
+    assert tracks[0].height == pytest.approx(tracks[1].height, abs=1e-9)

@@ -82,6 +82,7 @@ class LandingParams:
     stall_time: float = 0.6          # s without getting lower during COMMIT also counts as contact
     near_pad: float = 0.35           # m, but only this close to the pad; so does losing the marker there
     touch_time: float = 0.3          # s at the pad's height outside COMMIT after which the drone is taken to stand on it
+    touch_seen: float = 0.4          # s: and only while the pad was seen this recently, not on a height carried forward
     press_time: float = 0.6          # s of pressing down gently on contact before the throttle goes to the bottom
     lost_after: float = 0.8          # s without a detection
     climb_rate: float = 0.4          # m/s while looking for the pad again
@@ -253,7 +254,10 @@ class LeanLander:
 
         if self.state != 'COMMIT':
             # Standing on the pad without having meant to: accept it and not take off again.
-            if height > p.contact_height:
+            # The height must come from a recent sighting. In the flight with every condition
+            # at its worst, sightings a second apart sent the believed height below zero with
+            # the drone 0.8 m up; that was taken for standing on the pad and the motors stopped.
+            if height > p.contact_height or age > p.touch_seen:
                 self.touch_since = None
             elif self.touch_since is None:
                 self.touch_since = now

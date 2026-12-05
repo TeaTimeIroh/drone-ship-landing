@@ -594,6 +594,22 @@ What the flights do show is where the error arises. Averaged over each run, step
 
 While following the boat the drone is not pushed off to one side on average. During the two seconds of the final descent it is carried downwind by some 7 cm, sees it (what it believes matches the truth to a centimetre), leans further, and has begun to come back when it touches down. Something about sinking weakens its hold against the wind. **The cause has not been found.** One explanation was tried in the offline model, that thrust dips as the drone starts to sink and takes the sideways part that balances the wind with it; the model did not reproduce the drift with it. This is left open, and it is the most useful thing to look at next for landing in wind.
 
+## Everything together
+
+**One flight so far, and it missed the pad.** Poor camera, shadow edge across the pattern, harsh sensors and strong wind at once, in the moderate irregular sea (`irregular_everything_check`). The drone came down 86 cm from the centre, on the deck beside the pad. What happened, from the flight record:
+
+1. **The hold was loose all the way down.** In the strong wind with every camera image 0.15 s late, the drone was typically 10 to 40 cm from the centre and once nearly a metre. Either condition alone had been held far closer (strong wind: 9.8 cm at the median; poor camera: 4 cm).
+2. **About 1 m above the deck the pad was seen only now and then.** At that height the large marker no longer fits in the image and the small one is still small; with frames dropped and a shadow on top, sightings were up to a second apart.
+3. **The believed height then swung by metres.** The tracker corrects its estimate of the rate of climb as if a sighting came every tenth of a second. With sightings a second apart each correction was ten times too strong, and the believed height went from 0.2 to 2.5 m and then below zero while the drone was really between 0.8 and 1.1 m.
+4. **The lander took a height below the pad for standing on it** and stopped the motors 0.8 m up and 48 cm off centre. The drone fell onto the deck.
+
+Steps 3 and 4 are faults, and both are changed, **not yet flown**:
+
+- After a gap of more than 0.35 s the tracker spreads its rate corrections over the time since the last sighting. A lost frame or two is handled as before, so flights with few gaps are unaffected. In a test with sightings about a second apart over a heaving deck, the believed height had been wrong by up to 2.3 m and is now within 0.6 m, most of which is the deck's own swing.
+- The lander accepts "standing on the pad" only while the pad was seen within the last 0.4 s, never on a height carried forward.
+
+Step 1 is not a fault but a limit: strong wind and a late camera together are more than the hold copes with well. That is not changed.
+
 ## Tilt correction
 
 A separate flight checks the tilt correction. The drone hovers 1.5 m west and 1 m south of the static pad at 5 m and swings hard east-west and then north-south, tilting up to 20 degrees. Each detection is converted to a pad position with and without the correction and compared with the pad's true offset, taken from the autopilot's position estimate. The correction is also tried with roll, pitch or both reversed, so that a misread attitude convention would show up as one of those winning.
