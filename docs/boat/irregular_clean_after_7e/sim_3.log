@@ -1,0 +1,823 @@
+[INFO] [launch]: All log files can be found below /home/thomas/.ros/log/2026-12-08-00-09-44-862994-DESKTOP-MSI-16357
+[INFO] [launch]: Default logging verbosity is set to INFO
+namespace:        iris
+transport:        udp4
+middleware:       dds
+verbose:          4
+discovery:        7400
+port:             2019
+command:          arducopter
+model:            json
+speedup:          1
+slave:            0
+sim_address:      127.0.0.1
+instance:         0
+defaults:         /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+use_instance_dir: False
+use_sim_time:     True
+synthetic_clock:  True
+sysid:            1
+command:          mavproxy.py
+master:           tcp:127.0.0.1:5760
+sitl:             127.0.0.1:5501
+out:              127.0.0.1:14550
+console:          False
+map:              False
+[INFO] [gz sim-1]: process started with pid [16392]
+[INFO] [robot_state_publisher-2]: process started with pid [16394]
+[INFO] [parameter_bridge-3]: process started with pid [16397]
+[INFO] [micro_ros_agent-4]: process started with pid [16399]
+[INFO] [dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5]: process started with pid [16401]
+[INFO] [exec -6]: process started with pid [16411]
+[INFO] [create-7]: process started with pid [16418]
+[INFO] [marker_detector-8]: process started with pid [16422]
+[INFO] [parameter_bridge-9]: process started with pid [16425]
+[INFO] [pad_mover-10]: process started with pid [16427]
+[INFO] [deck_mover-11]: process started with pid [16429]
+[micro_ros_agent-4] [35m[1796681385.182706][m info     | [34mUDPv4AgentLinux.cpp[m | [37minit                    [m | [32mrunning...[m             | port: 2019
+[micro_ros_agent-4] [35m[1796681385.185001][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 4
+[INFO] [relay-12]: process started with pid [16431]
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Setting SIM_SPEEDUP=1.000000
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Ignoring obsolete command-line parameter '-S'/'--synthetic-clock'. Synthetic clock mode is now always enabled.
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Setting MAV_SYSID=1
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Starting SITL: JSON
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] JSON control interface set to 127.0.0.1:9002
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Starting sketch 'ArduCopter'
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Starting SITL input
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Using Irlock at port : 9005
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Using \clock topic for DDS timing: enabled
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Waiting for connection ....
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] bind port 5760 for SERIAL0
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] SERIAL0 on TCP port 5760
+[create-7] [INFO] [1796681385.268307982] [ros_gz_sim]: Requesting list of world names.
+[parameter_bridge-9] [INFO] [1796681385.400066782] [pad_bridge]: Creating ROS->GZ Bridge: [/model/ship/joint/slide_east/cmd_vel (std_msgs/msg/Float64) -> /model/ship/joint/slide_east/cmd_vel (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-9] [INFO] [1796681385.408007082] [pad_bridge]: Creating ROS->GZ Bridge: [/model/ship/joint/slide_north/cmd_vel (std_msgs/msg/Float64) -> /model/ship/joint/slide_north/cmd_vel (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-9] [INFO] [1796681385.411623282] [pad_bridge]: Creating GZ->ROS Bridge: [/world/ship/model/ship/joint_state (gz.msgs.Model) -> /world/ship/model/ship/joint_state (sensor_msgs/msg/JointState)] (Lazy 0)
+[parameter_bridge-9] [INFO] [1796681385.418872582] [pad_bridge]: Creating ROS->GZ Bridge: [/model/ship/joint/heave/cmd_vel (std_msgs/msg/Float64) -> /model/ship/joint/heave/cmd_vel (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-9] [INFO] [1796681385.421500682] [pad_bridge]: Creating ROS->GZ Bridge: [/model/ship/joint/roll/cmd_vel (std_msgs/msg/Float64) -> /model/ship/joint/roll/cmd_vel (gz.msgs.Double)] (Lazy 0)
+[parameter_bridge-9] [INFO] [1796681385.424366082] [pad_bridge]: Creating ROS->GZ Bridge: [/model/ship/joint/pitch/cmd_vel (std_msgs/msg/Float64) -> /model/ship/joint/pitch/cmd_vel (gz.msgs.Double)] (Lazy 0)
+[robot_state_publisher-2] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="iris_with_standoffs"]/link[@name="imu_link"]/sensor[@name="imu_sensor"]/gz_frame_id:/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/models/iris_with_standoffs/model.sdf:L273]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[robot_state_publisher-2] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="gimbal_small_3d"]/link[@name="pitch_link"]/sensor[@name="camera"]/gz_frame_id:/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/models/gimbal_small_3d/model.sdf:L192]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[robot_state_publisher-2] [WARN] [1796681385.634365282] [sdformat_urdf]: SDFormat link [base_link] has a <sensor>, but URDF does not support this
+[robot_state_publisher-2] [WARN] [1796681385.638751882] [sdformat_urdf]: SDFormat link [imu_link] has a <sensor>, but URDF does not support this
+[robot_state_publisher-2] [WARN] [1796681385.638924682] [sdformat_urdf]: SDFormat link [pitch_link] has a <sensor>, but URDF does not support this
+[robot_state_publisher-2] [WARN] [1796681385.675967582] [kdl_parser]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.
+[robot_state_publisher-2] [INFO] [1796681385.676649382] [robot_state_publisher]: got segment base_link
+[robot_state_publisher-2] [INFO] [1796681385.676694582] [robot_state_publisher]: got segment gimbal_link
+[robot_state_publisher-2] [INFO] [1796681385.676700482] [robot_state_publisher]: got segment imu_link
+[robot_state_publisher-2] [INFO] [1796681385.676704382] [robot_state_publisher]: got segment pitch_link
+[robot_state_publisher-2] [INFO] [1796681385.676708082] [robot_state_publisher]: got segment roll_link
+[robot_state_publisher-2] [INFO] [1796681385.676711782] [robot_state_publisher]: got segment rotor_0
+[robot_state_publisher-2] [INFO] [1796681385.676715882] [robot_state_publisher]: got segment rotor_1
+[robot_state_publisher-2] [INFO] [1796681385.676719682] [robot_state_publisher]: got segment rotor_2
+[robot_state_publisher-2] [INFO] [1796681385.676723282] [robot_state_publisher]: got segment rotor_3
+[robot_state_publisher-2] [INFO] [1796681385.676726982] [robot_state_publisher]: got segment yaw_link
+[marker_detector-8] [INFO] [1796681385.797462782] [marker_detector]: Looking for marker 16 (1.0 m) and, close up, marker 3 (0.16 m) in /camera/image, OpenCV 5.0.0
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Connection on serial port 5760
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] bind port 5762 for SERIAL1
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] SERIAL1 on TCP port 5762
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] bind port 5763 for SERIAL2
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] SERIAL2 on TCP port 5763
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Home: -35.363262 149.165237 alt=584.000000m hdg=353.000000
+[deck_mover-11] [INFO] [1796681385.831073482] [deck_mover]: Sea: moderate, irregular (significant heave 0.30 m, roll 5.0 deg, pitch 2.0 deg; single swings can be half again as large), seed 3. Waiting for simulation time.
+[pad_mover-10] [INFO] [1796681385.855011882] [pad_mover]: Pad pattern: straight, speed 0.00 m/s. Waiting for simulation time.
+[gz sim-1] [1;32m[Msg] [0m[1;32mGazebo Sim Server v[0m[1;32m8.15.0[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mLoading SDF world file[[0m[1;32m/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/worlds/ship.sdf[0m[1;32m].[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mServing entity system service on [[0m[1;32m/[0m[1;32mentity/system/add[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mListening to instantaneous wrench commands in [[0m[1;32m/world/ship/wrench[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mListening to persistent wrench commands in [[0m[1;32m/world/ship/wrench/persistent[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mListening to wrench clear commands in [[0m[1;32m/world/ship/wrench/clear[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mCreate[0m[1;32m service on [[0m[1;32m/world/ship/create_multiple[0m[1;32m] (async)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mCreate[0m[1;32m service on [[0m[1;32m/world/ship/create_multiple/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mRemove[0m[1;32m service on [[0m[1;32m/world/ship/remove[0m[1;32m] (async)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mRemove[0m[1;32m service on [[0m[1;32m/world/ship/remove/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/ship/set_pose[0m[1;32m] (async)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/ship/set_pose/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/ship/set_pose_vector[0m[1;32m] (async)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/ship/set_pose_vector/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mLight configuration[0m[1;32m service on [[0m[1;32m/world/ship/light_config[0m[1;32m] (async)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mLight configuration[0m[1;32m service on [[0m[1;32m/world/ship/light_config/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mPhysics[0m[1;32m service on [[0m[1;32m/world/ship/set_physics[0m[1;32m] (async)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mPhysics[0m[1;32m service on [[0m[1;32m/world/ship/set_physics/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mSphericalCoordinates[0m[1;32m service on [[0m[1;32m/world/ship/set_spherical_coordinates[0m[1;32m] (async)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mSphericalCoordinates[0m[1;32m service on [[0m[1;32m/world/ship/set_spherical_coordinates/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mEnable collision[0m[1;32m service on [[0m[1;32m/world/ship/enable_collision[0m[1;32m] (async)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mEnable collision[0m[1;32m service on [[0m[1;32m/world/ship/enable_collision/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mDisable collision[0m[1;32m service on [[0m[1;32m/world/ship/disable_collision[0m[1;32m] (async)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mDisable collision[0m[1;32m service on [[0m[1;32m/world/ship/disable_collision/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/ship/visual_config[0m[1;32m] (async)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/ship/visual_config/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/ship/wheel_slip[0m[1;32m] (async)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/ship/wheel_slip/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mJointController subscribing to Double messages on [[0m[1;32m/model/ship/joint/slide_east/cmd_vel[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mJointController subscribing to Double messages on [[0m[1;32m/model/ship/joint/heave/cmd_vel[0m[1;32m][0m[1;32m[0m
+[create-7] [INFO] [1796681386.050630682] [ros_gz_sim]: Waiting messages on topic [robot_description].
+[create-7] [INFO] [1796681386.062592382] [ros_gz_sim]: Requested creation of entity.
+[create-7] [INFO] [1796681386.062638982] [ros_gz_sim]: OK creation of entity.
+[INFO] [create-7]: process has finished cleanly [pid 16418]
+[parameter_bridge-3] [INFO] [1796681386.322697382] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796681386.325803382] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/ship/model/iris/joint_state (gz.msgs.Model) -> joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796681386.328494482] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/model/iris/odometry (gz.msgs.Odometry) -> odometry (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796681386.330454082] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/model/iris/pose (gz.msgs.Pose_V) -> gz/tf (tf2_msgs/msg/TFMessage)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796681386.332389982] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/model/iris/pose_static (gz.msgs.Pose_V) -> gz/tf_static (tf2_msgs/msg/TFMessage)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796681386.333179782] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/ship/model/iris/link/pitch_link/sensor/camera/image (gz.msgs.Image) -> camera/image (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796681386.334282782] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/ship/model/iris/link/pitch_link/sensor/camera/camera_info (gz.msgs.CameraInfo) -> camera/camera_info (sensor_msgs/msg/CameraInfo)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796681386.335499782] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/ship/model/iris/link/base_link/sensor/air_pressure_sensor/air_pressure (gz.msgs.FluidPressure) -> air_pressure (sensor_msgs/msg/FluidPressure)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796681386.336520682] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/ship/model/iris/link/imu_link/sensor/imu_sensor/imu (gz.msgs.IMU) -> imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796681386.338175782] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/ship/model/iris/link/base_link/sensor/magnetometer_sensor/magnetometer (gz.msgs.Magnetometer) -> magnetometer (sensor_msgs/msg/MagneticField)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796681386.339549882] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/ship/model/iris/link/base_link/sensor/navsat_sensor/navsat (gz.msgs.NavSat) -> navsat (sensor_msgs/msg/NavSatFix)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796681386.340703282] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/ship/model/iris/link/base_link/sensor/navsat_sensor/navsat (gz.msgs.NavSat) -> gpsfix (gps_msgs/msg/GPSFix)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796681386.342158282] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/model/iris/battery/linear_battery/state (gz.msgs.BatteryState) -> battery (sensor_msgs/msg/BatteryState)] (Lazy 0)
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] No JSON sensor message received, resending servos
+[gz sim-1] [1;32m[Msg] [0m[1;32mJointController subscribing to Double messages on [[0m[1;32m/model/ship/joint/roll/cmd_vel[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mJointController subscribing to Double messages on [[0m[1;32m/model/ship/joint/pitch/cmd_vel[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mJointController subscribing to Double messages on [[0m[1;32m/model/ship/joint/slide_north/cmd_vel[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mLoaded level [[0m[1;32mdefault[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mServing world controls on [[0m[1;32m/world/ship[0m[1;32m/control], [[0m[1;32m/world/ship[0m[1;32m/control/state] and [[0m[1;32m/world/ship[0m[1;32m/playback/control][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mServing GUI information on [[0m[1;32m/world/ship[0m[1;32m/[0m[1;32mgui/info[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mWorld [[0m[1;32mship[0m[1;32m] initialized with [[0m[1;32m1ms[0m[1;32m] physics profile.[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mServing world SDF generation service on [[0m[1;32m/world/ship[0m[1;32m/[0m[1;32mgenerate_world_sdf[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mServing world names on [[0m[1;32m/gazebo/worlds[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mResource path add service on [[0m[1;32m/gazebo/resource_paths/add[0m[1;32m].[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mResource path get service on [[0m[1;32m/gazebo/resource_paths/get[0m[1;32m].[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mResource path resolve service on [[0m[1;32m/gazebo/resource_paths/resolve[0m[1;32m].[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mResource paths published on [[0m[1;32m/gazebo/resource_paths[0m[1;32m].[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mServer control service on [[0m[1;32m/server_control[0m[1;32m].[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mFound no publishers on /stats, adding root stats topic[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mFound no publishers on /clock, adding root clock topic[0m[1;32m[0m
+[gz sim-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="iris_with_standoffs"]/link[@name="imu_link"]/sensor[@name="imu_sensor"]/gz_frame_id:/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/models/iris_with_standoffs/model.sdf:L273]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz sim-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="gimbal_small_3d"]/link[@name="pitch_link"]/sensor[@name="camera"]/gz_frame_id:/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/models/gimbal_small_3d/model.sdf:L192]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] No JSON sensor message received, resending servos
+[gz sim-1] [1;33m[Wrn] [CameraZoomPlugin.cc:218] [0m[1;33mNo scene or camera sensors available.[0m
+[gz sim-1] [1;33m[Wrn] [ArduPilotPlugin.cc:1599] [0m[1;33mArduPilot controller has reset[0m
+[gz sim-1] [1;33m[Wrn] [CameraZoomPlugin.cc:218] [0m[1;33mNo scene or camera sensors available.[0m
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] 
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] JSON received:
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] 	timestamp
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] 	imu: gyro
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] 	imu: accel_body
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] 	position
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] 	quaternion
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] 	velocity
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] 	no_time_sync
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] 	no_lockstep
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] 
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Forcing use_time_sync=0
+[exec -6] Connect tcp:127.0.0.1:5760 source_system=255
+[exec -6] Log Directory: 
+[exec -6] Telemetry log: mav.tlog
+[exec -6] Waiting for heartbeat from tcp:127.0.0.1:5760
+[exec -6] link 1 down
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] No JSON sensor message received, resending servos
+[gz sim-1] [1;33m[Wrn] [Ogre2Camera.cc:423] [0m[1;33mOgre2Camera::SetVisibilityMask: Mask bits [0m[1;33mc0000000[0m[1;33m are set but will be ignored as they conflict with the [0m[1;33mreserved bits used internally by the ogre2 backend.[0m[1;33m[0m
+[gz sim-1] [1;33m[Wrn] [Ogre2Camera.cc:423] [0m[1;33mOgre2Camera::SetVisibilityMask: Mask bits [0m[1;33mc0000000[0m[1;33m are set but will be ignored as they conflict with the [0m[1;33mreserved bits used internally by the ogre2 backend.[0m[1;33m[0m
+[marker_detector-8] [INFO] [1796681390.334247483] [marker_detector]: Camera calibration received: 640x480, focal length 205.5 px
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] No JSON sensor message received, resending servos
+[gz sim-1] [1;33m[Wrn] [ArduPilotPlugin.cc:1452] [0m[1;33m[[0m[1;33miris[0m[1;33m] [0m[1;33mDrained n packets: [0m[1;33m2[0m[1;33m[0m
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] validate_structures:546: Validating structures
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[exec -6] AP: ArduCopter V4.8.0-dev (abc2cd37)
+[exec -6] AP: f774c07221ef42828896c6b2d5804510
+[exec -6] AP: Frame: QUAD/X
+[parameter_bridge-9] [INFO] [1796681390.905011483] [pad_bridge]: Passing message from ROS std_msgs/msg/Float64 to Gazebo gz.msgs.Double (showing msg only once per type)
+[exec -6] AP: RCInput: decoding UDP (Pulses)
+[exec -6] AP: Calibrating barometer
+[exec -6] Detected vehicle 1:1 on link 0
+[exec -6] link 1 OK
+[exec -6] online system 1
+[exec -6] STABILIZE> Mode STABILIZE
+[exec -6] AP: ArduCopter V4.8.0-dev (abc2cd37)
+[exec -6] AP: f774c07221ef42828896c6b2d5804510
+[exec -6] AP: Frame: QUAD/X
+[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5] Loaded defaults from /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm
+[exec -6] Received 1447 parameters (ftp)
+[exec -6] Saved 1447 parameters to mav.parm
+[exec -6] Received 1447 parameters (ftp)
+[exec -6] Saved 1447 parameters to mav_0_1.parm
+[exec -6] AP: Barometer 1 calibration complete
+[exec -6] AP: Barometer 2 calibration complete
+[micro_ros_agent-4] [35m[1796681395.024919][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAD000001, session_id: 0x81
+[micro_ros_agent-4] [35m[1796681395.025029][m info     | [34mSessionManager.hpp[m | [37mestablish_session       [m | [32msession established[m    | client_key: 0xAD000001, address: 127.0.0.1:3512
+[exec -6] AP: ArduPilot Ready
+[exec -6] AP: DDS: initializing...
+[exec -6] AP: DDS: Using UDP
+[exec -6] AP: DDS: Init complete
+[micro_ros_agent-4] [35m[1796681395.063674][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAD000001, participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.064939][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x000(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.064980][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAD000001, publisher_id: 0x000(3), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.065329][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAD000001, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[micro_ros_agent-4] [35m[1796681395.065718][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x001(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.065780][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAD000001, publisher_id: 0x001(3), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.066572][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAD000001, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[micro_ros_agent-4] [35m[1796681395.067084][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x002(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.067134][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAD000001, publisher_id: 0x002(3), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.069869][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAD000001, datawriter_id: 0x002(5), publisher_id: 0x002(3)
+[micro_ros_agent-4] [35m[1796681395.069984][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x003(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.070003][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAD000001, publisher_id: 0x003(3), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.071361][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAD000001, datawriter_id: 0x003(5), publisher_id: 0x003(3)
+[micro_ros_agent-4] [35m[1796681395.071639][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x004(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.071739][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAD000001, publisher_id: 0x004(3), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.072900][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAD000001, datawriter_id: 0x004(5), publisher_id: 0x004(3)
+[micro_ros_agent-4] [35m[1796681395.073188][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x005(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.073428][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAD000001, publisher_id: 0x005(3), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.075969][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAD000001, datawriter_id: 0x005(5), publisher_id: 0x005(3)
+[micro_ros_agent-4] [35m[1796681395.076487][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x006(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.076730][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAD000001, publisher_id: 0x006(3), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.080944][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAD000001, datawriter_id: 0x006(5), publisher_id: 0x006(3)
+[micro_ros_agent-4] [35m[1796681395.081400][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x007(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.082559][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAD000001, publisher_id: 0x007(3), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.083371][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAD000001, datawriter_id: 0x007(5), publisher_id: 0x007(3)
+[micro_ros_agent-4] [35m[1796681395.083465][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x008(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.083719][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAD000001, publisher_id: 0x008(3), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.084196][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAD000001, datawriter_id: 0x008(5), publisher_id: 0x008(3)
+[micro_ros_agent-4] [35m[1796681395.084493][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x009(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.084517][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAD000001, publisher_id: 0x009(3), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.085641][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAD000001, datawriter_id: 0x009(5), publisher_id: 0x009(3)
+[micro_ros_agent-4] [35m[1796681395.086113][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x00A(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.086250][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAD000001, publisher_id: 0x00A(3), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.088105][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAD000001, datawriter_id: 0x00A(5), publisher_id: 0x00A(3)
+[micro_ros_agent-4] [35m[1796681395.088629][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x00B(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.089302][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAD000001, publisher_id: 0x00B(3), participant_id: 0x001(1)
+[exec -6] AP: DDS: Topic/Pub/Writer session pass for index '0'
+[exec -6] AP: DDS: Topic/Pub/Writer session pass for index '1'
+[exec -6] AP: DDS: Topic/Pub/Writer session pass for index '2'
+[exec -6] AP: DDS: Topic/Pub/Writer session pass for index '3'
+[micro_ros_agent-4] [35m[1796681395.092920][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAD000001, datawriter_id: 0x00B(5), publisher_id: 0x00B(3)
+[micro_ros_agent-4] [35m[1796681395.093167][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x00C(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.093203][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAD000001, subscriber_id: 0x00C(4), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.094034][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAD000001, datareader_id: 0x00C(6), subscriber_id: 0x00C(4)
+[micro_ros_agent-4] [35m[1796681395.094520][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x00D(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.094547][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAD000001, publisher_id: 0x00D(3), participant_id: 0x001(1)
+[exec -6] AP: DDS: Topic/Pub/Writer session pass for index '4'
+[exec -6] AP: DDS: Topic/Pub/Writer session pass for index '5'
+[micro_ros_agent-4] [35m[1796681395.098156][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAD000001, datawriter_id: 0x00D(5), publisher_id: 0x00D(3)
+[exec -6] AP: DDS: Topic/Pub/Writer session pass for index '6'
+[micro_ros_agent-4] [35m[1796681395.099025][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x00E(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.099078][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAD000001, publisher_id: 0x00E(3), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.099323][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAD000001, datawriter_id: 0x00E(5), publisher_id: 0x00E(3)
+[exec -6] AP: DDS: Topic/Pub/Writer session pass for index '7'
+[exec -6] AP: DDS: Topic/Pub/Writer session pass for index '8'
+[exec -6] AP: DDS: Topic/Pub/Writer session pass for index '9'
+[exec -6] AP: DDS: Topic/Pub/Writer session pass for index '10'
+[exec -6] AP: DDS: Topic/Pub/Writer session pass for index '11'
+[micro_ros_agent-4] [35m[1796681395.100157][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x00F(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.100183][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAD000001, subscriber_id: 0x00F(4), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.100565][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAD000001, datareader_id: 0x00F(6), subscriber_id: 0x00F(4)
+[micro_ros_agent-4] [35m[1796681395.101137][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x010(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.101175][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAD000001, subscriber_id: 0x010(4), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.104145][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAD000001, datareader_id: 0x010(6), subscriber_id: 0x010(4)
+[micro_ros_agent-4] [35m[1796681395.104741][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x011(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.104781][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAD000001, subscriber_id: 0x011(4), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.105912][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAD000001, datareader_id: 0x011(6), subscriber_id: 0x011(4)
+[micro_ros_agent-4] [35m[1796681395.106548][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAD000001, topic_id: 0x012(2), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.106680][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAD000001, subscriber_id: 0x012(4), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.108267][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAD000001, datareader_id: 0x012(6), subscriber_id: 0x012(4)
+[exec -6] AP: DDS: Topic/Sub/Reader session pass for index '12'
+[micro_ros_agent-4] [35m[1796681395.113540][m info     | [34mProxyClient.cpp   [m | [37mcreate_replier          [m | [32mreplier created[m        | client_key: 0xAD000001, requester_id: 0x000(7), participant_id: 0x001(1)
+[exec -6] AP: DDS: Topic/Pub/Writer session pass for index '13'
+[exec -6] AP: DDS: Topic/Pub/Writer session pass for index '14'
+[exec -6] AP: DDS: Topic/Sub/Reader session pass for index '15'
+[exec -6] AP: DDS: Topic/Sub/Reader session pass for index '16'
+[exec -6] AP: DDS: Topic/Sub/Reader session pass for index '17'
+[exec -6] AP: DDS: Topic/Sub/Reader session pass for index '18'
+[micro_ros_agent-4] [35m[1796681395.116486][m info     | [34mProxyClient.cpp   [m | [37mcreate_replier          [m | [32mreplier created[m        | client_key: 0xAD000001, requester_id: 0x001(7), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.118255][m info     | [34mProxyClient.cpp   [m | [37mcreate_replier          [m | [32mreplier created[m        | client_key: 0xAD000001, requester_id: 0x002(7), participant_id: 0x001(1)
+[exec -6] AP: DDS: Service/Replier session pass for index '0'
+[exec -6] AP: DDS: Service/Replier session pass for index '1'
+[micro_ros_agent-4] [35m[1796681395.127297][m info     | [34mProxyClient.cpp   [m | [37mcreate_replier          [m | [32mreplier created[m        | client_key: 0xAD000001, requester_id: 0x003(7), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.128877][m info     | [34mProxyClient.cpp   [m | [37mcreate_replier          [m | [32mreplier created[m        | client_key: 0xAD000001, requester_id: 0x004(7), participant_id: 0x001(1)
+[micro_ros_agent-4] [35m[1796681395.131907][m info     | [34mProxyClient.cpp   [m | [37mcreate_replier          [m | [32mreplier created[m        | client_key: 0xAD000001, requester_id: 0x005(7), participant_id: 0x001(1)
+[exec -6] AP: DDS: Service/Replier session pass for index '2'
+[exec -6] AP: DDS: Service/Replier session pass for index '3'
+[exec -6] AP: DDS: Service/Replier session pass for index '4'
+[exec -6] AP: DDS: Service/Replier session pass for index '5'
+[exec -6] AP: DDS: Initialization passed
+[exec -6] AP: Field Elevation Set: 584m
+[marker_detector-8] [INFO] [1796681396.028330689] [marker_detector]: seen in 4/20 recent frames, 4 of them by the small marker, 0 only after taking a shadow out | right -0.01 m, down-image +0.02 m, range along lens 0.09 m, sideways offset 0.02 m
+[exec -6] AP: EKF3 IMU0 initialised
+[exec -6] AP: EKF3 IMU1 initialised
+[exec -6] AP: EKF3 IMU0 fusing optical flow
+[exec -6] AP: EKF3 IMU1 fusing optical flow
+[exec -6] AP: EKF3 IMU0 tilt alignment complete
+[exec -6] AP: EKF3 IMU0 started relative aiding
+[exec -6] AP: EKF3 IMU1 tilt alignment complete
+[exec -6] AP: EKF3 IMU1 started relative aiding
+[exec -6] AP: EKF3 IMU0 MAG0 initial yaw alignment complete
+[exec -6] AP: EKF3 IMU1 MAG0 initial yaw alignment complete
+[marker_detector-8] [INFO] [1796681401.629247626] [marker_detector]: seen in 20/20 recent frames, 20 of them by the small marker, 0 only after taking a shadow out | right -0.01 m, down-image +0.02 m, range along lens 0.09 m, sideways offset 0.02 m
+[exec -6] fence present
+[exec -6] Flight battery 100 percent
+[pad_mover-10] [INFO] [1796681402.030502431] [pad_mover]: pad is +0.00 m east, -0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[marker_detector-8] [INFO] [1796681407.296095798] [marker_detector]: seen in 20/20 recent frames, 20 of them by the small marker, 0 only after taking a shadow out | right -0.01 m, down-image +0.02 m, range along lens 0.09 m, sideways offset 0.02 m
+[deck_mover-11] [INFO] [1796681413.277055570] [deck_mover]: deck (moderate_irregular): heave +0.04 m, roll -0.1 deg, pitch -0.5 deg; pad +0.01 m up, +0.00 m to port of its place; furthest from the commanded motion in the last 10 s: 0.000 (m or rad)
+[pad_mover-10] [INFO] [1796681413.440611072] [pad_mover]: pad is +0.00 m east, -0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[marker_detector-8] [INFO] [1796681415.681044195] [marker_detector]: seen in 20/20 recent frames, 20 of them by the small marker, 0 only after taking a shadow out | right -0.01 m, down-image +0.02 m, range along lens 0.09 m, sideways offset 0.02 m
+[exec -6] GUIDED> Mode GUIDED
+[exec -6] AP: DDS: Request for Mode Switch : SUCCESS
+[exec -6] AP: DDS: Request for arming received
+[exec -6] AP: Arming motors
+[exec -6] AP: DDS: Request for Arming/Disarming : SUCCESS
+[exec -6] ARMED
+[exec -6] AP: DDS: Request for Takeoff : SUCCESS
+[marker_detector-8] [INFO] [1796681420.323732621] [marker_detector]: seen in 20/20 recent frames, 20 of them by the small marker, 0 only after taking a shadow out | right -0.01 m, down-image +0.02 m, range along lens 0.09 m, sideways offset 0.02 m
+[pad_mover-10] [INFO] [1796681424.203889033] [pad_mover]: pad is +0.00 m east, -0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[marker_detector-8] [INFO] [1796681426.272977927] [marker_detector]: seen in 20/20 recent frames, 20 of them by the small marker, 0 only after taking a shadow out | right -0.01 m, down-image +0.02 m, range along lens 0.09 m, sideways offset 0.02 m
+[exec -6] AP: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+[exec -6] AP: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+[marker_detector-8] [INFO] [1796681430.110939618] [marker_detector]: seen in 20/20 recent frames, 7 of them by the small marker, 0 only after taking a shadow out | right -0.03 m, down-image +0.02 m, range along lens 3.16 m, sideways offset 0.04 m
+[deck_mover-11] [INFO] [1796681431.557085007] [deck_mover]: deck (moderate_irregular): heave -0.12 m, roll +0.9 deg, pitch +1.4 deg; pad -0.03 m up, -0.01 m to port of its place; furthest from the commanded motion in the last 10 s: 0.001 (m or rad)
+[pad_mover-10] [INFO] [1796681431.752778905] [pad_mover]: pad is +0.00 m east, -0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[marker_detector-8] [INFO] [1796681434.555156766] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.02 m, down-image +0.06 m, range along lens 5.35 m, sideways offset 0.07 m
+[exec -6] ALT_HOLD> Mode ALT_HOLD
+[exec -6] AP: DDS: Request for Mode Switch : SUCCESS
+[marker_detector-8] [INFO] [1796681438.774424307] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.04 m, down-image -0.04 m, range along lens 5.32 m, sideways offset 0.06 m
+[pad_mover-10] [INFO] [1796681438.862273906] [pad_mover]: Pad speed set to 2.00 m/s
+[pad_mover-10] [INFO] [1796681438.935235605] [pad_mover]: pad is +0.00 m east, -0.00 m north of its start point (from Gazebo), commanded speed 0.01 m/s
+[marker_detector-8] [INFO] [1796681442.916205697] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.19 m, down-image +0.01 m, range along lens 5.46 m, sideways offset 0.19 m
+[deck_mover-11] [INFO] [1796681445.321944092] [deck_mover]: deck (moderate_irregular): heave +0.15 m, roll +1.0 deg, pitch -0.6 deg; pad +0.12 m up, -0.01 m to port of its place; furthest from the commanded motion in the last 10 s: 0.002 (m or rad)
+[pad_mover-10] [INFO] [1796681445.492386492] [pad_mover]: pad is +3.15 m east, -0.00 m north of its start point (from Gazebo), commanded speed 1.27 m/s
+[marker_detector-8] [INFO] [1796681446.253800990] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.05 m, down-image +0.05 m, range along lens 5.21 m, sideways offset 0.07 m
+[marker_detector-8] [INFO] [1796681449.763320185] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.14 m, down-image -0.00 m, range along lens 5.37 m, sideways offset 0.14 m
+[pad_mover-10] [INFO] [1796681452.101087783] [pad_mover]: pad is +12.05 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681453.471812782] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.17 m, down-image -0.03 m, range along lens 5.41 m, sideways offset 0.17 m
+[marker_detector-8] [INFO] [1796681458.362159980] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.11 m, down-image +0.22 m, range along lens 5.00 m, sideways offset 0.25 m
+[deck_mover-11] [INFO] [1796681458.815698480] [deck_mover]: deck (moderate_irregular): heave +0.04 m, roll -2.3 deg, pitch +1.7 deg; pad +0.14 m up, +0.02 m to port of its place; furthest from the commanded motion in the last 10 s: 0.001 (m or rad)
+[pad_mover-10] [INFO] [1796681458.914604680] [pad_mover]: pad is +22.05 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681461.704570879] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.08 m, down-image -0.06 m, range along lens 3.63 m, sideways offset 0.11 m
+[exec -6] Received 1457 parameters
+[exec -6] Saved 1447 parameters to mav.parm
+[exec -6] Flight battery 100 percent
+[pad_mover-10] [INFO] [1796681465.309175880] [pad_mover]: pad is +32.05 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681465.917041280] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.04 m, down-image +0.10 m, range along lens 2.26 m, sideways offset 0.10 m
+[marker_detector-8] [INFO] [1796681469.693375482] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.02 m, down-image +0.06 m, range along lens 1.99 m, sideways offset 0.06 m
+[deck_mover-11] [INFO] [1796681471.705944683] [deck_mover]: deck (moderate_irregular): heave -0.00 m, roll +2.7 deg, pitch +0.4 deg; pad +0.02 m up, -0.03 m to port of its place; furthest from the commanded motion in the last 10 s: 0.001 (m or rad)
+[pad_mover-10] [INFO] [1796681471.919107983] [pad_mover]: pad is +42.05 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681473.313540885] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.03 m, down-image -0.03 m, range along lens 2.15 m, sideways offset 0.04 m
+[marker_detector-8] [INFO] [1796681475.943291188] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.02 m, down-image +0.07 m, range along lens 1.99 m, sideways offset 0.07 m
+[pad_mover-10] [INFO] [1796681478.057727990] [pad_mover]: pad is +52.05 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681479.541795591] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.06 m, down-image -0.05 m, range along lens 1.60 m, sideways offset 0.07 m
+[marker_detector-8] [INFO] [1796681483.052479288] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.00 m, down-image +0.01 m, range along lens 2.08 m, sideways offset 0.01 m
+[deck_mover-11] [INFO] [1796681484.763996586] [deck_mover]: deck (moderate_irregular): heave -0.13 m, roll +2.8 deg, pitch +2.4 deg; pad +0.02 m up, -0.03 m to port of its place; furthest from the commanded motion in the last 10 s: 0.003 (m or rad)
+[pad_mover-10] [INFO] [1796681484.909606786] [pad_mover]: pad is +62.05 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681486.265527485] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.04 m, down-image +0.02 m, range along lens 1.55 m, sideways offset 0.04 m
+[marker_detector-8] [INFO] [1796681489.560137943] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.00 m, down-image +0.01 m, range along lens 1.81 m, sideways offset 0.01 m
+[pad_mover-10] [INFO] [1796681491.341327515] [pad_mover]: pad is +72.06 m east, -0.00 m north of its start point (from Gazebo), commanded speed 1.99 m/s
+[gz sim-1] [1;33m[Wrn] [ArduPilotPlugin.cc:1599] [0m[1;33mArduPilot controller has reset[0m
+[marker_detector-8] [INFO] [1796681493.317124684] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image +0.03 m, range along lens 1.86 m, sideways offset 0.03 m
+[marker_detector-8] [INFO] [1796681496.387048949] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.02 m, down-image +0.02 m, range along lens 1.59 m, sideways offset 0.03 m
+[deck_mover-11] [INFO] [1796681497.764828740] [deck_mover]: deck (moderate_irregular): heave +0.15 m, roll +0.7 deg, pitch +0.0 deg; pad +0.15 m up, -0.01 m to port of its place; furthest from the commanded motion in the last 10 s: 0.003 (m or rad)
+[pad_mover-10] [INFO] [1796681497.961498439] [pad_mover]: pad is +82.15 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681499.908664727] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.02 m, down-image +0.03 m, range along lens 1.03 m, sideways offset 0.04 m
+[marker_detector-8] [INFO] [1796681503.716027608] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 1 only after taking a shadow out | right -0.03 m, down-image +0.01 m, range along lens 0.49 m, sideways offset 0.03 m
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[pad_mover-10] [INFO] [1796681505.299594708] [pad_mover]: pad is +92.25 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[marker_detector-8] [INFO] [1796681508.739740606] [marker_detector]: seen in 5/20 recent frames, 5 of them by the small marker, 0 only after taking a shadow out | right -0.01 m, down-image -0.03 m, range along lens 0.21 m, sideways offset 0.03 m
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: Disarming motors
+[exec -6] AP: DDS: Request for Arming/Disarming : SUCCESS
+[pad_mover-10] [INFO] [1796681509.308726606] [pad_mover]: Pad speed set to 0.00 m/s
+[exec -6] DISARMED
+[marker_detector-8] [INFO] [1796681515.822950008] [marker_detector]: marker not visible in the last 20 frames (seen in 529 of 580 so far)
+[deck_mover-11] [INFO] [1796681516.200363908] [deck_mover]: deck (moderate_irregular): heave -0.04 m, roll +0.8 deg, pitch -0.9 deg; pad -0.10 m up, -0.01 m to port of its place; furthest from the commanded motion in the last 10 s: 0.002 (m or rad)
+[pad_mover-10] [INFO] [1796681516.625293208] [pad_mover]: pad is +100.95 m east, -0.00 m north of its start point (from Gazebo), commanded speed 1.19 m/s
+[marker_detector-8] [INFO] [1796681521.256415711] [marker_detector]: marker not visible in the last 20 frames (seen in 529 of 600 so far)
+[exec -6] Flight battery 100 percent
+[marker_detector-8] [INFO] [1796681527.147406816] [marker_detector]: marker not visible in the last 20 frames (seen in 529 of 620 so far)
+[pad_mover-10] [INFO] [1796681527.238144317] [pad_mover]: pad is +103.80 m east, -0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[marker_detector-8] [INFO] [1796681532.566749438] [marker_detector]: marker not visible in the last 20 frames (seen in 529 of 640 so far)
+[exec -6] GUIDED> Mode GUIDED
+[exec -6] AP: DDS: Request for Mode Switch : SUCCESS
+[exec -6] AP: DDS: Request for arming received
+[exec -6] AP: Arming motors
+[exec -6] AP: DDS: Request for Arming/Disarming : SUCCESS
+[exec -6] AP: DDS: Request for Takeoff : SUCCESS
+[exec -6] ARMED
+[marker_detector-8] [INFO] [1796681538.049529252] [marker_detector]: marker not visible in the last 20 frames (seen in 529 of 660 so far)
+[deck_mover-11] [INFO] [1796681538.492641452] [deck_mover]: deck (moderate_irregular): heave -0.03 m, roll -2.8 deg, pitch +0.7 deg; pad +0.01 m up, +0.03 m to port of its place; furthest from the commanded motion in the last 10 s: 0.001 (m or rad)
+[pad_mover-10] [INFO] [1796681538.938099453] [pad_mover]: pad is +103.80 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[marker_detector-8] [INFO] [1796681543.106517157] [marker_detector]: seen in 5/20 recent frames, 5 of them by the small marker, 0 only after taking a shadow out | right -0.01 m, down-image -0.05 m, range along lens 0.44 m, sideways offset 0.05 m
+[exec -6] AP: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+[exec -6] AP: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+[pad_mover-10] [INFO] [1796681546.540112458] [pad_mover]: pad is +103.80 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[marker_detector-8] [INFO] [1796681546.732934658] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.00 m, down-image -0.10 m, range along lens 4.76 m, sideways offset 0.10 m
+[marker_detector-8] [INFO] [1796681549.574964659] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.02 m, down-image -0.10 m, range along lens 5.23 m, sideways offset 0.10 m
+[exec -6] ALT_HOLD> Mode ALT_HOLD
+[exec -6] AP: DDS: Request for Mode Switch : SUCCESS
+[deck_mover-11] [INFO] [1796681552.693011359] [deck_mover]: deck (moderate_irregular): heave -0.20 m, roll +3.2 deg, pitch +1.3 deg; pad -0.12 m up, -0.03 m to port of its place; furthest from the commanded motion in the last 10 s: 0.002 (m or rad)
+[marker_detector-8] [INFO] [1796681552.768117959] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.02 m, down-image +0.01 m, range along lens 5.47 m, sideways offset 0.02 m
+[pad_mover-10] [INFO] [1796681552.929310859] [pad_mover]: pad is +103.80 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[pad_mover-10] [INFO] [1796681553.117855459] [pad_mover]: Pad speed set to 2.00 m/s
+[marker_detector-8] [INFO] [1796681556.473340459] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.14 m, down-image +0.07 m, range along lens 5.32 m, sideways offset 0.16 m
+[pad_mover-10] [INFO] [1796681559.563275860] [pad_mover]: pad is +106.71 m east, +0.00 m north of its start point (from Gazebo), commanded speed 1.21 m/s
+[marker_detector-8] [INFO] [1796681560.946302360] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.07 m, down-image +0.00 m, range along lens 5.46 m, sideways offset 0.07 m
+[marker_detector-8] [INFO] [1796681565.411090860] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.02 m, down-image +0.10 m, range along lens 5.29 m, sideways offset 0.10 m
+[deck_mover-11] [INFO] [1796681566.286250060] [deck_mover]: deck (moderate_irregular): heave +0.20 m, roll -3.6 deg, pitch -1.0 deg; pad +0.14 m up, +0.03 m to port of its place; furthest from the commanded motion in the last 10 s: 0.003 (m or rad)
+[pad_mover-10] [INFO] [1796681566.610927060] [pad_mover]: pad is +115.45 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681569.428272460] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.12 m, down-image -0.04 m, range along lens 4.46 m, sideways offset 0.12 m
+[marker_detector-8] [INFO] [1796681573.055428759] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.02 m, down-image +0.13 m, range along lens 3.16 m, sideways offset 0.13 m
+[pad_mover-10] [INFO] [1796681573.448988659] [pad_mover]: pad is +125.45 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681577.069924956] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.02 m, down-image -0.04 m, range along lens 2.20 m, sideways offset 0.05 m
+[deck_mover-11] [INFO] [1796681579.561952652] [deck_mover]: deck (moderate_irregular): heave -0.11 m, roll -1.0 deg, pitch +0.3 deg; pad -0.09 m up, +0.01 m to port of its place; furthest from the commanded motion in the last 10 s: 0.002 (m or rad)
+[pad_mover-10] [INFO] [1796681579.764633152] [pad_mover]: pad is +135.45 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681580.647922351] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.04 m, down-image +0.03 m, range along lens 2.16 m, sideways offset 0.05 m
+[exec -6] Flight battery 100 percent
+[marker_detector-8] [INFO] [1796681584.743155346] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image +0.06 m, range along lens 1.49 m, sideways offset 0.06 m
+[pad_mover-10] [INFO] [1796681586.654871244] [pad_mover]: pad is +145.45 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681588.485573843] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.05 m, down-image +0.07 m, range along lens 2.35 m, sideways offset 0.08 m
+[marker_detector-8] [INFO] [1796681592.265493534] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.03 m, down-image -0.09 m, range along lens 1.18 m, sideways offset 0.10 m
+[deck_mover-11] [INFO] [1796681592.867430631] [deck_mover]: deck (moderate_irregular): heave +0.36 m, roll +2.4 deg, pitch -0.9 deg; pad +0.30 m up, -0.02 m to port of its place; furthest from the commanded motion in the last 10 s: 0.005 (m or rad)
+[pad_mover-10] [INFO] [1796681593.167062029] [pad_mover]: pad is +155.45 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[gz sim-1] [1;33m[Wrn] [ArduPilotPlugin.cc:1599] [0m[1;33mArduPilot controller has reset[0m
+[marker_detector-8] [INFO] [1796681596.275656313] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.05 m, down-image +0.09 m, range along lens 1.65 m, sideways offset 0.10 m
+[marker_detector-8] [INFO] [1796681599.821452793] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.02 m, down-image +0.00 m, range along lens 1.52 m, sideways offset 0.02 m
+[pad_mover-10] [INFO] [1796681599.869473593] [pad_mover]: pad is +165.45 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681603.088709672] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image +0.07 m, range along lens 1.45 m, sideways offset 0.07 m
+[deck_mover-11] [INFO] [1796681605.453470756] [deck_mover]: deck (moderate_irregular): heave -0.03 m, roll +2.1 deg, pitch -1.3 deg; pad -0.11 m up, -0.02 m to port of its place; furthest from the commanded motion in the last 10 s: 0.002 (m or rad)
+[pad_mover-10] [INFO] [1796681605.700211055] [pad_mover]: pad is +175.55 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681606.258838051] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.02 m, down-image -0.09 m, range along lens 1.60 m, sideways offset 0.09 m
+[gz sim-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry on [[0m[1;32m/model/iris/odometry[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry with covariance on [[0m[1;32m/model/iris/odometry_with_covariance[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing Pose_V (TF) on [[0m[1;32m/model/iris/pose[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mApplyJointForce subscribing to Double messages on [[0m[1;32m/model/iris/joint/rotor_0_joint/cmd_force[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mApplyJointForce subscribing to Double messages on [[0m[1;32m/model/iris/joint/rotor_1_joint/cmd_force[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mApplyJointForce subscribing to Double messages on [[0m[1;32m/model/iris/joint/rotor_2_joint/cmd_force[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mApplyJointForce subscribing to Double messages on [[0m[1;32m/model/iris/joint/rotor_3_joint/cmd_force[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mLinearBatteryPlugin configured. Battery name: [0m[1;32mlipo_3500mAh[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32m[[0m[1;32miris[0m[1;32m] [0m[1;32mAdvertising on [0m[1;32m/gimbal/cmd_roll[0m[1;32m.[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32m[[0m[1;32miris[0m[1;32m] [0m[1;32mAdvertising on [0m[1;32m/gimbal/cmd_pitch[0m[1;32m.[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32m[[0m[1;32miris[0m[1;32m] [0m[1;32mAdvertising on [0m[1;32m/gimbal/cmd_yaw[0m[1;32m.[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mJointPositionController subscribing to Double messages on [[0m[1;32m/gimbal/cmd_roll[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mJointPositionController subscribing to Double messages on [[0m[1;32m/gimbal/cmd_pitch[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mJointPositionController subscribing to Double messages on [[0m[1;32m/gimbal/cmd_yaw[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mGstCameraPlugin: attached to sensor [[0m[1;32mcamera[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mGstCameraPlugin: streaming video to [0m[1;32m127.0.0.1[0m[1;32m:[0m[1;32m5600[0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mLoading plugin [[0m[1;32mgz-rendering-ogre2[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mServing scene information on [[0m[1;32m/world/ship[0m[1;32m/[0m[1;32mscene/info[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mServing graph information on [[0m[1;32m/world/ship[0m[1;32m/[0m[1;32mscene/graph[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mServing full state on [[0m[1;32m/world/ship[0m[1;32m/[0m[1;32mstate[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mServing full state (async) on [[0m[1;32m/world/ship[0m[1;32m/[0m[1;32mstate_async[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mPublishing scene information on [[0m[1;32m/world/ship/scene/info[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mPublishing entity deletions on [[0m[1;32m/world/ship/scene/deletion[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mPublishing state changes on [[0m[1;32m/world/ship/state[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mPublishing pose messages on [[0m[1;32m/world/ship[0m[1;32m/[0m[1;32mpose/info[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mPublishing dynamic pose messages on [[0m[1;32m/world/ship[0m[1;32m/[0m[1;32mdynamic_pose/info[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mFound IMU sensor with name [[0m[1;32mimu_link::imu_sensor[0m[1;32m][0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mGstCameraPlugin: camera name [[0m[1;32miris::pitch_link::camera[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mGstCameraPlugin: image topic [[0m[1;32mworld/ship/model/iris/link/pitch_link/sensor/camera/image[0m[1;32m][0m[1;32m[0m
+[gz sim-1] [1;32m[Msg] [0m[1;32mGstCameraPlugin: enable topic [[0m[1;32mworld/ship/model/iris/link/pitch_link/sensor/camera/image/enable_streaming[0m[1;32m][0m[1;32m[0m
+[gz sim-1] NodeShared::Publish() Error: Interrupted system call
+[marker_detector-8] [INFO] [1796681609.569240711] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image +0.02 m, range along lens 1.06 m, sideways offset 0.02 m
+[pad_mover-10] [INFO] [1796681611.582578922] [pad_mover]: pad is +185.54 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.01 m/s
+[marker_detector-8] [INFO] [1796681612.375459922] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image +0.08 m, range along lens 1.36 m, sideways offset 0.08 m
+[marker_detector-8] [INFO] [1796681616.510848529] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.03 m, down-image +0.01 m, range along lens 0.48 m, sideways offset 0.03 m
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[deck_mover-11] [INFO] [1796681618.157943153] [deck_mover]: deck (moderate_irregular): heave -0.12 m, roll -0.1 deg, pitch -0.4 deg; pad -0.14 m up, +0.00 m to port of its place; furthest from the commanded motion in the last 10 s: 0.003 (m or rad)
+[pad_mover-10] [INFO] [1796681618.790793300] [pad_mover]: pad is +195.65 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[marker_detector-8] [INFO] [1796681620.851129255] [marker_detector]: seen in 9/20 recent frames, 9 of them by the small marker, 0 only after taking a shadow out | right -0.02 m, down-image +0.03 m, range along lens 0.14 m, sideways offset 0.04 m
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: Disarming motors
+[exec -6] AP: DDS: Request for Arming/Disarming : SUCCESS
+[exec -6] DISARMED
+[pad_mover-10] [INFO] [1796681622.478947278] [pad_mover]: Pad speed set to 0.00 m/s
+[marker_detector-8] [INFO] [1796681626.419066003] [marker_detector]: marker not visible in the last 20 frames (seen in 943 of 1120 so far)
+[pad_mover-10] [INFO] [1796681630.068238400] [pad_mover]: pad is +204.41 m east, +0.00 m north of its start point (from Gazebo), commanded speed 1.17 m/s
+[gz sim-1] [1;33m[Wrn] [ArduPilotPlugin.cc:1452] [0m[1;33m[[0m[1;33miris[0m[1;33m] [0m[1;33mDrained n packets: [0m[1;33m1[0m[1;33m[0m
+[marker_detector-8] [INFO] [1796681632.479967740] [marker_detector]: marker not visible in the last 20 frames (seen in 943 of 1140 so far)
+[marker_detector-8] [INFO] [1796681638.135473797] [marker_detector]: marker not visible in the last 20 frames (seen in 943 of 1160 so far)
+[deck_mover-11] [INFO] [1796681640.256415230] [deck_mover]: deck (moderate_irregular): heave -0.08 m, roll -4.6 deg, pitch -0.0 deg; pad -0.08 m up, +0.04 m to port of its place; furthest from the commanded motion in the last 10 s: 0.000 (m or rad)
+[pad_mover-10] [INFO] [1796681640.973714032] [pad_mover]: pad is +207.20 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[exec -6] Flight battery 100 percent
+[marker_detector-8] [INFO] [1796681643.284761340] [marker_detector]: marker not visible in the last 20 frames (seen in 943 of 1180 so far)
+[exec -6] GUIDED> Mode GUIDED
+[exec -6] AP: DDS: Request for Mode Switch : SUCCESS
+[exec -6] AP: DDS: Request for arming received
+[exec -6] AP: Arming motors
+[exec -6] AP: DDS: Request for Arming/Disarming : SUCCESS
+[exec -6] AP: DDS: Request for Takeoff : SUCCESS
+[exec -6] ARMED
+[marker_detector-8] [INFO] [1796681649.952813857] [marker_detector]: marker not visible in the last 20 frames (seen in 943 of 1200 so far)
+[pad_mover-10] [INFO] [1796681652.859673965] [pad_mover]: pad is +207.20 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[marker_detector-8] [INFO] [1796681656.899741455] [marker_detector]: seen in 1/20 recent frames, 1 of them by the small marker, 0 only after taking a shadow out | right -0.01 m, down-image +0.06 m, range along lens 0.14 m, sideways offset 0.06 m
+[exec -6] AP: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+[exec -6] AP: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+[deck_mover-11] [INFO] [1796681661.190175471] [deck_mover]: deck (moderate_irregular): heave +0.19 m, roll -0.5 deg, pitch -0.4 deg; pad +0.16 m up, +0.00 m to port of its place; furthest from the commanded motion in the last 10 s: 0.002 (m or rad)
+[marker_detector-8] [INFO] [1796681661.447049071] [marker_detector]: seen in 20/20 recent frames, 3 of them by the small marker, 0 only after taking a shadow out | right +0.00 m, down-image +0.11 m, range along lens 4.95 m, sideways offset 0.11 m
+[pad_mover-10] [INFO] [1796681661.860425173] [pad_mover]: pad is +207.20 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[marker_detector-8] [INFO] [1796681665.141001512] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.02 m, down-image +0.10 m, range along lens 5.38 m, sideways offset 0.10 m
+[exec -6] ALT_HOLD> Mode ALT_HOLD
+[exec -6] AP: DDS: Request for Mode Switch : SUCCESS
+[pad_mover-10] [INFO] [1796681669.023417577] [pad_mover]: Pad speed set to 2.00 m/s
+[pad_mover-10] [INFO] [1796681669.082791578] [pad_mover]: pad is +207.20 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.01 m/s
+[marker_detector-8] [INFO] [1796681669.826817991] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.03 m, down-image +0.08 m, range along lens 5.23 m, sideways offset 0.08 m
+[marker_detector-8] [INFO] [1796681673.706600550] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.03 m, down-image +0.05 m, range along lens 5.40 m, sideways offset 0.06 m
+[deck_mover-11] [INFO] [1796681675.536775405] [deck_mover]: deck (moderate_irregular): heave -0.02 m, roll +3.3 deg, pitch -0.1 deg; pad -0.03 m up, -0.03 m to port of its place; furthest from the commanded motion in the last 10 s: 0.002 (m or rad)
+[pad_mover-10] [INFO] [1796681675.999524793] [pad_mover]: pad is +210.35 m east, +0.00 m north of its start point (from Gazebo), commanded speed 1.27 m/s
+[marker_detector-8] [INFO] [1796681678.246687338] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.09 m, down-image -0.12 m, range along lens 5.14 m, sideways offset 0.15 m
+[marker_detector-8] [INFO] [1796681681.979529801] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.28 m, down-image -0.06 m, range along lens 5.32 m, sideways offset 0.29 m
+[pad_mover-10] [INFO] [1796681683.351801297] [pad_mover]: pad is +219.25 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681687.175409609] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.02 m, down-image +0.09 m, range along lens 5.32 m, sideways offset 0.09 m
+[deck_mover-11] [INFO] [1796681690.895769773] [deck_mover]: deck (moderate_irregular): heave +0.03 m, roll -0.6 deg, pitch -0.4 deg; pad +0.01 m up, +0.01 m to port of its place; furthest from the commanded motion in the last 10 s: 0.001 (m or rad)
+[pad_mover-10] [INFO] [1796681691.347008069] [pad_mover]: pad is +229.25 m east, +0.00 m north of its start point (from Gazebo), commanded speed 1.99 m/s
+[marker_detector-8] [INFO] [1796681691.692164065] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image +0.02 m, range along lens 3.78 m, sideways offset 0.02 m
+[marker_detector-8] [INFO] [1796681696.801973311] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image -0.06 m, range along lens 2.53 m, sideways offset 0.06 m
+[pad_mover-10] [INFO] [1796681700.569974865] [pad_mover]: pad is +239.25 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681702.140329545] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.03 m, down-image +0.06 m, range along lens 2.12 m, sideways offset 0.07 m
+[gz sim-1] [1;33m[Wrn] [ArduPilotPlugin.cc:1599] [0m[1;33mArduPilot controller has reset[0m
+[exec -6] Flight battery 100 percent
+[marker_detector-8] [INFO] [1796681705.481563310] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.10 m, down-image +0.06 m, range along lens 1.72 m, sideways offset 0.12 m
+[deck_mover-11] [INFO] [1796681707.676840889] [deck_mover]: deck (moderate_irregular): heave +0.09 m, roll +0.5 deg, pitch -0.7 deg; pad +0.05 m up, -0.00 m to port of its place; furthest from the commanded motion in the last 10 s: 0.001 (m or rad)
+[pad_mover-10] [INFO] [1796681708.266353883] [pad_mover]: pad is +249.25 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681709.892115367] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.03 m, down-image +0.01 m, range along lens 2.02 m, sideways offset 0.03 m
+[marker_detector-8] [INFO] [1796681713.167264279] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.04 m, down-image +0.03 m, range along lens 1.79 m, sideways offset 0.05 m
+[pad_mover-10] [INFO] [1796681715.183954502] [pad_mover]: pad is +259.25 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681717.394926218] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image +0.03 m, range along lens 1.98 m, sideways offset 0.04 m
+[marker_detector-8] [INFO] [1796681721.370272182] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.00 m, down-image -0.13 m, range along lens 1.86 m, sideways offset 0.13 m
+[deck_mover-11] [INFO] [1796681721.931832790] [deck_mover]: deck (moderate_irregular): heave +0.13 m, roll +6.4 deg, pitch -1.3 deg; pad +0.05 m up, -0.05 m to port of its place; furthest from the commanded motion in the last 10 s: 0.001 (m or rad)
+[pad_mover-10] [INFO] [1796681722.376553896] [pad_mover]: pad is +269.25 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681725.506169141] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.03 m, down-image +0.14 m, range along lens 1.97 m, sideways offset 0.14 m
+[pad_mover-10] [INFO] [1796681728.955263145] [pad_mover]: pad is +279.25 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681729.841952835] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.01 m, down-image +0.01 m, range along lens 1.77 m, sideways offset 0.02 m
+[marker_detector-8] [INFO] [1796681733.644383093] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.00 m, down-image +0.10 m, range along lens 1.61 m, sideways offset 0.10 m
+[deck_mover-11] [INFO] [1796681735.788661572] [deck_mover]: deck (moderate_irregular): heave +0.20 m, roll +0.8 deg, pitch -0.5 deg; pad +0.17 m up, -0.01 m to port of its place; furthest from the commanded motion in the last 10 s: 0.002 (m or rad)
+[pad_mover-10] [INFO] [1796681736.241973470] [pad_mover]: pad is +289.25 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681737.179642365] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image +0.00 m, range along lens 0.69 m, sideways offset 0.01 m
+[marker_detector-8] [INFO] [1796681741.673693739] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.01 m, down-image +0.03 m, range along lens 0.93 m, sideways offset 0.03 m
+[exec -6] AP: EKF3 IMU1 stopped aiding
+[exec -6] AP: EKF3 IMU0 stopped aiding
+[exec -6] AP: EKF3 IMU1 started relative aiding
+[exec -6] AP: EKF3 IMU0 started relative aiding
+[pad_mover-10] [INFO] [1796681743.380497929] [pad_mover]: pad is +299.35 m east, +0.00 m north of its start point (from Gazebo), commanded speed 1.99 m/s
+[marker_detector-8] [INFO] [1796681745.399706513] [marker_detector]: seen in 20/20 recent frames, 3 of them by the small marker, 2 only after taking a shadow out | right +0.02 m, down-image +0.02 m, range along lens 0.28 m, sideways offset 0.03 m
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[exec -6] AP: EKF3 IMU1 fusing optical flow
+[exec -6] AP: EKF3 IMU0 fusing optical flow
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: Disarming motors
+[exec -6] AP: DDS: Request for Arming/Disarming : SUCCESS
+[marker_detector-8] [INFO] [1796681750.994902769] [marker_detector]: seen in 1/20 recent frames, 1 of them by the small marker, 0 only after taking a shadow out | right +0.02 m, down-image +0.03 m, range along lens 0.16 m, sideways offset 0.03 m
+[pad_mover-10] [INFO] [1796681751.047411069] [pad_mover]: Pad speed set to 0.00 m/s
+[exec -6] DISARMED
+[deck_mover-11] [INFO] [1796681752.581113775] [deck_mover]: deck (moderate_irregular): heave -0.49 m, roll +1.5 deg, pitch -0.7 deg; pad -0.53 m up, -0.01 m to port of its place; furthest from the commanded motion in the last 10 s: 0.004 (m or rad)
+[pad_mover-10] [INFO] [1796681753.513280981] [pad_mover]: pad is +309.30 m east, +0.00 m north of its start point (from Gazebo), commanded speed 1.72 m/s
+[marker_detector-8] [INFO] [1796681756.667567199] [marker_detector]: marker not visible in the last 20 frames (seen in 1365 of 1680 so far)
+[marker_detector-8] [INFO] [1796681762.680516985] [marker_detector]: marker not visible in the last 20 frames (seen in 1365 of 1700 so far)
+[exec -6] Flight battery 100 percent
+[pad_mover-10] [INFO] [1796681764.921769066] [pad_mover]: pad is +314.84 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.47 m/s
+[marker_detector-8] [INFO] [1796681768.625523343] [marker_detector]: marker not visible in the last 20 frames (seen in 1365 of 1720 so far)
+[marker_detector-8] [INFO] [1796681773.721230530] [marker_detector]: marker not visible in the last 20 frames (seen in 1365 of 1740 so far)
+[deck_mover-11] [INFO] [1796681775.082135727] [deck_mover]: deck (moderate_irregular): heave -0.00 m, roll -0.3 deg, pitch +0.5 deg; pad +0.03 m up, +0.00 m to port of its place; furthest from the commanded motion in the last 10 s: 0.001 (m or rad)
+[pad_mover-10] [INFO] [1796681776.108619956] [pad_mover]: pad is +315.30 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[exec -6] GUIDED> Mode GUIDED
+[exec -6] AP: DDS: Request for Mode Switch : SUCCESS
+[exec -6] AP: DDS: Request for arming received
+[exec -6] AP: Arming motors
+[exec -6] AP: DDS: Request for Arming/Disarming : SUCCESS
+[exec -6] AP: DDS: Request for Takeoff : SUCCESS
+[exec -6] ARMED
+[marker_detector-8] [INFO] [1796681779.675404475] [marker_detector]: marker not visible in the last 20 frames (seen in 1365 of 1760 so far)
+[pad_mover-10] [INFO] [1796681785.518019581] [pad_mover]: pad is +315.30 m east, -0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[marker_detector-8] [INFO] [1796681785.771673579] [marker_detector]: seen in 10/20 recent frames, 7 of them by the small marker, 0 only after taking a shadow out | right -0.01 m, down-image -0.04 m, range along lens 1.39 m, sideways offset 0.04 m
+[exec -6] AP: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+[exec -6] AP: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+[marker_detector-8] [INFO] [1796681789.736864658] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image +0.03 m, range along lens 5.25 m, sideways offset 0.03 m
+[gz sim-1] [1;33m[Wrn] [ArduPilotPlugin.cc:1452] [0m[1;33m[[0m[1;33miris[0m[1;33m] [0m[1;33mDrained n packets: [0m[1;33m1[0m[1;33m[0m
+[deck_mover-11] [INFO] [1796681791.697215147] [deck_mover]: deck (moderate_irregular): heave +0.25 m, roll +5.1 deg, pitch -0.4 deg; pad +0.22 m up, -0.04 m to port of its place; furthest from the commanded motion in the last 10 s: 0.002 (m or rad)
+[pad_mover-10] [INFO] [1796681792.228216043] [pad_mover]: pad is +315.30 m east, -0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[exec -6] ALT_HOLD> Mode ALT_HOLD
+[exec -6] AP: DDS: Request for Mode Switch : SUCCESS
+[marker_detector-8] [INFO] [1796681794.178198131] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.02 m, down-image +0.06 m, range along lens 5.42 m, sideways offset 0.06 m
+[pad_mover-10] [INFO] [1796681795.539842622] [pad_mover]: Pad speed set to 2.00 m/s
+[marker_detector-8] [INFO] [1796681797.966348507] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.54 m, down-image -0.05 m, range along lens 5.43 m, sideways offset 0.54 m
+[pad_mover-10] [INFO] [1796681798.922491001] [pad_mover]: pad is +316.06 m east, -0.00 m north of its start point (from Gazebo), commanded speed 0.63 m/s
+[marker_detector-8] [INFO] [1796681801.974213589] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.19 m, down-image +0.10 m, range along lens 5.24 m, sideways offset 0.22 m
+[deck_mover-11] [INFO] [1796681805.167801177] [deck_mover]: deck (moderate_irregular): heave +0.05 m, roll +0.0 deg, pitch -0.1 deg; pad +0.05 m up, -0.00 m to port of its place; furthest from the commanded motion in the last 10 s: 0.003 (m or rad)
+[marker_detector-8] [INFO] [1796681805.437836676] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.15 m, down-image +0.04 m, range along lens 5.31 m, sideways offset 0.16 m
+[pad_mover-10] [INFO] [1796681805.661794875] [pad_mover]: pad is +322.28 m east, -0.00 m north of its start point (from Gazebo), commanded speed 1.88 m/s
+[gz sim-1] [1;33m[Wrn] [ArduPilotPlugin.cc:1599] [0m[1;33mArduPilot controller has reset[0m
+[marker_detector-8] [INFO] [1796681809.194312676] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.33 m, down-image +0.01 m, range along lens 5.51 m, sideways offset 0.33 m
+[marker_detector-8] [INFO] [1796681812.673058690] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.05 m, down-image +0.00 m, range along lens 5.34 m, sideways offset 0.05 m
+[pad_mover-10] [INFO] [1796681812.947856691] [pad_mover]: pad is +332.35 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681816.280785194] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.00 m, down-image +0.03 m, range along lens 5.27 m, sideways offset 0.03 m
+[deck_mover-11] [INFO] [1796681819.453863276] [deck_mover]: deck (moderate_irregular): heave +0.13 m, roll -1.1 deg, pitch +0.1 deg; pad +0.14 m up, +0.01 m to port of its place; furthest from the commanded motion in the last 10 s: 0.002 (m or rad)
+[pad_mover-10] [INFO] [1796681820.189797172] [pad_mover]: pad is +342.35 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681820.436406271] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image -0.05 m, range along lens 3.84 m, sideways offset 0.05 m
+[exec -6] Flight battery 100 percent
+[marker_detector-8] [INFO] [1796681823.731675046] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.05 m, down-image +0.06 m, range along lens 2.95 m, sideways offset 0.08 m
+[pad_mover-10] [INFO] [1796681826.704394693] [pad_mover]: pad is +352.35 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681827.504612678] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.04 m, down-image +0.04 m, range along lens 1.94 m, sideways offset 0.06 m
+[marker_detector-8] [INFO] [1796681831.519958509] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.03 m, down-image +0.04 m, range along lens 1.73 m, sideways offset 0.05 m
+[gz sim-1] [1;33m[Wrn] [ArduPilotPlugin.cc:1452] [0m[1;33m[[0m[1;33miris[0m[1;33m] [0m[1;33mDrained n packets: [0m[1;33m1[0m[1;33m[0m
+[deck_mover-11] [INFO] [1796681833.087017396] [deck_mover]: deck (moderate_irregular): heave +0.00 m, roll +1.8 deg, pitch +0.2 deg; pad +0.02 m up, -0.02 m to port of its place; furthest from the commanded motion in the last 10 s: 0.003 (m or rad)
+[pad_mover-10] [INFO] [1796681833.732824691] [pad_mover]: pad is +362.35 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681835.236495778] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.05 m, down-image +0.00 m, range along lens 2.21 m, sideways offset 0.05 m
+[marker_detector-8] [INFO] [1796681839.422726645] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image +0.07 m, range along lens 1.83 m, sideways offset 0.07 m
+[pad_mover-10] [INFO] [1796681840.621074244] [pad_mover]: pad is +372.45 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681844.125966240] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.00 m, down-image +0.09 m, range along lens 1.50 m, sideways offset 0.09 m
+[deck_mover-11] [INFO] [1796681846.881674237] [deck_mover]: deck (moderate_irregular): heave -0.30 m, roll +2.6 deg, pitch -0.5 deg; pad -0.33 m up, -0.02 m to port of its place; furthest from the commanded motion in the last 10 s: 0.003 (m or rad)
+[marker_detector-8] [INFO] [1796681847.338738739] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.00 m, down-image -0.03 m, range along lens 2.14 m, sideways offset 0.03 m
+[pad_mover-10] [INFO] [1796681847.634380647] [pad_mover]: pad is +382.45 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681850.513478232] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.02 m, down-image +0.04 m, range along lens 1.62 m, sideways offset 0.05 m
+[marker_detector-8] [INFO] [1796681854.134960738] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image -0.01 m, range along lens 1.56 m, sideways offset 0.01 m
+[pad_mover-10] [INFO] [1796681854.668333753] [pad_mover]: pad is +392.45 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681858.052998335] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.00 m, down-image +0.06 m, range along lens 1.85 m, sideways offset 0.06 m
+[deck_mover-11] [INFO] [1796681860.821158799] [deck_mover]: deck (moderate_irregular): heave +0.23 m, roll +2.2 deg, pitch -1.9 deg; pad +0.12 m up, -0.02 m to port of its place; furthest from the commanded motion in the last 10 s: 0.004 (m or rad)
+[marker_detector-8] [INFO] [1796681861.451674814] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.03 m, down-image +0.01 m, range along lens 1.02 m, sideways offset 0.03 m
+[pad_mover-10] [INFO] [1796681861.562193717] [pad_mover]: pad is +402.45 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681865.646708559] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 1 only after taking a shadow out | right -0.01 m, down-image +0.02 m, range along lens 1.29 m, sideways offset 0.02 m
+[pad_mover-10] [INFO] [1796681868.172736463] [pad_mover]: pad is +412.45 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[gz sim-1] [1;33m[Wrn] [ArduPilotPlugin.cc:1452] [0m[1;33m[[0m[1;33miris[0m[1;33m] [0m[1;33mDrained n packets: [0m[1;33m1[0m[1;33m[0m
+[marker_detector-8] [INFO] [1796681869.363069664] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.00 m, down-image +0.04 m, range along lens 0.75 m, sideways offset 0.04 m
+[marker_detector-8] [INFO] [1796681873.142863883] [marker_detector]: seen in 20/20 recent frames, 8 of them by the small marker, 3 only after taking a shadow out | right -0.00 m, down-image +0.03 m, range along lens 0.23 m, sideways offset 0.03 m
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[deck_mover-11] [INFO] [1796681874.214036393] [deck_mover]: deck (moderate_irregular): heave -0.23 m, roll -2.1 deg, pitch -1.4 deg; pad -0.32 m up, +0.02 m to port of its place; furthest from the commanded motion in the last 10 s: 0.004 (m or rad)
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[pad_mover-10] [INFO] [1796681875.472710905] [pad_mover]: pad is +422.55 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: Disarming motors
+[exec -6] AP: DDS: Request for Arming/Disarming : SUCCESS
+[pad_mover-10] [INFO] [1796681877.376139923] [pad_mover]: Pad speed set to 0.00 m/s
+[marker_detector-8] [INFO] [1796681877.392762623] [marker_detector]: seen in 3/20 recent frames, 3 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image +0.05 m, range along lens 0.14 m, sideways offset 0.05 m
+[exec -6] DISARMED
+[exec -6] Flight battery 100 percent
+[marker_detector-8] [INFO] [1796681883.973683155] [marker_detector]: marker not visible in the last 20 frames (seen in 1838 of 2280 so far)
+[pad_mover-10] [INFO] [1796681886.458357916] [pad_mover]: pad is +430.42 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.96 m/s
+[marker_detector-8] [INFO] [1796681889.187525936] [marker_detector]: marker not visible in the last 20 frames (seen in 1838 of 2300 so far)
+[marker_detector-8] [INFO] [1796681895.313476931] [marker_detector]: marker not visible in the last 20 frames (seen in 1838 of 2320 so far)
+[deck_mover-11] [INFO] [1796681896.299086335] [deck_mover]: deck (moderate_irregular): heave +0.05 m, roll -2.3 deg, pitch +1.9 deg; pad +0.17 m up, +0.03 m to port of its place; furthest from the commanded motion in the last 10 s: 0.001 (m or rad)
+[pad_mover-10] [INFO] [1796681897.444925438] [pad_mover]: pad is +432.30 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[marker_detector-8] [INFO] [1796681901.623543352] [marker_detector]: marker not visible in the last 20 frames (seen in 1838 of 2340 so far)
+[exec -6] GUIDED> Mode GUIDED
+[exec -6] AP: DDS: Request for Mode Switch : SUCCESS
+[exec -6] AP: DDS: Request for arming received
+[exec -6] AP: Arming motors
+[exec -6] AP: DDS: Request for Arming/Disarming : SUCCESS
+[exec -6] AP: DDS: Request for Takeoff : SUCCESS
+[exec -6] ARMED
+[marker_detector-8] [INFO] [1796681907.442486738] [marker_detector]: marker not visible in the last 20 frames (seen in 1838 of 2360 so far)
+[pad_mover-10] [INFO] [1796681909.303554728] [pad_mover]: pad is +432.30 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[gz sim-1] [1;33m[Wrn] [ArduPilotPlugin.cc:1599] [0m[1;33mArduPilot controller has reset[0m
+[marker_detector-8] [INFO] [1796681912.918357621] [marker_detector]: seen in 9/20 recent frames, 4 of them by the small marker, 0 only after taking a shadow out | right -0.01 m, down-image +0.11 m, range along lens 1.19 m, sideways offset 0.11 m
+[exec -6] AP: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+[exec -6] AP: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+[deck_mover-11] [INFO] [1796681915.593951725] [deck_mover]: deck (moderate_irregular): heave -0.13 m, roll +3.4 deg, pitch +0.3 deg; pad -0.11 m up, -0.03 m to port of its place; furthest from the commanded motion in the last 10 s: 0.002 (m or rad)
+[marker_detector-8] [INFO] [1796681915.701671525] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.04 m, down-image +0.14 m, range along lens 5.22 m, sideways offset 0.14 m
+[pad_mover-10] [INFO] [1796681916.565427926] [pad_mover]: pad is +432.30 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[marker_detector-8] [INFO] [1796681919.391800730] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image +0.06 m, range along lens 5.29 m, sideways offset 0.06 m
+[exec -6] ALT_HOLD> Mode ALT_HOLD
+[exec -6] AP: DDS: Request for Mode Switch : SUCCESS
+[pad_mover-10] [INFO] [1796681922.863823328] [pad_mover]: Pad speed set to 2.00 m/s
+[pad_mover-10] [INFO] [1796681924.206761327] [pad_mover]: pad is +432.38 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.21 m/s
+[marker_detector-8] [INFO] [1796681925.305316026] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.66 m, down-image -0.18 m, range along lens 5.50 m, sideways offset 0.69 m
+[marker_detector-8] [INFO] [1796681929.019369739] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.21 m, down-image +0.10 m, range along lens 5.25 m, sideways offset 0.23 m
+[deck_mover-11] [INFO] [1796681930.711447054] [deck_mover]: deck (moderate_irregular): heave +0.08 m, roll -3.9 deg, pitch -0.6 deg; pad +0.04 m up, +0.03 m to port of its place; furthest from the commanded motion in the last 10 s: 0.002 (m or rad)
+[pad_mover-10] [INFO] [1796681931.556832162] [pad_mover]: pad is +436.54 m east, +0.00 m north of its start point (from Gazebo), commanded speed 1.46 m/s
+[marker_detector-8] [INFO] [1796681932.411876469] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.15 m, down-image +0.04 m, range along lens 5.37 m, sideways offset 0.16 m
+[marker_detector-8] [INFO] [1796681936.244948715] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.05 m, down-image +0.07 m, range along lens 5.38 m, sideways offset 0.09 m
+[pad_mover-10] [INFO] [1796681938.937892875] [pad_mover]: pad is +445.95 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681939.757132093] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.03 m, down-image +0.03 m, range along lens 5.34 m, sideways offset 0.04 m
+[marker_detector-8] [INFO] [1796681943.174949768] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.00 m, down-image +0.08 m, range along lens 5.38 m, sideways offset 0.08 m
+[exec -6] Flight battery 100 percent
+[deck_mover-11] [INFO] [1796681944.617441686] [deck_mover]: deck (moderate_irregular): heave -0.06 m, roll +1.6 deg, pitch +1.3 deg; pad +0.01 m up, -0.02 m to port of its place; furthest from the commanded motion in the last 10 s: 0.001 (m or rad)
+[pad_mover-10] [INFO] [1796681945.361988094] [pad_mover]: pad is +455.95 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681946.725358409] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.11 m, down-image -0.08 m, range along lens 5.26 m, sideways offset 0.13 m
+[marker_detector-8] [INFO] [1796681950.744897154] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.01 m, down-image -0.03 m, range along lens 4.25 m, sideways offset 0.03 m
+[pad_mover-10] [INFO] [1796681951.802434165] [pad_mover]: pad is +466.05 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681953.465718481] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.06 m, down-image -0.05 m, range along lens 2.73 m, sideways offset 0.08 m
+[marker_detector-8] [INFO] [1796681957.318816618] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.02 m, down-image +0.06 m, range along lens 2.16 m, sideways offset 0.06 m
+[deck_mover-11] [INFO] [1796681957.409673719] [deck_mover]: deck (moderate_irregular): heave +0.02 m, roll +0.5 deg, pitch -0.1 deg; pad +0.02 m up, -0.00 m to port of its place; furthest from the commanded motion in the last 10 s: 0.001 (m or rad)
+[pad_mover-10] [INFO] [1796681958.119491426] [pad_mover]: pad is +476.05 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681960.548196752] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.00 m, down-image +0.02 m, range along lens 2.06 m, sideways offset 0.02 m
+[marker_detector-8] [INFO] [1796681964.466297398] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.07 m, down-image +0.02 m, range along lens 2.06 m, sideways offset 0.07 m
+[pad_mover-10] [INFO] [1796681965.334594108] [pad_mover]: pad is +486.05 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681968.136842434] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.08 m, down-image +0.03 m, range along lens 1.80 m, sideways offset 0.09 m
+[deck_mover-11] [INFO] [1796681971.145941641] [deck_mover]: deck (moderate_irregular): heave -0.30 m, roll -0.0 deg, pitch -1.4 deg; pad -0.39 m up, +0.00 m to port of its place; furthest from the commanded motion in the last 10 s: 0.003 (m or rad)
+[marker_detector-8] [INFO] [1796681971.830336743] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.00 m, down-image +0.04 m, range along lens 2.04 m, sideways offset 0.04 m
+[pad_mover-10] [INFO] [1796681972.007838243] [pad_mover]: pad is +496.15 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681975.947916852] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.00 m, down-image -0.03 m, range along lens 1.40 m, sideways offset 0.03 m
+[pad_mover-10] [INFO] [1796681978.879572256] [pad_mover]: pad is +506.15 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681980.427619858] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.04 m, down-image +0.05 m, range along lens 1.78 m, sideways offset 0.07 m
+[marker_detector-8] [INFO] [1796681984.264541364] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.00 m, down-image +0.00 m, range along lens 1.63 m, sideways offset 0.00 m
+[deck_mover-11] [INFO] [1796681984.519568264] [deck_mover]: deck (moderate_irregular): heave +0.10 m, roll +1.1 deg, pitch -0.8 deg; pad +0.05 m up, -0.01 m to port of its place; furthest from the commanded motion in the last 10 s: 0.002 (m or rad)
+[pad_mover-10] [INFO] [1796681985.449611467] [pad_mover]: pad is +516.15 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681988.419196676] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right -0.02 m, down-image +0.07 m, range along lens 1.32 m, sideways offset 0.07 m
+[gz sim-1] NodeShared::Publish() Error: Interrupted system call
+[pad_mover-10] [INFO] [1796681991.756163187] [pad_mover]: pad is +526.15 m east, +0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[marker_detector-8] [INFO] [1796681991.858305487] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 0 only after taking a shadow out | right +0.02 m, down-image +0.07 m, range along lens 1.16 m, sideways offset 0.08 m
+[marker_detector-8] [INFO] [1796681995.159356407] [marker_detector]: seen in 20/20 recent frames, 0 of them by the small marker, 3 only after taking a shadow out | right -0.03 m, down-image +0.02 m, range along lens 0.64 m, sideways offset 0.04 m
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[deck_mover-11] [INFO] [1796681998.133109225] [deck_mover]: deck (moderate_irregular): heave -0.13 m, roll +2.9 deg, pitch +0.0 deg; pad -0.13 m up, -0.03 m to port of its place; furthest from the commanded motion in the last 10 s: 0.003 (m or rad)
+[marker_detector-8] [INFO] [1796681998.927799530] [marker_detector]: seen in 20/20 recent frames, 14 of them by the small marker, 2 only after taking a shadow out | right +0.03 m, down-image +0.01 m, range along lens 0.09 m, sideways offset 0.03 m
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[pad_mover-10] [INFO] [1796681999.483310733] [pad_mover]: pad is +536.15 m east, -0.00 m north of its start point (from Gazebo), commanded speed 2.00 m/s
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: DDS: Request for Arming/Disarming : FAIL
+[exec -6] AP: DDS: Request for disarming received
+[exec -6] AP: Disarming motors
+[exec -6] AP: DDS: Request for Arming/Disarming : SUCCESS
+[pad_mover-10] [INFO] [1796682001.510288435] [pad_mover]: Pad speed set to 0.00 m/s
+[exec -6] DISARMED
+[exec -6] Flight battery 100 percent
+[marker_detector-8] [INFO] [1796682004.156771837] [marker_detector]: seen in 20/20 recent frames, 20 of them by the small marker, 0 only after taking a shadow out | right +0.03 m, down-image +0.01 m, range along lens 0.09 m, sideways offset 0.03 m
+[gz sim-1] [1;33m[Wrn] [ArduPilotPlugin.cc:1599] [0m[1;33mArduPilot controller has reset[0m
+[marker_detector-8] [INFO] [1796682009.718980543] [marker_detector]: seen in 20/20 recent frames, 20 of them by the small marker, 0 only after taking a shadow out | right +0.03 m, down-image +0.01 m, range along lens 0.09 m, sideways offset 0.03 m
+[pad_mover-10] [INFO] [1796682010.697443844] [pad_mover]: pad is +544.12 m east, +0.00 m north of its start point (from Gazebo), commanded speed 0.99 m/s
+[marker_detector-8] [INFO] [1796682015.314712549] [marker_detector]: seen in 20/20 recent frames, 20 of them by the small marker, 0 only after taking a shadow out | right +0.03 m, down-image +0.01 m, range along lens 0.09 m, sideways offset 0.03 m
+[deck_mover-11] [INFO] [1796682020.772498556] [deck_mover]: deck (moderate_irregular): heave -0.15 m, roll +1.0 deg, pitch +0.7 deg; pad -0.10 m up, -0.01 m to port of its place; furthest from the commanded motion in the last 10 s: 0.000 (m or rad)
+[pad_mover-10] [INFO] [1796682022.336131258] [pad_mover]: pad is +546.10 m east, -0.00 m north of its start point (from Gazebo), commanded speed 0.00 m/s
+[marker_detector-8] [INFO] [1796682023.696556459] [marker_detector]: seen in 20/20 recent frames, 20 of them by the small marker, 0 only after taking a shadow out | right +0.03 m, down-image +0.01 m, range along lens 0.09 m, sideways offset 0.03 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [relay-12]: sending signal 'SIGINT' to process[relay-12]
+[INFO] [deck_mover-11]: sending signal 'SIGINT' to process[deck_mover-11]
+[INFO] [pad_mover-10]: sending signal 'SIGINT' to process[pad_mover-10]
+[INFO] [parameter_bridge-9]: sending signal 'SIGINT' to process[parameter_bridge-9]
+[INFO] [marker_detector-8]: sending signal 'SIGINT' to process[marker_detector-8]
+[INFO] [exec -6]: sending signal 'SIGINT' to process[exec -6]
+[INFO] [dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5]: sending signal 'SIGINT' to process[dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5]
+[INFO] [micro_ros_agent-4]: sending signal 'SIGINT' to process[micro_ros_agent-4]
+[ERROR] [dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 -5]: process has died [pid 16401, exit code -2, cmd 'exec arducopter --model json --speedup 1 --slave 0 --sim-address=127.0.0.1 --instance 0 --defaults /home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/copter.parm,/home/thomas/ardu_ws/install/ardupilot_gazebo/share/ardupilot_gazebo/config/gazebo-iris-gimbal.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/camera_down.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/optical_flow.parm,/home/thomas/ardu_ws/install/ship_landing/share/ship_landing/config/ship.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_udp.parm,/home/thomas/ardu_ws/install/ardupilot_sitl/share/ardupilot_sitl/config/default_params/dds_use_ns.parm --use_sim_time True --synthetic-clock --sysid 1 '].
+[INFO] [parameter_bridge-3]: sending signal 'SIGINT' to process[parameter_bridge-3]
+[INFO] [robot_state_publisher-2]: sending signal 'SIGINT' to process[robot_state_publisher-2]
+[ERROR] [micro_ros_agent-4]: process has died [pid 16399, exit code -2, cmd '/home/thomas/ardu_ws/install/micro_ros_agent/lib/micro_ros_agent/micro_ros_agent udp4 --middleware dds --verbose 4 --port 2019 --ros-args -r __node:=micro_ros_agent -r __ns:=/iris'].
+[INFO] [gz sim-1]: sending signal 'SIGINT' to process[gz sim-1]
+[relay-12] [INFO] [1796682027.002079162] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[pad_mover-10] [INFO] [1796682027.009266262] [pad_mover]: Pad stopped.
+[parameter_bridge-9] [INFO] [1796682027.009610362] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-3] [INFO] [1796682027.026521162] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-2] [INFO] [1796682027.029555862] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[exec -6] Unloading module link
+[exec -6] Unloading module signing
+[exec -6] Unloading module log
+[exec -6] Unloading module wp
+[exec -6] Unloading module rally
+[exec -6] Unloading module fence
+[exec -6] Unloading module ftp
+[exec -6] Unloading module param
+[exec -6] Unloading module relay
+[exec -6] Unloading module tuneopt
+[exec -6] Unloading module arm
+[exec -6] Unloading module mode
+[exec -6] Unloading module calibration
+[exec -6] Unloading module rc
+[exec -6] Unloading module auxopt
+[exec -6] Unloading module misc
+[exec -6] Unloading module cmdlong
+[exec -6] Unloading module battery
+[exec -6] Unloading module terrain
+[exec -6] Unloading module output
+[exec -6] Unloading module adsb
+[exec -6] Unloading module layout
+[INFO] [relay-12]: process has finished cleanly [pid 16431]
+[INFO] [parameter_bridge-9]: process has finished cleanly [pid 16425]
+[INFO] [robot_state_publisher-2]: process has finished cleanly [pid 16394]
+[INFO] [parameter_bridge-3]: process has finished cleanly [pid 16397]
+[ERROR] [exec -6]: process has died [pid 16411, exit code 1, cmd 'exec  mavproxy.py  --out 127.0.0.1:14550  --out  127.0.0.1:14551  --master tcp:127.0.0.1:5760  --sitl 127.0.0.1:5501  --non-interactive '].
+[INFO] [pad_mover-10]: process has finished cleanly [pid 16427]
+[INFO] [marker_detector-8]: process has finished cleanly [pid 16422]
+[INFO] [deck_mover-11]: process has finished cleanly [pid 16429]
+[ERROR] [gz sim-1]: process has died [pid 16392, exit code -15, cmd 'ruby /usr/bin/gz sim -v3 -s -r /home/thomas/ardu_ws/install/ship_landing/share/ship_landing/worlds/ship.sdf --force-version 8'].

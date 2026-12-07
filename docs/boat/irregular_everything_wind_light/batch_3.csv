@@ -1,0 +1,6 @@
+batch,seed,trial,pattern,pad_speed,outcome,reason,start_east,start_north,wait,error_east,error_north,error,drone_z,pad_v_east,pad_v_north,pad_velocity_change,along,across,estimated_east,estimated_north,track_time,final_attempts,stop_delay,land_mode,detections,sea,touch_speed,deck_rate,deck_tilt
+batch3,3,1,straight,2.0,landed,,-2.015,-0.575,4.44,-0.0115,-0.0284,0.0307,0.195,2.002,-0.0,0.002,-0.0115,-0.0284,-0.026,-0.009,60.85,1,2.0,0,748,moderate_irregular,0.345,-0.219,4.603
+batch3,3,2,straight,2.0,landed,,-2.119,-2.138,0.79,-0.0358,-0.0462,0.0584,0.195,2.0,-0.0,0.004,-0.0358,-0.0462,-0.032,-0.057,39.55,1,1.8,0,447,moderate_irregular,0.031,-0.12,0.479
+batch3,3,3,straight,2.0,landed,,0.801,-1.307,3.11,-0.0972,0.2473,0.2658,0.195,1.985,0.0,0.027,-0.0972,0.2473,-0.002,0.025,47.2,1,1.7,0,441,moderate_irregular,0.494,-0.072,1.068
+batch3,3,4,straight,2.0,landed,,2.085,-0.057,5.64,-0.0677,-0.0873,0.1105,0.195,1.999,0.0,0.001,-0.0677,-0.0873,-0.019,-0.076,47.2,1,1.2,0,442,moderate_irregular,0.085,0.039,2.384
+batch3,3,5,straight,2.0,failed,Hold ended early: The pad is more than 8 m away,-3.552,0.532,7.67,,,,,,,,,,,,,0,,0,404,moderate_irregular,,,

@@ -596,7 +596,7 @@ While following the boat the drone is not pushed off to one side on average. Dur
 
 ## Everything together
 
-**One flight so far, and it missed the pad.** Poor camera, shadow edge across the pattern, harsh sensors and strong wind at once, in the moderate irregular sea (`irregular_everything_check`). The drone came down 86 cm from the centre, on the deck beside the pad. What happened, from the flight record:
+**Two flights with every condition at its hard level, and neither landed on the pad.** The first: poor camera, shadow edge across the pattern, harsh sensors and strong wind at once, in the moderate irregular sea (`irregular_everything_check`). The drone came down 86 cm from the centre, on the deck beside the pad. What happened, from the flight record:
 
 1. **The hold was loose all the way down.** In the strong wind with every camera image 0.15 s late, the drone was typically 10 to 40 cm from the centre and once nearly a metre. Either condition alone had been held far closer (strong wind: 9.8 cm at the median; poor camera: 4 cm).
 2. **About 1 m above the deck the pad was seen only now and then.** At that height the large marker no longer fits in the image and the small one is still small; with frames dropped and a shadow on top, sightings were up to a second apart.
@@ -609,6 +609,15 @@ Steps 3 and 4 are faults, and both are changed, **not yet flown**:
 - The lander accepts "standing on the pad" only while the pad was seen within the last 0.4 s, never on a height carried forward.
 
 Step 1 is not a fault but a limit: strong wind and a late camera together are more than the hold copes with well. That is not changed.
+
+**Second flight, with those two changes** (`irregular_everything_check2`): no landing, and no false contact either. The believed height stayed within 0.4 m of the truth through the sparse sightings and the motors were not stopped in the air, so the two changes did what they were for. The drone reached the waiting height, 1 m above the deck, and waited there 27 s without ever being placed well enough to commit: it was 10 to 30 cm from the centre throughout. Then a gust carried it 1.4 m off. From 1 m up the camera sees little more than the pad, so the pad left the image; the lander did what it does when the pad is lost, which is to level off and climb to find it again; and a level drone in a 7 m/s wind is carried away. Four seconds later it was 7 m downwind. It gave up, as designed, and flew off.
+
+Two things this shows, neither changed:
+
+- **Waiting low in gusts is exposed.** Choosing the moment costs time close to the deck, where the camera's view is narrowest and a gust does the most harm. Without wind that wait is harmless.
+- **The recovery assumes still air.** Levelling off to climb gives up the lean that was holding the drone against the wind.
+
+A check without any of the conditions was flown with the changed tracker (`irregular_gap_check`): two landings, 8.6 and 1.6 cm. The first is further out than any earlier landing without conditions (worst 5.7 cm in 15). Its record looks like the earlier ones, a sway of about 6 cm either way during the descent that this time was caught at its far end, but two landings cannot say whether the change made anything worse. A full run without conditions is needed before the changed tracker is relied on.
 
 ## Tilt correction
 

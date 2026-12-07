@@ -1,0 +1,4 @@
+batch,seed,trial,pattern,pad_speed,outcome,reason,start_east,start_north,wait,error_east,error_north,error,drone_z,pad_v_east,pad_v_north,pad_velocity_change,along,across,estimated_east,estimated_north,track_time,final_attempts,stop_delay,land_mode,detections,sea,touch_speed,deck_rate,deck_tilt
+batch2,2,1,straight,2.0,landed,,3.683,-1.252,0.68,0.0924,-0.0874,0.1272,0.195,1.998,0.0,0.001,0.0924,-0.0874,0.061,-0.079,54.15,1,1.2,0,593,moderate_irregular,0.282,0.056,1.397
+batch2,2,2,straight,2.0,landed,,0.876,-1.471,8.83,-0.0523,-0.0084,0.053,0.195,2.003,-0.0,0.003,-0.0523,-0.0084,-0.056,-0.004,37.3,1,1.7,0,542,moderate_irregular,0.701,0.142,1.782
+batch2,2,3,straight,2.0,failed,Hold ended early: Landing given up: the pad was not seen for 6 s,-1.134,2.965,7.27,,,,,,,,,,,,,1,,0,516,moderate_irregular,,,
