@@ -30,14 +30,14 @@ Each landing is checked against the simulator's exact positions. "Typical" is th
 | On the boat at 2 m/s, flat sea | 30 | 30 | 1.2 cm | 2.7 cm |
 | On the boat, deck moving in a regular sea | 15 | 15 | 3.1 cm | 4.4 cm |
 | On the boat, deck moving in an irregular sea | 15 | 15 | 1.5 cm | 5.7 cm |
-| The same, with a poor camera: noisy, blurred, 1 frame in 10 lost, every frame 0.15 s late | 15 | 15 | 4.2 cm | 9.0 cm |
-| The same sea, good camera, with the cabin's shadow moving across the pattern | 15 | 15 | 2.9 cm | 5.9 cm |
-| The same sea, with motor vibration, fixed errors and noise on the autopilot's sensors | 14 | 14 | 3.4 cm | 5.7 cm |
-| The same sea, in a 7 m/s wind with gusts | 15 | 15 | 9.8 cm | 31.6 cm |
-| Poor camera, shadow and noisy sensors together, in a 4 m/s wind | 15 | 15 | 6.5 cm | 15.4 cm |
-| The same with the 7 m/s wind | 2 | 0 | | |
+| Irregular sea, poor camera (noisy, blurred, frames lost and late) | 15 | 15 | 4.2 cm | 9.0 cm |
+| Irregular sea, a shadow moving across the pattern | 15 | 15 | 2.9 cm | 5.9 cm |
+| Irregular sea, noisy autopilot sensors | 14 | 14 | 3.4 cm | 5.7 cm |
+| Irregular sea, 7 m/s wind with gusts | 15 | 15 | 9.8 cm | 31.6 cm |
+| All four together, 4 m/s wind | 15 | 15 | 6.5 cm | 15.4 cm |
+| All four together, 7 m/s wind | 2 | 0 | | |
 
-All of these are without GPS. The first row uses a simulated ground-speed sensor in place of GPS; the others steer by the camera alone.
+All of these are without GPS. The lower rows each make one thing worse; how, and what went wrong on the way, is in [results](docs/results.md).
 
 **Does choosing the moment help?** On a still deck the drone touches down at 0.5 m/s. A deck that is coming up makes the landing harder. The same 15 landings were flown with and without choosing the moment:
 
@@ -48,14 +48,19 @@ All of these are without GPS. The first row uses a simulated ground-speed sensor
 
 ## What this does not show
 
-- **It is a simulation, and its hard conditions are simple ones.** By default the camera is clean, the sensors nearly perfect and the air still. Each can be made worse: a poor camera, a shadow across the pattern, noisy sensors, wind (the lower rows of the table). One at a time, every landing stayed on the pad, and wind cost the most accuracy. All together in a light wind, 11 of 13 landed at first; after one change to what the drone does when it loses sight of the pad just above the deck, 15 of 15 did, which is the row in the table. All together in the strong wind, neither of two flights landed. The wind is a plain one over open sea, without the disturbed air behind a ship's superstructure, which is the hard part on a real ship.
-- **The rows were flown at different stages of the code.** The irregular-sea row was flown twice more with the code as it is now, the same 15 landings each time: 15 of 15 on the pad both times, 3.0 cm typical, 7.2 cm worst. That is 1.5 cm further out than the first time. A further run with the later changes switched off went back to 1.7 cm, so the difference is real and comes from the changes made to cope with a poor camera and with shadows: coping with hard conditions costs about a centimetre in easy ones. Reading through shadows looks like the larger part of it; the runs are too few to divide it further.
-- **The sea is a prescribed motion, not water.** The deck is moved up and down and tilted by a formula. No real boat's motion has been used.
-- **Few landings on the moving deck.** 15 per run, in one size of sea: the deck rises and falls by up to 0.6 m and rolls by up to 7°. In a rougher sea the deck falls faster than this drone descends, and the method does not work.
-- **The take-off is from a boat at rest.** The boat gets under way once the drone is in the air.
-- **No real hardware.** The project removes some known differences between simulation and reality. It cannot measure the ones that remain.
+- **The hard conditions are simple ones.** Each alone left every landing on the pad, and wind cost the most accuracy. All together it lands in a light wind and not in a strong one. The wind is plain wind over open sea, without the disturbed air behind a ship's superstructure, which is the hard part on a real ship.
+- **The height and ground-speed sensors look at flat ground, not at the deck.** A real rangefinder would see the deck come up; here only the camera does.
+- **The sea is a formula, not water,** in one size: the deck rises and falls by up to 0.6 m and rolls by up to 7°. In a rougher sea the deck falls faster than this drone descends, and the method does not work.
+- **Few landings per row,** flown at different stages of the code. Flown again as the code is now, the irregular-sea row gives 3.0 cm, not 1.5: the changes that cope with a poor camera and shadows cost about a centimetre when conditions are easy.
 
 The full list is in [limitations](docs/limitations.md).
+
+## Where this would go next
+
+1. A rangefinder that sees the deck, so that height in the last metre does not depend on the camera.
+2. Wind: the drone drifts downwind in the last two seconds of the descent, for a reason not yet found, and its way of recovering a lost pad gives up its lean into the wind.
+3. A mid-sized marker or a wider camera for the last metre above the deck.
+4. A real boat's recorded motion in place of the formula, and many more landings per condition.
 
 ## Run it
 
@@ -87,14 +92,14 @@ ship_landing/              the ROS 2 package
 │   ├── marker_detector    finds the pad in the camera image        (pad_detection, camera_faults)
 │   ├── land_by_leaning    follows the pad or the boat and lands    (relative_tracking, lean_control,
 │   │                                                                lean_landing, deck_prediction)
-│   ├── pad_mover, deck_mover   move the pad, the boat and its deck (pad_motion, deck_motion)
+│   ├── pad_mover, deck_mover, wind   move the pad, the boat and its deck, blow on the drone
 │   ├── lean_trials        repeats landings and measures each one
 │   └── demo_recorder      records the video at the top of this page
 ├── worlds/, models/       the simulated scenes: a pad on the ground, a moving pad, the boat
 ├── launch/                starts the simulator, the autopilot and the detector together
-├── config/                autopilot settings: camera pointing down, GPS off
+├── config/                autopilot settings: camera pointing down, GPS off, sensors that are not ideal
 ├── tools/                 measurement runs, analysis, plots, the demo cut
-└── test/                  170 tests, most of them flying the landing in a small model
+└── test/                  about 200 tests, many of them flying the landing in a small model
 .vscode/tasks.json         the common commands as VS Code tasks
 ```
 
