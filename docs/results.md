@@ -641,7 +641,16 @@ Landing for landing, 10 of the 15 ended further out than the same landing in the
 
 The gap handling is cleared: with or without it the result is the same. And the shift itself now looks real. Two runs agree on it, and in the second, 12 of 15 landings further out would happen by chance about one time in twenty-five. It is small, 1.5 cm at the median on a pad 1.25 m across, and every landing is on the pad. The hold and the final descent are the same in every measure taken; the difference is in where the drone ends up standing.
 
-**The cause has not been found.** What changed between the first run and these, and can be switched off to find out: using late camera images properly (`CARRY`), reading through shadows (`SHADOW_FIX`), and the recorder that runs beside each flight (`RECORD_SENSORS`). What changed and cannot be switched off: taking the pad's direction from where the marker's diagonals cross, and one more plugin in the simulator's world. The other rows of the results table were flown at stages in between and were not repeated.
+**The cause is one of three changes, and which is not yet known.** A fourth run had everything switched off that can be (`irregular_clean_switchables_off`: `CARRY=false SHADOW_FIX=false RECORD_SENSORS=false SPREAD_GAPS=false`), and the result went back to where it started:
+
+| The same 15 landings | First run | Current code | Current, gap handling off | Current, all four switched off |
+|---|---|---|---|---|
+| Touchdown error, median / worst | 1.5 / 5.7 cm | 3.0 / 7.2 cm | 3.0 / 6.5 cm | 1.7 / 6.1 cm |
+| Landings more than 3 cm from the centre | 3 | 7 | 8 | 3 |
+
+Taking the two runs with the changes on against the two without, landing by landing, 13 of the 15 landings were further out with them on, by 1.2 cm on average; chance would give a split that uneven less than one time in a hundred. So the shift is real and it comes from one or more of: using late camera images properly (`CARRY`), reading through shadows (`SHADOW_FIX`), and the recorder that runs beside each flight (`RECORD_SENSORS`). The gap handling was cleared by the run before, and the two changes that cannot be switched off (taking the pad's direction from where the marker's diagonals cross, and one more plugin in the simulator's world) are cleared by this one.
+
+The likeliest of the three is the reading through shadows, which adds about 15 ms of work to every image and re-takes the marker's corners even when there is no shadow; that is a judgement from the code, not a finding. Each of the three was added to fix a fault under a hard condition, so none can simply be removed: what this says is that at least one of them costs about a centimetre when the conditions are easy. The other rows of the results table were flown at stages in between and were not repeated.
 
 ### Everything together, in the light wind
 
