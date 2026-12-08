@@ -596,7 +596,7 @@ While following the boat the drone is not pushed off to one side on average. Dur
 
 ## Everything together
 
-**With every condition at its hard level and the strong wind, neither of two flights landed on the pad. With the light wind instead, 11 of 13 did.** The strong-wind flights first: poor camera, shadow edge across the pattern, harsh sensors and strong wind at once, in the moderate irregular sea (`irregular_everything_check`). The drone came down 86 cm from the centre, on the deck beside the pad. What happened, from the flight record:
+**With every condition at its hard level and the strong wind, neither of two flights landed on the pad. With the light wind instead, 11 of 13 did at first and, after one change, 15 of 15.** The strong-wind flights first: poor camera, shadow edge across the pattern, harsh sensors and strong wind at once, in the moderate irregular sea (`irregular_everything_check`). The drone came down 86 cm from the centre, on the deck beside the pad. What happened, from the flight record:
 
 1. **The hold was loose all the way down.** In the strong wind with every camera image 0.15 s late, the drone was typically 10 to 40 cm from the centre and once nearly a metre. Either condition alone had been held far closer (strong wind: 9.8 cm at the median; poor camera: 4 cm).
 2. **About 1 m above the deck the pad was seen only now and then.** At that height the large marker no longer fits in the image and the small one is still small; with frames dropped and a shadow on top, sightings were up to a second apart.
@@ -630,19 +630,28 @@ The tracker change touches every flight, so the irregular-sea run without any co
 | Distance from the centre while following, median / 9 in 10 below | 2.5 / 5.2 cm | 2.5 / 5.2 cm |
 | Furthest from the centre during the final descent, median | 3.4 cm | 3.7 cm |
 
-Landing for landing, 10 of the 15 ended further out than the same landing in the first run and 4 closer. That is more than an even split but not enough to rule chance out (it would happen about one time in five). The hold and the final descent are the same in every measure; the difference is in where the drone ends up standing. **Why is not established.** Between the two runs the detector, the tracker and the simulator world all changed, and a recorder runs alongside each flight; the run does not say which, if any, is responsible. The other rows of the results table were flown at stages in between and were not repeated.
+Landing for landing, 10 of the 15 ended further out than the same landing in the first run and 4 closer. The tracker's new handling of gaps was the obvious suspect, so the run was flown a third time with it switched off (`irregular_clean_gaps_off`, `SPREAD_GAPS=false`):
+
+| | First run | Flown again | Again, gap handling off |
+|---|---|---|---|
+| Landed on the pad | 15 of 15 | 15 of 15 | 15 of 15 |
+| Touchdown error, median / worst | 1.5 / 5.7 cm | 3.0 / 7.2 cm | 3.0 / 6.5 cm |
+| Landings more than 3 cm from the centre | 3 | 7 | 8 |
+| Further out than the same landing in the first run / closer | | 10 / 4 | 12 / 3 |
+
+The gap handling is cleared: with or without it the result is the same. And the shift itself now looks real. Two runs agree on it, and in the second, 12 of 15 landings further out would happen by chance about one time in twenty-five. It is small, 1.5 cm at the median on a pad 1.25 m across, and every landing is on the pad. The hold and the final descent are the same in every measure taken; the difference is in where the drone ends up standing.
+
+**The cause has not been found.** What changed between the first run and these, and can be switched off to find out: using late camera images properly (`CARRY`), reading through shadows (`SHADOW_FIX`), and the recorder that runs beside each flight (`RECORD_SENSORS`). What changed and cannot be switched off: taking the pad's direction from where the marker's diagonals cross, and one more plugin in the simulator's world. The other rows of the results table were flown at stages in between and were not repeated.
 
 ### Everything together, in the light wind
 
-Poor camera, shadow edge across the pattern, harsh sensors and the 4 m/s wind (`irregular_everything_wind_light`):
+Poor camera, shadow edge across the pattern, harsh sensors and the 4 m/s wind. First (`irregular_everything_wind_light`):
 
 | | |
 |---|---|
 | Flights | 13 (a flight that fails ends its batch, so two batches stopped short of five) |
 | Landed on the pad | 11 |
 | Touchdown error of those, median / worst | 6.9 / 26.6 cm |
-| Closing speed with the deck, median | 0.34 m/s |
-| Landings closing faster than 0.6 m/s | 1 |
 | Distance from the centre while following, median / 9 in 10 below | 7.3 / 17.1 cm |
 
 The three batches are three different seas and winds, five landings each from different starting points. Their results differ (5, 2 of 3 and 4 of 5 on the pad) by no more than five landings each can differ by chance; nothing carries over from one batch to the next, since the simulator starts afresh.
@@ -654,7 +663,26 @@ Both failures began the same way: close to the deck the pad was not seen for mor
 
 So the combination that fails is specific: just above the deck the large marker no longer fits in the image and the small one is hard to read through blur, noise and shadow; the lander then has no height it can trust; and its answer to losing the pad, climbing with the drone level, does not work in wind. None of the three is solved here.
 
-One smaller thing is changed, **not yet flown**: a drone that loses the pad during the committed descent, within 0.6 m of it, no longer turns back. It finishes the descent without sight of the pad, keeping its lean against the wind, for as long as the remaining height should take, and then takes itself to be down. That answers the first failure and not the second. The rest:
+One smaller thing was changed: a drone that loses the pad during the committed descent, within 0.6 m of it, no longer turns back. It finishes the descent without sight of the pad, keeping its lean against the wind, for as long as the remaining height should take, and then takes itself to be down. Flown again in the same seas and winds (`irregular_everything_wind_light2`):
+
+| | Before | With that change |
+|---|---|---|
+| Flights | 13 | 15 |
+| Landed on the pad | 11 | 15 |
+| Touchdown error, median / worst | 6.9 / 26.6 cm | 6.5 / 15.4 cm |
+| Closing speed with the deck, median | 0.53 m/s | 0.44 m/s |
+| Landings closing faster than 0.6 m/s | 1 of 11 | 4 of 15 |
+
+![Touchdowns with everything together in a light wind](boat/irregular_everything_wind_light2/touchdowns.png)
+
+All 15 landed. The change was written for one of the two earlier failures; that both kinds are gone in 15 flights is good and is not proof, since the second kind, the pad lost while waiting above the deck, was not addressed and happened once in 13 before.
+
+Two cautions about this result:
+
+- **The landings are harder than without the conditions.** The closing speed is about the same at the median, but 4 of 15 met the deck faster than 0.6 m/s, against 1 or 2 of 15 without conditions. With the pad seen only now and then near the deck, the moment is chosen on poorer information.
+- **The closing speeds in this table were worked out afterwards from the true heights, and differ from the two runs' own summaries** (which say 0.34 and 0.24 m/s). The summaries measured the speed when the lander noticed it was down, and with a poor camera that can be a second after it is: 5 and 8 landings were recorded as closing at next to nothing. The measurement is corrected for later runs (`touchdown.py`). In the runs with one condition at a time the two ways agree, to within 0.04 m/s at the median, so those figures stand.
+
+What is still not solved:
 
 1. A marker of intermediate size, or a camera with a wider view, for the last metre.
 2. Height close to the deck from something other than the camera, which on a real drone would be the rangefinder looking at the deck.

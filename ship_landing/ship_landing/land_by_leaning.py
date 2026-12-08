@@ -36,6 +36,7 @@ from ardupilot_msgs.srv import ArmMotors, ModeSwitch
 from rcl_interfaces.srv import SetParameters
 from rclpy.parameter import Parameter
 
+from ship_landing.touchdown import rates_at_touchdown
 from ship_landing.flight_base import LAND, run
 from ship_landing.ground_truth import gz_model_pose
 from ship_landing.hold_over_pad import HoldOverPad
@@ -132,16 +133,9 @@ class LandByLeaning(HoldOverPad):
         stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
         self.truth.append((stamp, p.z - pad[2], pad[2], (p.x - pad[0], p.y - pad[1], p.z - pad[2]), self.deck))
 
-    def true_rates(self, span=0.25):
-        """(how fast the drone and the pad are closing, the pad's own rate of climb), from Gazebo."""
-        if len(self.truth) < 2:
-            return None, None
-        last = self.truth[-1]
-        first = next((h for h in self.truth if last[0] - h[0] <= span), self.truth[0])
-        dt = last[0] - first[0]
-        if dt < 0.05:
-            return None, None
-        return (first[1] - last[1]) / dt, (last[2] - first[2]) / dt
+    def true_rates(self):
+        """(how fast the drone and the pad were closing when they met, the pad's own rate of climb), from Gazebo."""
+        return rates_at_touchdown(list(self.truth))
 
     def on_pad_joints(self, msg):
         super().on_pad_joints(msg)
