@@ -35,26 +35,28 @@ DIFFUSE = ('<diffuse>0.8 0.8 0.8 1</diffuse>', '<diffuse>1.0 1.0 1.0 1</diffuse>
 SUN = re.compile(r'(?P<indent> *)<!--[^\n]*-->\n *<direction>[^<]*</direction>(?=\s*</light>)')
 
 
-def sun_world(name):
+def sun_world(name, base='ship'):
+    """The world `base`.sdf with the sun moved: 'ship', or 'ship_demo' for the demo video's world."""
     direction, note = SUNS[name]
-    ship = (WORLDS / 'ship.sdf').read_text()
+    ship = (WORLDS / f'{base}.sdf').read_text()
     if len(SUN.findall(ship)) != 1:
-        raise SystemExit('ship.sdf: expected one sun, a comment line and then its <direction>')
+        raise SystemExit(f'{base}.sdf: expected one sun, a comment line and then its <direction>')
     text = SUN.sub(lambda m: f'{m["indent"]}<!-- {note} -->\n{m["indent"]}<direction>{direction}</direction>', ship)
     light = text.index('<light type="directional" name="sun">')
     for old, new in (AMBIENT, DIFFUSE):
         if text.count(old, 0 if old is AMBIENT[0] else light, light if old is AMBIENT[0] else light + 400) != 1:
-            raise SystemExit(f'ship.sdf: expected {old} once')
+            raise SystemExit(f'{base}.sdf: expected {old} once')
     text = text[:light].replace(*AMBIENT) + text[light:light + 400].replace(*DIFFUSE) + text[light + 400:]
-    header = '<!-- Made from ship.sdf by tools/make_sun_worlds.py: do not edit, run the tool again. -->\n'
+    header = f'<!-- Made from {base}.sdf by tools/make_sun_worlds.py: do not edit, run the tool again. -->\n'
     first_line_end = text.index('\n') + 1
     return text[:first_line_end] + header + text[first_line_end:]
 
 
 def main():
-    for name in SUNS:
-        target = WORLDS / f'ship_sun_{name}.sdf'
-        text = sun_world(name)
+    # The plain ship world for the measured runs, and the demo video's world (buoys and foam).
+    for base, name in ((base, name) for base in ('ship', 'ship_demo') for name in SUNS):
+        target = WORLDS / f'{base}_sun_{name}.sdf'
+        text = sun_world(name, base)
         if '--check' in sys.argv:
             if not target.exists() or target.read_text() != text:
                 raise SystemExit(f'{target} is out of date: run tools/make_sun_worlds.py')

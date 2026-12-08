@@ -78,9 +78,9 @@
             "isBackground": true
         },
         {
-            "label": "Demo 1: start the boat for the video: camera on, buoys and foam on the sea (asks for the sea)",
+            "label": "Demo 1: start the boat for the video: camera on, buoys and foam on the sea (asks for the sea and the conditions)",
             "type": "shell",
-            "command": "if pgrep -f '[g]z sim' >/dev/null; then echo 'A simulator is already running. Run the task \"Sim: stop everything\" first.'; exit 1; fi; source '${workspaceFolder}/env.sh' && cd \"$ARDU_WS\" && ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow view:=false demo:=true sea:=${input:sea}",
+            "command": "if pgrep -f '[g]z sim' >/dev/null; then echo 'A simulator is already running. Run the task \"Sim: stop everything\" first.'; exit 1; fi; source '${workspaceFolder}/env.sh' && cd \"$ARDU_WS\" && ros2 launch ship_landing pad_sim.launch.py world:=ship nav:=flow view:=false demo:=true sea:=${input:sea} camera:=${input:camera} sun:=${input:sun} sensors:=${input:sensors} wind:=${input:wind}",
             "isBackground": true
         },
         {

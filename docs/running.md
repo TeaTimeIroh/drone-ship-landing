@@ -179,6 +179,8 @@ ros2 run ship_landing land_by_leaning --ros-args -p use_sim_time:=true -p pad_x:
 python3 ship_landing/tools/make_demo.py results/demo results/demo_flight
 ```
 
+The conditions can be added to the first line (`camera:=harsh sun:=ahead sensors:=harsh wind:=light`) to record the same flight under them; with a sun option the demo world with that sun is loaded (`worlds/ship_demo_sun_*.sdf`).
+
 `make_demo.py` cuts the video to the flight, from the take-off to 6 s after the touchdown, and makes the GIF. Nothing is drawn on the video and nothing is left out in between. `demo.mp4` is at true speed; the GIF plays the whole of it at 3 times the speed, because a landing takes about 80 s. In VS Code these are the four tasks named "Demo 1" to "Demo 4". After changing `worlds/ship.sdf`, run `python3 ship_landing/tools/make_demo_world.py` to write the demo world again.
 
 ## From VS Code

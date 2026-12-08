@@ -4,7 +4,7 @@ A simulated quadcopter takes off from a moving boat, follows it, and lands back 
 
 ![The drone takes off from the boat, follows it and lands on its heaving deck](docs/demo.gif)
 
-*One whole flight in the simulator, shown at 3 times the speed. The camera travels with the boat; the buoys and foam are fixed in place, so you can see the boat moving. Nothing is drawn on the video.*
+*One whole flight in the simulator, shown at 3 times the speed, under the poor conditions: a low sun throwing the cabin's shadow across the pad, a light gusty wind, a noisy camera and noisy sensors. The camera travels with the boat; the buoys and foam are fixed in place, so you can see the boat moving. Nothing is drawn on the video.*
 
 This is a learning project, built to understand ROS 2, the ArduPilot autopilot and the Gazebo simulator by making them do something hard. **Everything here is simulation.** Nothing has flown on a real drone.
 

@@ -48,11 +48,11 @@ def generate_launch_description():
             'world': LaunchConfiguration('world'),
             # demo:=true loads the ship world with buoys and foam on the sea (worlds/ship_demo.sdf).
             # sun:=ahead or sun:=high loads the ship world with the sun moved so that shadows
-            # fall on the pad (worlds/ship_sun_*.sdf). The demo world keeps the usual sun.
+            # fall on the pad (worlds/ship_sun_*.sdf), and both together work (ship_demo_sun_*.sdf).
             'world_file': PythonExpression([
-                "'' if '", LaunchConfiguration('world'), "' != 'ship' else 'ship_demo' if '",
-                LaunchConfiguration('demo'), "' == 'true' else '' if '", LaunchConfiguration('sun'),
-                "' == 'astern' else 'ship_sun_' + '", LaunchConfiguration('sun'), "'"]),
+                "'' if '", LaunchConfiguration('world'), "' != 'ship' else ('ship_demo' if '",
+                LaunchConfiguration('demo'), "' == 'true' else 'ship') + ('' if '", LaunchConfiguration('sun'),
+                "' == 'astern' else '_sun_' + '", LaunchConfiguration('sun'), "')"]),
             'gui': LaunchConfiguration('gui'),
             'rviz': LaunchConfiguration('rviz'),
             'nav': LaunchConfiguration('nav'),
