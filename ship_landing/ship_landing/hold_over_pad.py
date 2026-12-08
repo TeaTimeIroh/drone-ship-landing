@@ -73,7 +73,9 @@ class HoldOverPad(StickNode):
         # room here than a turning pad does (see docs/results.md, Wind).
         self.tracking = RelativeParams(
             carry_forward=bool(self.declare_parameter('carry_late', True).value),
-            max_pad_accel=float(self.declare_parameter('max_pad_accel', RelativeParams().max_pad_accel).value))
+            max_pad_accel=float(self.declare_parameter('max_pad_accel', RelativeParams().max_pad_accel).value),
+            # false: the tracker as before step 7e (see RelativeParams.spread_over_gaps)
+            spread_over_gaps=bool(self.declare_parameter('spread_gaps', True).value))
         self.track = RelativeTrack(self.tracking)
         self.attitudes = AttitudeBuffer()
         self.attitude = None

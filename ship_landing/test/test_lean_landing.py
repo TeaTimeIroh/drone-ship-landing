@@ -199,3 +199,46 @@ def test_timing_the_touchdown_softens_it_in_a_moderate_sea():
     assert worst(timed) < 0.70                      # a still deck is met at 0.5 m/s
     assert worst(timed) < worst(untimed) - 0.10
     assert max(r.deck_rate for r in timed) < 0.25   # never a deck coming up fast
+
+
+def lost(track, now):
+    """The same tracker moved on to `now` without a sighting since."""
+    track.predict(now, (0.0, 0.0))
+    return track
+
+
+def test_pad_lost_just_above_the_deck_while_committed_finishes_the_descent():
+    # Everything together, light wind: a drone that had reached the deck believed itself
+    # 0.4 m up, had not seen the pad for 1.5 s, and climbed away into the wind.
+    lander = LeanLander()
+    track = track_at(0.05, 0.0, 0.5)
+    lander.update(10.0, track, math.pi / 2)
+    lander.state, lander.state_since, lander.lowest_time = 'COMMIT', 10.0, 10.0
+    leaning = lander.update(10.05, lost(track, 10.05), math.pi / 2)
+    assert leaning.roll != 0.0 or leaning.pitch != 0.0
+    blind = lander.update(11.0, lost(track, 11.0), math.pi / 2)             # 0.95 s unseen: lost
+    assert lander.state == 'COMMIT'
+    assert blind.throttle < -0.2 and (blind.roll, blind.pitch) == (leaning.roll, leaning.pitch)
+    lander.update(11.5, lost(track, 11.5), math.pi / 2)
+    assert lander.state == 'COMMIT'                                         # 0.3 m at 0.55 m/s, and a margin
+    lander.update(12.0, lost(track, 12.0), math.pi / 2)
+    assert lander.state == 'CONTACT'
+
+
+def test_pad_lost_higher_up_while_committed_still_means_climb():
+    lander = LeanLander()
+    track = track_at(0.0, 0.0, 0.9)
+    lander.state, lander.state_since, lander.lowest_time = 'COMMIT', 10.0, 10.0
+    lander.update(11.0, lost(track, 11.0), math.pi / 2)
+    assert lander.state == 'CLIMB'
+
+
+def test_seeing_the_pad_again_ends_the_blind_descent():
+    lander = LeanLander()
+    track = track_at(0.0, 0.0, 0.5)
+    lander.state, lander.state_since, lander.lowest_time = 'COMMIT', 10.0, 10.0
+    lander.update(11.0, lost(track, 11.0), math.pi / 2)
+    assert lander.blind_until is not None
+    track.update(11.1, 0.0, 0.0, 0.45)
+    lander.update(11.1, lost(track, 11.1), math.pi / 2)
+    assert lander.state == 'COMMIT' and lander.blind_until is None

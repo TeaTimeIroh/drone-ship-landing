@@ -1,0 +1,1 @@
+world=ship pattern=straight pad_speed=2.0 nav=flow lander=lean sea=moderate_irregular timed=true camera=harsh carry_late=true sun=ahead through_shadow=true sensors=harsh wind=light wind_from=60 max_lean=10.0 max_pad_accel=1.0 spread_gaps=true record_sensors=true

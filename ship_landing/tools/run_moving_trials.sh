@@ -46,6 +46,8 @@ MAX_PAD_ACCEL="${MAX_PAD_ACCEL:-1.0}"   # m/s^2, the largest pad acceleration th
 # ROS takes 15 for a whole number and refuses it where it expects 15.0, so write both as decimals.
 MAX_LEAN=$(python3 -c "print(float('$MAX_LEAN'))")
 MAX_PAD_ACCEL=$(python3 -c "print(float('$MAX_PAD_ACCEL'))")
+SPREAD_GAPS="${SPREAD_GAPS:-true}"   # false: the tracker does not treat gaps between sightings specially, as before step 7e
+RECORD_SENSORS="${RECORD_SENSORS:-true}"   # false: do not run the recorder of the inertial readings alongside
 CARRY="${CARRY:-true}"            # false: use late camera frames as if they were fresh, as before step 7a
 TIMED="${TIMED:-true}"            # in a sea: choose the moment of touchdown (true) or commit as soon as centred
 DECK_AWARE=false; [ "$SEA" != "calm" ] && DECK_AWARE=true
@@ -83,7 +85,7 @@ trap 'echo; echo "Interrupted, stopping the simulator"; stop_simulator; exit 130
 
 echo "Results folder: $OUT"
 echo "Pad: $PATTERN at $PAD_SPEED m/s, navigation: $NAV, landing by: $LANDER"
-[ -f "$OUT/run_info.txt" ] || echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER sea=$SEA timed=$TIMED camera=$CAMERA carry_late=$CARRY sun=$SUN through_shadow=$SHADOW_FIX sensors=$SENSORS wind=$WIND wind_from=$WIND_FROM max_lean=$MAX_LEAN max_pad_accel=$MAX_PAD_ACCEL" > "$OUT/run_info.txt"
+[ -f "$OUT/run_info.txt" ] || echo "world=$WORLD pattern=$PATTERN pad_speed=$PAD_SPEED nav=$NAV lander=$LANDER sea=$SEA timed=$TIMED camera=$CAMERA carry_late=$CARRY sun=$SUN through_shadow=$SHADOW_FIX sensors=$SENSORS wind=$WIND wind_from=$WIND_FROM max_lean=$MAX_LEAN max_pad_accel=$MAX_PAD_ACCEL spread_gaps=$SPREAD_GAPS record_sensors=$RECORD_SENSORS" > "$OUT/run_info.txt"
 stop_simulator      # make sure nothing is left over from an earlier session
 
 for batch in $(seq "$FIRST" "$BATCHES"); do
@@ -100,15 +102,18 @@ for batch in $(seq "$FIRST" "$BATCHES"); do
     WATCH=$!
 
     # Record how noisy the autopilot's inertial readings are, as evidence of what SENSORS did.
-    python3 "$REPO/ship_landing/tools/sensor_check.py" > "$OUT/sensors_$batch.txt" 2>/dev/null &
-    SENSOR_CHECK=$!
+    SENSOR_CHECK=""
+    if [ "$RECORD_SENSORS" = "true" ]; then
+        python3 "$REPO/ship_landing/tools/sensor_check.py" > "$OUT/sensors_$batch.txt" 2>/dev/null &
+        SENSOR_CHECK=$!
+    fi
 
     # The trials node waits for the autopilot itself, so it can start straight away.
     if [ "$WORLD" = "ship" ]; then
         ros2 run ship_landing lean_trials --ros-args -p use_sim_time:=true \
             -p trials:="$TRIALS" -p seed:="$batch" -p batch:="batch$batch" \
             -p pattern:=straight -p ship_speed:="$SHIP_SPEED" -p pad_x:=0.0 -p pad_y:=0.0 -p pad_z:=0.0 \
-            -p sea:="$SEA" -p deck_aware:="$DECK_AWARE" -p time_touchdown:="$TIMED" -p carry_late:="$CARRY" -p max_lean:="$MAX_LEAN" -p max_pad_accel:="$MAX_PAD_ACCEL" \
+            -p sea:="$SEA" -p deck_aware:="$DECK_AWARE" -p time_touchdown:="$TIMED" -p carry_late:="$CARRY" -p max_lean:="$MAX_LEAN" -p max_pad_accel:="$MAX_PAD_ACCEL" -p spread_gaps:="$SPREAD_GAPS" \
             -p results:="$OUT/batch_$batch.csv" -p output:="$OUT" -p csv_name:="flight_$batch.csv"
     elif [ "$LANDER" = "lean" ]; then
         ros2 run ship_landing lean_trials --ros-args -p use_sim_time:=true \
@@ -121,7 +126,7 @@ for batch in $(seq "$FIRST" "$BATCHES"); do
             -p pattern:="$PATTERN" -p pad_speed:="$PAD_SPEED" -p output:="$OUT/batch_$batch.csv"
     fi
     echo "=== Batch $batch finished with exit code $? ==="
-    kill -INT "$SENSOR_CHECK" 2>/dev/null; wait "$SENSOR_CHECK" 2>/dev/null
+    [ -n "$SENSOR_CHECK" ] && { kill -INT "$SENSOR_CHECK" 2>/dev/null; wait "$SENSOR_CHECK" 2>/dev/null; }
     kill "$WATCH" 2>/dev/null; wait "$WATCH" 2>/dev/null
     stop_simulator
 done

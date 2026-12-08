@@ -596,7 +596,7 @@ While following the boat the drone is not pushed off to one side on average. Dur
 
 ## Everything together
 
-**Two flights with every condition at its hard level, and neither landed on the pad.** The first: poor camera, shadow edge across the pattern, harsh sensors and strong wind at once, in the moderate irregular sea (`irregular_everything_check`). The drone came down 86 cm from the centre, on the deck beside the pad. What happened, from the flight record:
+**With every condition at its hard level and the strong wind, neither of two flights landed on the pad. With the light wind instead, 11 of 13 did.** The strong-wind flights first: poor camera, shadow edge across the pattern, harsh sensors and strong wind at once, in the moderate irregular sea (`irregular_everything_check`). The drone came down 86 cm from the centre, on the deck beside the pad. What happened, from the flight record:
 
 1. **The hold was loose all the way down.** In the strong wind with every camera image 0.15 s late, the drone was typically 10 to 40 cm from the centre and once nearly a metre. Either condition alone had been held far closer (strong wind: 9.8 cm at the median; poor camera: 4 cm).
 2. **About 1 m above the deck the pad was seen only now and then.** At that height the large marker no longer fits in the image and the small one is still small; with frames dropped and a shadow on top, sightings were up to a second apart.
@@ -617,7 +617,49 @@ Two things this shows, neither changed:
 - **Waiting low in gusts is exposed.** Choosing the moment costs time close to the deck, where the camera's view is narrowest and a gust does the most harm. Without wind that wait is harmless.
 - **The recovery assumes still air.** Levelling off to climb gives up the lean that was holding the drone against the wind.
 
-A check without any of the conditions was flown with the changed tracker (`irregular_gap_check`): two landings, 8.6 and 1.6 cm. The first is further out than any earlier landing without conditions (worst 5.7 cm in 15). Its record looks like the earlier ones, a sway of about 6 cm either way during the descent that this time was caught at its far end, but two landings cannot say whether the change made anything worse. A full run without conditions is needed before the changed tracker is relied on.
+### Without conditions, with the code as it now is
+
+The tracker change touches every flight, so the irregular-sea run without any conditions was flown again (`irregular_clean_after_7e`), in the same seas and from the same starting points as the first (`irregular_timed`):
+
+| | First run | Flown again |
+|---|---|---|
+| Landed on the pad | 15 of 15 | 15 of 15 |
+| Touchdown error, median / worst | 1.5 / 5.7 cm | 3.0 / 7.2 cm |
+| Landings more than 3 cm from the centre | 3 | 7 |
+| Closing speed with the deck, median | 0.42 m/s | 0.39 m/s |
+| Distance from the centre while following, median / 9 in 10 below | 2.5 / 5.2 cm | 2.5 / 5.2 cm |
+| Furthest from the centre during the final descent, median | 3.4 cm | 3.7 cm |
+
+Landing for landing, 10 of the 15 ended further out than the same landing in the first run and 4 closer. That is more than an even split but not enough to rule chance out (it would happen about one time in five). The hold and the final descent are the same in every measure; the difference is in where the drone ends up standing. **Why is not established.** Between the two runs the detector, the tracker and the simulator world all changed, and a recorder runs alongside each flight; the run does not say which, if any, is responsible. The other rows of the results table were flown at stages in between and were not repeated.
+
+### Everything together, in the light wind
+
+Poor camera, shadow edge across the pattern, harsh sensors and the 4 m/s wind (`irregular_everything_wind_light`):
+
+| | |
+|---|---|
+| Flights | 13 (a flight that fails ends its batch, so two batches stopped short of five) |
+| Landed on the pad | 11 |
+| Touchdown error of those, median / worst | 6.9 / 26.6 cm |
+| Closing speed with the deck, median | 0.34 m/s |
+| Landings closing faster than 0.6 m/s | 1 |
+| Distance from the centre while following, median / 9 in 10 below | 7.3 / 17.1 cm |
+
+The three batches are three different seas and winds, five landings each from different starting points. Their results differ (5, 2 of 3 and 4 of 5 on the pad) by no more than five landings each can differ by chance; nothing carries over from one batch to the next, since the simulator starts afresh.
+
+Both failures began the same way: close to the deck the pad was not seen for more than a second.
+
+- **One had in effect landed.** It committed, came down to the deck 9 cm from the centre, and while it stood there the pad had not been seen for 1.5 s. The lander believed it was still 0.4 m up, declared the pad lost, levelled off and climbed, and the wind carried it away.
+- **The other was waiting 0.75 m up** when sightings became a second apart. The believed height went wrong again (as far as 1.3 m below the pad, in spite of the change above, which bounds the swing over a longer run of sparse sightings but not a single long extrapolation), the pad was declared lost, and the climb ended the same way.
+
+So the combination that fails is specific: just above the deck the large marker no longer fits in the image and the small one is hard to read through blur, noise and shadow; the lander then has no height it can trust; and its answer to losing the pad, climbing with the drone level, does not work in wind. None of the three is solved here.
+
+One smaller thing is changed, **not yet flown**: a drone that loses the pad during the committed descent, within 0.6 m of it, no longer turns back. It finishes the descent without sight of the pad, keeping its lean against the wind, for as long as the remaining height should take, and then takes itself to be down. That answers the first failure and not the second. The rest:
+
+1. A marker of intermediate size, or a camera with a wider view, for the last metre.
+2. Height close to the deck from something other than the camera, which on a real drone would be the rangefinder looking at the deck.
+3. A recovery that keeps leaning into the wind while it climbs.
+
 
 ## Tilt correction
 

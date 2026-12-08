@@ -44,6 +44,9 @@ def deck_sample_weight(gap):
     return 1.0 / max(gap, 1.0)
 
 
+STANDING = 0.20          # m, the height of the drone's centre above the pad when it stands on it
+
+
 @dataclass
 class ThrottleMap:
     """Throttle stick for a climb rate in ALT_HOLD: nothing inside the dead zone, then linear."""
@@ -81,6 +84,13 @@ class LandingParams:
     contact_height: float = 0.24     # m, the drone stands on the pad with its centre 0.20 m above it
     stall_time: float = 0.6          # s without getting lower during COMMIT also counts as contact
     near_pad: float = 0.35           # m, but only this close to the pad; so does losing the marker there
+    # Losing the marker during the committed descent, higher than `near_pad` but below this,
+    # does not turn the drone back: it finishes the descent blind, keeping its lean, for as
+    # long as the remaining height should take plus `blind_margin`, and then takes itself to
+    # be down. In the flights with everything together one drone reached the deck 9 cm from
+    # the centre, had not seen the pad for 1.5 s, believed itself 0.4 m up, and climbed away.
+    commit_through: float = 0.6      # m
+    blind_margin: float = 0.4        # s
     touch_time: float = 0.3          # s at the pad's height outside COMMIT after which the drone is taken to stand on it
     touch_seen: float = 0.4          # s: and only while the pad was seen this recently, not on a height carried forward
     press_time: float = 0.6          # s of pressing down gently on contact before the throttle goes to the bottom
@@ -133,6 +143,8 @@ class LeanLander:
         self.contact_time = None
         self.touch_since = None
         self.touched_early = False
+        self.blind_until = None          # when a descent being finished without sight of the pad is taken as done
+        self.last_lean = (0.0, 0.0)      # the roll and pitch sticks last given while the pad was in sight
         self.reason = ''
         self.meeting = None              # (seconds to the meeting, deck rate then), the last one worked out
         self.planned_meeting = None      # the same, as it stood when the commit was made
@@ -140,6 +152,7 @@ class LeanLander:
     def _enter(self, state, now, reason=''):
         self.state, self.state_since, self.reason = state, now, reason
         self.good_since = None
+        self.blind_until = None
         if state == 'CONTACT':
             self.contact_time = now
         if state == 'COMMIT':
@@ -245,8 +258,18 @@ class LeanLander:
                 # Too close for the camera on the way down: this is the pad arriving, not the pad lost.
                 self._enter('CONTACT', now, 'reached the pad (marker too close to see)')
                 return self.contact_sticks(now)
+            if self.state == 'COMMIT' and track.height is not None and (
+                    self.blind_until is not None or track.height < p.commit_through):
+                if self.blind_until is None:
+                    left = max(0.0, track.height - STANDING) / p.commit_reached
+                    self.blind_until = now + left + p.blind_margin
+                if now >= self.blind_until:
+                    self._enter('CONTACT', now, 'finished the descent without seeing the pad')
+                    return self.contact_sticks(now)
+                return Sticks(self.last_lean[0], self.last_lean[1], self.throttle.stick(-p.commit_descent))
             self._enter('CLIMB', now, 'pad lost from view')
             return Sticks(0.0, 0.0, self.throttle.stick(p.climb_rate))
+        self.blind_until = None
 
         command = self.hold.command(track, yaw)
         gap, speed, height = math.hypot(*track.position), track.speed(), track.height
@@ -324,4 +347,5 @@ class LeanLander:
                 self._enter('CONTACT', now, 'stopped getting lower')
             if self.state == 'CONTACT':
                 return self.contact_sticks(now)
+        self.last_lean = (command.roll_stick, command.pitch_stick)
         return Sticks(command.roll_stick, command.pitch_stick, self.throttle.stick(climb))

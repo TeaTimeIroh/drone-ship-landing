@@ -256,3 +256,11 @@ WORLD=ship SEA=moderate_irregular WIND=strong bash ship_landing/tools/run_moving
 ```
 
 `WIND` is `none` (the default: no wind and no air drag), `light` or `strong`. `WIND_FROM` is the compass bearing it comes from, 60 by default; the boat heads east, 90. Ship world only. Every 10 s the `wind` node writes the average wind and force to the simulator log, with the lean that force takes to hold.
+
+## Switching later changes off, for comparison
+
+```bash
+SPREAD_GAPS=false WORLD=ship SEA=moderate_irregular GUI=false bash ship_landing/tools/run_moving_trials.sh 3 5
+```
+
+`SPREAD_GAPS=false` runs the tracker as it was before it treated gaps between sightings specially; `RECORD_SENSORS=false` leaves out the recorder of inertial readings; `SHADOW_FIX=false` and `CARRY=false` do the same for the two earlier changes. Seas, winds and starting points depend only on the batch number, so two runs with the same options otherwise are the same landings and can be compared one by one.
